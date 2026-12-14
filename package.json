@@ -8,7 +8,8 @@
     "previews": "python3 tests/mkprev.py && python3 tests/mklink.py && python3 tests/mkall.py",
     "check-totals": "node tests/chk.js",
     "check-linked": "node tests/link.js",
-    "check-all": "node tests/linkall.js"
+    "check-all": "node tests/linkall.js",
+    "check-rules": "cd tests/rules && npm i --no-audit --no-fund --legacy-peer-deps && npx firebase emulators:exec --only firestore --project demo-alpna \"node rules.test.js\""
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

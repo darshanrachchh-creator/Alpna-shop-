@@ -160,7 +160,7 @@ await pos.click('[data-t=ins]');await pos.click('[data-a=insrc][data-v=bills]');
 await pos.click('[data-t=set]');await pos.waitForTimeout(200);assert((await pos.textContent('#ws')).includes('Counter POS link'),'counter link explained');console.log('owner app, stock and credit ok');
 /* the counter POS: a separate app (same billing cloud). No backend inside; its 🛍️ button only links it to the shop with the counter login */
 const ctr=await c.newPage();ctr.on('pageerror',e=>errs.push('ctr '+e.message));await ctr.goto('http://t.local/pos');await ctr.addStyleTag({content:'.hidden{display:none!important}'});await ctr.waitForTimeout(1500);
-const CG=n=>ctr.evaluate(n=>JSON.parse(JSON.stringify(window.__AE_POS.get(n)??null)),n);
+const VS=c=>Object.values((c&&c.v)||{}).filter(x=>x&&x.r).sort((a,b)=>a.ms-b.ms);const CG=n=>ctr.evaluate(n=>JSON.parse(JSON.stringify(window.__AE_POS.get(n)??null)),n);
 assert(!await ctr.evaluate(()=>document.documentElement.classList.contains('owner')),'counter is not the owner app');
 await ctr.evaluate(()=>document.getElementById('wsBtn').click());assert(await ctr.$('#secureAuthGate'),'link needs admin');await ctr.fill('#secureLoginPassword','AFC9758');await ctr.click('#secureLoginForm button[type=submit]');await ctr.waitForTimeout(500);
 await ctr.evaluate(()=>document.getElementById('wsBtn').click());await ctr.waitForTimeout(300);assert(!await ctr.$('#ws'),'no backend in the POS');await ctr.waitForFunction(()=>/Counter login/.test(document.getElementById('awLink').textContent),null,{timeout:8000}).catch(()=>{});assert((await ctr.textContent('#awLink')).includes('Counter login'),'asks for the counter login: '+await ctr.textContent('#awLink'));
@@ -181,7 +181,7 @@ await ctr.fill('#awCn','Meera Patel');await ctr.click('#awCS .p');assert((await 
 const line=r=>ctr.evaluate(r=>{const P=window.__AE_POS;P.get('selectFruitCategory')(P.get('fruitCatalog').find(c=>c.fruit==='KIWI'));P.get('selectSubColumnItem')('KV-GREEN');const e=document.getElementById('rateInput');e.removeAttribute('readonly');e.value=String(r);e.dispatchEvent(new Event('input',{bubbles:true}));P.get('appendLineToActiveReceipt')()},r);
 await line(200);await ctr.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill')('CASH'));await ctr.waitForTimeout(1500);
 {const b=(await CG('syncedBills'))[0];assert(b.customerPhone==='9988776655'&&b.customerName==='Meera Patel'&&b.paymentMode==='CASH'&&b.totalAmount===200,'bill has the customer: '+JSON.stringify([b.customerName,b.customerPhone,b.paymentMode,b.totalAmount]));
- const L=await ctr.evaluate(()=>JSON.parse(localStorage.FDB_billproj)),k=Object.keys(L).find(x=>x.endsWith('fruit_customers/9988776655'));assert(k&&L[k].n==='Meera Patel'&&L[k].v.length===1&&L[k].v[0].t===200&&L[k].v[0].i[0].k==='KIWI::KV-GREEN','shared customer list: '+JSON.stringify(k&&L[k]));
+ const L=await ctr.evaluate(()=>JSON.parse(localStorage.FDB_billproj)),k=Object.keys(L).find(x=>x.endsWith('fruit_customers/9988776655'));assert(k&&L[k].n==='Meera Patel'&&VS(L[k]).length===1&&VS(L[k])[0].t===200&&VS(L[k])[0].i[0].k==='KIWI::KV-GREEN','shared customer list: '+JSON.stringify(k&&L[k]));
  const cb=Object.keys(L).find(x=>x.includes('fruit_bills/')&&L[x].rcptNo===b.rcptNo);assert(cb&&L[cb].customerPhone==='9988776655','bill in the cloud has the customer')}
 assert((await ctr.textContent('#awCust')).includes('Add customer'),'cleared after the bill');
 await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq','99887');await ctr.waitForTimeout(100);assert((await ctr.textContent('#awCl')).includes('1 visit'),'found again');await ctr.click('#awCl [data-pick="9988776655"]');assert.equal(await ctr.inputValue('#awCn'),'Meera Patel');await ctr.click('#awCS .p');
@@ -207,14 +207,30 @@ console.log('app customer at the counter ok');
  if(extra>-1){await ctr.evaluate(([id,ix])=>window.__AE_POS.get('executeDeletionOfBillOrLine')(id,'ITEM',ix,null),[app.id,extra]);await ctr.waitForTimeout(800)}
  await ctr.evaluate(id=>window.__AE_POS.get('executeDeletionOfBillOrLine')(id,'BILL',null,null),mee.id);await ctr.waitForTimeout(1200);
  const L=await BL(),fc=p=>L[Object.keys(L).find(x=>x.endsWith('fruit_customers/'+p))];
- assert.equal(fc('9988776655').v.length,0,'deleted bill leaves the history');assert.equal(fc('9988776655').s,0);
- {const v=fc('9876543210').v;assert(v.length===1&&v[0].t===300&&v[0].i.length===1,'deleted line leaves the visit: '+JSON.stringify(v))}
+ assert.equal(VS(fc('9988776655')).length,0,'deleted bill leaves the history');
+ {const v=VS(fc('9876543210'));assert(v.length===1&&v[0].t===300&&v[0].i.length===1,'deleted line leaves the visit: '+JSON.stringify(v))}
  /* independent total for the app customer */
  d=await sdb();const D=864e5,on=Object.entries(d).filter(([k,o])=>k.startsWith('orders/')&&o.phone==='9876543210'&&/ACCEPTED|READY|DONE/.test(o.status)&&o.createdAtMs>Date.now()-365*D).map(([k,o])=>o.items.reduce((s,i)=>s+Math.round(i.q*i.r*100)/100,0)+(o.mode==='delivery'?(o.fee||0):0)-(o.off||0));
- const bills=Object.entries(L).filter(([k,b])=>k.includes('fruit_bills/')&&b.customerPhone==='9876543210'&&fc('9876543210').v.some(v=>v.r===String(b.rcptNo))).map(([k,b])=>b.totalAmount);
+ const bills=Object.entries(L).filter(([k,b])=>k.includes('fruit_bills/')&&b.customerPhone==='9876543210'&&VS(fc('9876543210')).some(v=>v.r===String(b.rcptNo))).map(([k,b])=>b.totalAmount);
  const want=Math.round(on.reduce((a,b)=>a+b,0)+bills.reduce((a,b)=>a+b,0));assert.deepEqual(bills,[300],'one counter bill left in the cloud');
  await pos.bringToFront();await pos.waitForTimeout(2500);await pos.click('[data-a=back]').catch(()=>{});await pos.click('[data-a=reload]').catch(()=>{});await pos.waitForTimeout(800);await pos.fill('#wscq','9876543210');await pos.waitForTimeout(200);await pos.click('[data-a=who][data-v="9876543210"]');await pos.waitForTimeout(200);
  let t=await pos.textContent('#ws');assert(t.includes('Total spent₹'+want.toLocaleString('en-IN')),'owner total '+want+' (online '+on+' + counter '+bills+'): '+t.slice(0,400));assert(t.includes('Orders'+(on.length+1)),'orders count');assert(/At the counter1 purchase · ₹300/.test(t),'counter part');
  await pos.click('[data-a=back]');await pos.fill('#wscq','99887');await pos.waitForTimeout(200);assert(!(await pos.textContent('#wscl')).includes('₹200'),'deleted walk-in bill not counted');
  console.log('counter totals follow deletions, independent total',want,'ok')}
+/* two phones, one customer: another phone's visit saved just before this one is kept, not overwritten */
+{await ctr.bringToFront();const pick=async p=>{await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq',p);await ctr.waitForTimeout(300);await ctr.click('#awCl [data-pick="'+p+'"]');await ctr.click('#awCS .p')};
+ const FC=async p=>{const L=await ctr.evaluate(()=>JSON.parse(localStorage.FDB_billproj));return L[Object.keys(L).find(x=>x.endsWith('fruit_customers/'+p))]};
+ await pick('9876543210');await ctr.evaluate(()=>{const L=JSON.parse(localStorage.FDB_billproj),k=Object.keys(L).find(x=>x.endsWith('fruit_customers/9876543210'));L[k].v['02-099999']={r:'02-099999',ms:Date.now()-5000,t:75,m:'CASH',i:[{k:'KIWI::KV-GREEN',q:1,u:'Kg',a:75}]};localStorage.FDB_billproj=JSON.stringify(L)});
+ await line(120);await ctr.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill')('CASH'));await ctr.waitForTimeout(1200);
+ {const v=VS(await FC('9876543210'));assert(v.some(x=>x.r==='02-099999')&&v.some(x=>x.t===120)&&v.length===3,'both phones\' visits kept: '+JSON.stringify(v.map(x=>[x.r,x.t])))}
+ /* a pending bill edited later keeps its customer, and the visit is updated (same receipt), not added */
+ await pick('9988776655');await line(100);await ctr.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill')('PENDING'));await ctr.waitForTimeout(1200);
+ let pb=(await CG('syncedBills'))[0];assert(pb.customerPhone==='9988776655'&&pb.paymentMode==='PENDING','pending bill has the customer: '+JSON.stringify([pb.customerPhone,pb.paymentMode]));
+ await ctr.evaluate(id=>window.__AE_POS.get('startEditPendingBill')(id),pb.id);await ctr.waitForTimeout(300);await line(50);await ctr.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill')('CASH'));await ctr.waitForTimeout(1500);
+ const nb=(await CG('syncedBills')).filter(b=>b.rcptNo===pb.rcptNo);assert(nb.length===1&&nb[0].customerPhone==='9988776655'&&nb[0].totalAmount===150,'edited bill keeps the customer: '+JSON.stringify(nb.map(b=>[b.customerPhone,b.totalAmount,b.paymentMode])));
+ {const v=VS(await FC('9988776655'));assert(v.length===1&&v[0].r===pb.rcptNo&&v[0].t===150,'one visit, new total: '+JSON.stringify(v))}
+ await pick('9988776655');await line(80);await ctr.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill')('PENDING'));await ctr.waitForTimeout(1200);pb=(await CG('syncedBills'))[0];
+ await ctr.evaluate(id=>window.__AE_POS.get('startEditPendingBill')(id),pb.id);await ctr.waitForTimeout(300);await ctr.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill')('CREDIT'));await ctr.waitForTimeout(300);
+ assert.equal(await ctr.inputValue('#creditCustomerPhoneInput'),'9988776655','credit on an edited pending bill keeps the customer');await ctr.evaluate(()=>document.getElementById('creditSplitModal').classList.add('hidden'));
+ console.log('two phones and pending edits ok')}
 console.log('errors',errs,'ALL OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

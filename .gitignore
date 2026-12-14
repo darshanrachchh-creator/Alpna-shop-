@@ -5,3 +5,6 @@ assets/raw/
 pub/
 apps/customer/www/
 apps/customer/android/
+tests/rules/node_modules/
+tests/rules/package-lock.json
+tests/rules/*.log
