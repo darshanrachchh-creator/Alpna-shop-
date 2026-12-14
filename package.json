@@ -5,9 +5,10 @@
   "scripts": {
     "build": "python3 build.py",
     "test": "node tests/e2e.js",
-    "previews": "python3 tests/mkprev.py && python3 tests/mklink.py",
+    "previews": "python3 tests/mkprev.py && python3 tests/mklink.py && python3 tests/mkall.py",
     "check-totals": "node tests/chk.js",
-    "check-linked": "node tests/link.js"
+    "check-linked": "node tests/link.js",
+    "check-all": "node tests/linkall.js"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

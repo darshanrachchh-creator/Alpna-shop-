@@ -17,6 +17,8 @@ Nothing in this repo changes the live app.
 - `assets/`: fruit pictures (WebP), shelf sprites, crate. `art/`: scripts that rendered them (not needed to build).
 - `tests/`: `fake.js` (simulated Firebase), `e2e.js` (POS + shop together), `chk.js` (recomputes analytics
   totals), `link.js`, `mkprev.py`, `mklink.py` (previews in `previews/`).
+  `mkall.py` builds `previews/all/`: the customer app and the REAL POS (billing + 🛍️ Shop) joined on sample data;
+  `linkall.js` tests it (order, accept, dispatch, bill, customer sees Completed).
 
 ## Rules
 
@@ -39,6 +41,7 @@ npm test               # must end with "ALL OK"
 npm run previews       # backend preview + linked demo
 npm run check-totals   # "independent totals match"
 npm run check-linked   # "LINKED OK"
+npm run check-all      # "ALL THREE LINKED OK": customer app + the real POS with its backend (previews/all)
 ```
 
 Run `npm run build` and `npm test` after every change.
