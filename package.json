@@ -1,0 +1,14 @@
+{
+  "name": "alpna-shop",
+  "private": true,
+  "description": "Customer ordering app for Alpna Fruit. Kept separate from the root package.json, which the APK build installs.",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node tests/e2e.js",
+    "previews": "python3 tests/mkprev.py && python3 tests/mklink.py",
+    "check-totals": "node tests/chk.js",
+    "check-linked": "node tests/link.js"
+  },
+  "devDependencies": { "esbuild": "^0.28.2", "playwright": "^1.63.0" },
+  "dependencies": { "react": "^19.2.8", "react-dom": "^19.2.8" }
+}

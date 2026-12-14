@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Paste your owner UID here (Firebase > Authentication > Users > User UID)
+    function owner() { return request.auth != null && request.auth.uid == 'PASTE_OWNER_UID_HERE'; }
+
+    // A customer login looks like 9876543210-0@example.com : phone number, then PIN version.
+    // When you reset a PIN the version changes, and the old login stops working.
+    function pinPath(p) { return /databases/$(database)/documents/pins/$(p); }
+    function customer(p) {
+      return request.auth != null
+        && p is string && p.matches('[6-9][0-9]{9}')
+        && request.auth.token.email == p + '-' + (exists(pinPath(p)) ? string(get(pinPath(p)).data.v) : '0') + '@example.com';
+    }
+
+    match /shop/live   { allow read: if true; allow write: if owner(); }
+    match /photos/{id} { allow read: if true; allow write: if owner(); }
+    // holds only a version number, never a PIN
+    match /pins/{phone} { allow get: if true; allow list, write: if owner(); }
+
+    // each customer sees and edits only their own details
+    match /customers/{phone} {
+      allow read: if owner() || customer(phone);
+      function okData() { return request.resource.data.phone == phone
+        && request.resource.data.get('name', '').size() <= 60
+        && request.resource.data.get('address', '').size() <= 300
+        && request.resource.data.get('favs', []).size() <= 60; }
+      allow create: if owner() || (customer(phone) && okData()
+        && request.resource.data.keys().hasOnly(['phone','name','address','createdAtMs','lastSeenMs','favs']));
+      // 'claimed' (rewards given) can only be changed by the owner
+      allow update: if owner() || (customer(phone) && okData()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone','name','address','createdAtMs','lastSeenMs','favs']));
+      allow delete: if owner();
+    }
+    // your costs and monthly goal, never visible to customers
+    match /private/{id} { allow read, write: if owner(); }
+    // what a customer looked at and left in the crate. They can write their own, only you can read it.
+    match /activity/{id} {
+      allow read, delete: if owner();
+      allow create, update: if customer(request.resource.data.phone)
+        && id.matches(request.resource.data.phone + '_.*') && id.size() <= 40
+        && request.resource.data.keys().hasOnly(['phone','date','t','v','a','m','co','ord','cart'])
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && request.resource.data.v is map && request.resource.data.v.size() <= 40
+        && request.resource.data.a is map && request.resource.data.a.size() <= 60
+        && request.resource.data.m is list && request.resource.data.m.size() <= 10
+        && request.resource.data.cart is map && request.resource.data.cart.size() <= 150;
+    }
+    // your private notes about customers
+    match /notes/{phone} { allow read, write: if owner(); }
+
+    match /orders/{id} {
+      allow read: if owner() || customer(resource.data.phone);
+      allow create: if customer(request.resource.data.phone)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'NEW'
+        && request.resource.data.keys().hasOnly(['uid','no','name','phone','mode','address','date','slot','note','fee','total','status','createdAtMs','items'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.createdAtMs is number
+        && request.resource.data.address is string && request.resource.data.address.size() <= 300
+        && request.resource.data.note is string && request.resource.data.note.size() <= 200
+        && request.resource.data.items is list && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= 60;
+      // customers can only cancel, and only before the shop accepts
+      allow update: if owner() || (customer(resource.data.phone) && resource.data.status == 'NEW'
+        && request.resource.data.status == 'CANCELLED'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
+      allow delete: if owner();
+    }
+  }
+}
