@@ -25,6 +25,13 @@ service cloud.firestore {
     match /pins/{phone} { allow get: if true; allow list, write: if owner(); }
 
     // each customer sees and edits only their own details
+    // names for the counter's search: only a name per number (no address, no orders).
+    // Each customer writes their own; the shop (owner app) fills in the rest.
+    match /dir/{phone} {
+      allow read: if owner() || counter();
+      allow write: if owner() || (customer(phone) && request.resource.data.keys().hasOnly(['n','at'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 60);
+    }
     match /customers/{phone} {
       allow read: if owner() || customer(phone);
       // the counter POS may look up ONE customer by their number (to put an app customer on a counter bill), never list them all

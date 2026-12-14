@@ -161,7 +161,8 @@ Typing a price switches the fruit back to typed. Changes are logged in `private/
   `openOrderCreationModal` are filled with the chosen customer. The choice clears after the bill. In the backend, `all()`
   adds these visits as `src:'Counter'`, so walk-ins appear in Customers, Groups and Reorder.
   App customers at the counter: typing a full number looks it up with `ccApp()` (one `customers/{phone}` get; the rules let
-  the counter `get` one customer, never list). They show as "App" / "has the app". The owner app joins app orders and counter
+  the counter `get` one customer, never list). They show as "App" / "has the app". Search by NAME uses `dir/{phone}` = {n, at} (name only): the customer app writes its
+  own entry (`saveMe`), the owner app fills in older customers (`dirFill()`), and both apps listen to it (`CC.app`). The owner app joins app orders and counter
   visits by phone into ONE customer; `vWho()` shows 📱 App / 🏪 Counter tags and a "Where they buy" card.
 - Insights → All shop bills → **Stock & credit** (`vHealth()`), shown before the 30 days are read too: today's drawer
   (cash, GPay, credit given, pending bills), stock on hand (worth at price and at cost, runs out soon, sold out but sells,
