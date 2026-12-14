@@ -154,7 +154,7 @@ Typing a price switches the fruit back to typed. Changes are logged in `private/
   rate (`#awRate`) offer the usual counter rate, the last rate and the online price (tap fills the rate), and stock left.
 - **Customers at the counter** (`CC`, `ccRow()`, `ccOpen()`, `ccWrap()` in the block, both looks, every phone): "Add customer"
   at the top of the receipt picks or adds a walk-in (10-digit mobile + name). The list lives in the BILLING cloud
-  `fruit_customers/{phone}` {n, p, f, u, c, s, v: last 40 visits {r, ms, t, m, i}} so staff phones share it (cached in
+  `fruit_customers/{phone}` {n, p, f, u, c, s, v: last 150 visits {r, ms, t, m, i}} so staff phones share it (cached in
   localStorage `alpna_counter_dir`). Wrappers via `__AE_POS.set`: `createAndPersistBill` fills the bill's own
   `customerName`/`customerPhone` (through `queueCloudSet` and the local copy) and adds the visit; credit bills with a phone
   count too; `finalizeDispatchOrderCheckout` bills (orders) are left out. `openCreditSplitModal` and
@@ -162,7 +162,10 @@ Typing a price switches the fruit back to typed. Changes are logged in `private/
   adds these visits as `src:'Counter'`, so walk-ins appear in Customers, Groups and Reorder.
   App customers at the counter: typing a full number looks it up with `ccApp()` (one `customers/{phone}` get; the rules let
   the counter `get` one customer, never list). They show as "App" / "has the app". Search by NAME uses `dir/{phone}` = {n, at} (name only): the customer app writes its
-  own entry (`saveMe`), the owner app fills in older customers (`dirFill()`), and both apps listen to it (`CC.app`). The owner app joins app orders and counter
+  own entry (`saveMe`), the owner app fills in older customers (`dirFill()`), and both apps listen to it (`CC.app`).
+  Counter visits stay true to the bills: deleting a bill or line at the POS (`executeDeletionOfBillOrLine`, wrapped) fixes
+  the visit (`ccFix`); the owner app checks visits against loaded bills (`ccBills`/`ccBillOf`: bill total, dropped if deleted
+  on a past day that is loaded). A visit's total is the bill's `totalAmount` (discounts included). The owner app joins app orders and counter
   visits by phone into ONE customer; `vWho()` shows 📱 App / 🏪 Counter tags and a "Where they buy" card.
 - Insights → All shop bills → **Stock & credit** (`vHealth()`), shown before the 30 days are read too: today's drawer
   (cash, GPay, credit given, pending bills), stock on hand (worth at price and at cost, runs out soon, sold out but sells,

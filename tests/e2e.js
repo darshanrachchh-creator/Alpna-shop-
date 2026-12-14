@@ -199,4 +199,22 @@ console.log('counter customers ok');
  assert.equal((await pos.$$('#wscl [data-a=who][data-v="9876543210"]')).length,1,'one customer, not two');await pos.click('[data-a=who][data-v="9876543210"]');await pos.waitForTimeout(200);
  const t=await pos.textContent('#ws');assert(t.includes('Where they buy')&&t.includes('In the app')&&t.includes('At the counter')&&t.includes('📱 App')&&t.includes('🏪 Counter')&&/At the counter1 purchase · ₹4?[35]0/.test(t)&&!/NaN|undefined/.test(t),'app + counter on one page: '+t.slice(0,600))}
 console.log('app customer at the counter ok');
+/* the numbers stay true: a line or a whole bill deleted at the POS changes the customer's history, and the owner app's
+   total equals online orders + the counter bills that still exist, recomputed here from the raw data */
+{const BL=async()=>{const L=await ctr.evaluate(()=>JSON.parse(localStorage.FDB_billproj));return L};
+ let sb=await CG('syncedBills');const app=sb.find(b=>b.customerPhone==='9876543210'),mee=sb.find(b=>b.customerPhone==='9988776655');assert(app&&mee,'both bills there');
+ const extra=app.items.length>1?app.items.findIndex(i=>i.amount!==300):-1;
+ if(extra>-1){await ctr.evaluate(([id,ix])=>window.__AE_POS.get('executeDeletionOfBillOrLine')(id,'ITEM',ix,null),[app.id,extra]);await ctr.waitForTimeout(800)}
+ await ctr.evaluate(id=>window.__AE_POS.get('executeDeletionOfBillOrLine')(id,'BILL',null,null),mee.id);await ctr.waitForTimeout(1200);
+ const L=await BL(),fc=p=>L[Object.keys(L).find(x=>x.endsWith('fruit_customers/'+p))];
+ assert.equal(fc('9988776655').v.length,0,'deleted bill leaves the history');assert.equal(fc('9988776655').s,0);
+ {const v=fc('9876543210').v;assert(v.length===1&&v[0].t===300&&v[0].i.length===1,'deleted line leaves the visit: '+JSON.stringify(v))}
+ /* independent total for the app customer */
+ d=await sdb();const D=864e5,on=Object.entries(d).filter(([k,o])=>k.startsWith('orders/')&&o.phone==='9876543210'&&/ACCEPTED|READY|DONE/.test(o.status)&&o.createdAtMs>Date.now()-365*D).map(([k,o])=>o.items.reduce((s,i)=>s+Math.round(i.q*i.r*100)/100,0)+(o.mode==='delivery'?(o.fee||0):0)-(o.off||0));
+ const bills=Object.entries(L).filter(([k,b])=>k.includes('fruit_bills/')&&b.customerPhone==='9876543210'&&fc('9876543210').v.some(v=>v.r===String(b.rcptNo))).map(([k,b])=>b.totalAmount);
+ const want=Math.round(on.reduce((a,b)=>a+b,0)+bills.reduce((a,b)=>a+b,0));assert.deepEqual(bills,[300],'one counter bill left in the cloud');
+ await pos.bringToFront();await pos.waitForTimeout(2500);await pos.click('[data-a=back]').catch(()=>{});await pos.click('[data-a=reload]').catch(()=>{});await pos.waitForTimeout(800);await pos.fill('#wscq','9876543210');await pos.waitForTimeout(200);await pos.click('[data-a=who][data-v="9876543210"]');await pos.waitForTimeout(200);
+ let t=await pos.textContent('#ws');assert(t.includes('Total spent₹'+want.toLocaleString('en-IN')),'owner total '+want+' (online '+on+' + counter '+bills+'): '+t.slice(0,400));assert(t.includes('Orders'+(on.length+1)),'orders count');assert(/At the counter1 purchase · ₹300/.test(t),'counter part');
+ await pos.click('[data-a=back]');await pos.fill('#wscq','99887');await pos.waitForTimeout(200);assert(!(await pos.textContent('#wscl')).includes('₹200'),'deleted walk-in bill not counted');
+ console.log('counter totals follow deletions, independent total',want,'ok')}
 console.log('errors',errs,'ALL OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
