@@ -105,11 +105,11 @@ function wo(ph,nm,st,dd,ls){var its=ls.map(function(x,i){var a=x[0].split('::');
 S.recordCreditSettlementPayment=function(mode){var c=S.creditLedger.filter(function(x){return x.id===S.settleCreditTargetId})[0],a=Number(si.value)||0;if(c){c.paidAmount+=a;c.remainingAmount=Math.round((c.remainingAmount-a)*100)/100;if(c.remainingAmount<=0)c.status='SETTLED'}return Promise.resolve()};
 navigator.canShare=function(){return true};navigator.share=function(){S.showToast('In your POS this opens the share sheet with the PDF, ready for WhatsApp.');return Promise.resolve()};
 window.__AE_POS={get:function(n){return S[n]},set:function(n,v){S[n]=v;return true}}})();
-</script><!-- ===================== ALPNA ONLINE SHOP CONTROL (added block) =====================
+</script><script>window.ALPNA_APP='owner'</script><!-- ===================== ALPNA ONLINE SHOP CONTROL (added block) =====================
      Uses a SEPARATE Firebase project, so customers can never reach your bills or credit.
      Nothing in the billing code above was changed. Delete this block to remove the feature. -->
 <style id="posLook">
-/* ---- the POS in the shop's look: ivory ground, navy, a little gold. Colours only: no layout or billing changes.
+/* ---- the POS in the shop's look: ivory ground, navy, a little gold. Styles only: no billing changes.
    On by default; Settings in the shop backend switches a phone back to the classic look (localStorage alpna_pos_look). ---- */
 html.aw body{background:#F6F2E8!important;color:#12172E}
 html.aw .bg-slate-50{background-color:#FBF8F1!important}html.aw .bg-slate-100{background-color:#F1EADB!important}html.aw .bg-slate-200{background-color:#E7DDC6!important}
@@ -126,8 +126,114 @@ html.aw .shadow,html.aw .shadow-sm,html.aw .shadow-md{box-shadow:0 1px 2px rgba(
 html.aw input:focus,html.aw select:focus,html.aw textarea:focus{outline:2px solid #C99A3F;outline-offset:1px}
 html.aw .bg-blue-700{background-color:#16245C!important}html.aw .voice-btn{background:#0C1845!important;border-color:#0C1845!important}html.aw .bg-slate-900\/95{background-color:rgba(12,24,69,.95)!important}html.aw .border-slate-700{border-color:#23336E!important}html.aw .bg-slate-800\/50,html.aw .bg-slate-800\/60,html.aw .bg-slate-800\/80{background-color:rgba(22,36,92,.7)!important}
 html.aw #wsBtn{background:linear-gradient(105deg,#C99A3F,#F1D893 45%,#C08F35);color:#0E1433}html.aw #wsBtn b{background:#9B1731;color:#fff}
+/* ---- 2. laid out like the shop backend: top bar, tabs, sheets, chips, keypad. Same buttons and ids, so billing works as before ---- */
+html.aw body{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html.aw body>header{background:#0C1845!important;box-shadow:none!important}
+html.aw body>header>div:first-child{max-width:none!important;padding:8px 12px!important;min-height:52px}
+html.aw body>header>div:first-child>div:first-child .flex-wrap{flex-wrap:nowrap!important}
+html.aw body>header .w-9.h-9{background:linear-gradient(135deg,#F1D893,#C99A3F)!important;width:32px!important;height:32px!important;border-radius:10px!important;box-shadow:none!important}
+html.aw body>header h1{font-size:0!important;line-height:1!important;white-space:nowrap}
+html.aw body>header h1::after{content:"Alpna Fruit";font-size:16px;font-weight:650;color:#F1D893;letter-spacing:-.01em}
+html.aw #syncStatusBadge,html.aw #adminAccessBtn{border-radius:99px!important;font-size:11.5px!important;font-weight:600!important;padding:3px 10px!important;line-height:1.35!important;white-space:nowrap}
+html.aw #syncStatusBadge{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.15)!important;color:#DDDCEB!important}
+html.aw body>header .shrink-0{gap:6px!important}
+html.aw body>header .shrink-0>button{min-height:36px!important;border-radius:11px!important;font-size:12.5px!important;font-weight:600!important;padding:4px 10px!important;box-shadow:none!important;white-space:nowrap}
+html.aw body>header .shrink-0>button:not(#wsBtn):not(#adminDelReqAlertBtn):not(#headerQrPairBtn){background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important}
+html.aw #termModeBtn[aria-pressed=true]{border-color:#C99A3F!important;color:#F1D893!important}
+html.aw #wsBtn{background:linear-gradient(105deg,#C99A3F,#F1D893 45%,#C08F35)!important;color:#0E1433!important;border:0!important}
+html.aw #roleHeaderBadge{border-radius:6px!important;font-size:9.5px!important}html.aw #activeProfileDisplay{font-size:12px!important;font-weight:600!important;max-width:90px!important}
+html.aw body>header .main-nav{max-width:none!important;display:flex!important;gap:2px!important;overflow-x:auto;scrollbar-width:none;padding:0 8px!important;border-top:1px solid rgba(255,255,255,.08)}
+html.aw .nav-tab-btn{flex:1 0 auto!important;min-width:0!important;background:transparent!important;color:#B9B6CC!important;box-shadow:none!important;border-radius:0!important;border:0!important;border-bottom:2.5px solid transparent!important;min-height:44px!important;padding:0 10px!important;font-size:13.5px!important;font-weight:600!important;white-space:nowrap;gap:5px!important}
+html.aw .nav-tab-btn.bg-emerald-600{color:#F1D893!important;border-bottom-color:#C99A3F!important}
+html.aw .nav-tab-btn .truncate{overflow:visible}
+html.aw #liveAlertStripContainer{display:none!important}
+/* sheets and words */
+html.aw main .rounded-2xl,html.aw main .rounded-3xl{border-radius:16px!important}
+html.aw main .bg-white.rounded-2xl,html.aw main .bg-white.rounded-3xl{border-color:transparent!important;box-shadow:0 1px 2px rgba(12,24,69,.05),0 0 0 1px rgba(12,24,69,.05)!important}
+html.aw main h2{color:#12172E!important;text-transform:none!important;font-size:17px!important;font-weight:650!important;letter-spacing:-.01em!important}
+html.aw main .uppercase:not(.fruit-cat-btn),html.aw #posBottomActionBar .uppercase{text-transform:none!important;letter-spacing:0!important}
+html.aw main .text-\[9px\]{font-size:10.5px!important}html.aw main .text-\[10px\]{font-size:11.5px!important}html.aw main .text-\[11px\]{font-size:12.5px!important}
+html.aw main .font-black{font-weight:750!important}html.aw main .font-extrabold{font-weight:650!important}
+html.aw #receiptCard>div:first-child{background:#0C1845!important;padding-top:8px!important;padding-bottom:8px!important}
+html.aw #receiptCard .bg-blue-800,html.aw #receiptCard .bg-blue-900{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.18)!important}
+html.aw #activeReceiptLines{background:#fff!important}
+html.aw #receiptCard .border-t-2,html.aw #receiptCard .border-slate-300{border-color:#EDE6D4!important}
+html.aw .text-emerald-700.mono{color:#0B5A48!important}
+/* fruit, sub-column, unit */
+html.aw .fruit-cat-btn{border-radius:14px!important;letter-spacing:.02em}
+html.aw .fruit-cat-btn:not(.ring-4){box-shadow:inset 0 -26px 30px -22px rgba(0,0,0,.35),0 1px 2px rgba(12,24,69,.12)!important}
+html.aw .fruit-cat-btn.ring-4{box-shadow:0 0 0 3px #F6F2E8,0 0 0 6px #C99A3F!important}
+html.aw .subcol-btn{border-radius:12px!important}
+html.aw .subcol-btn.bg-lime-400{background:linear-gradient(105deg,#C99A3F,#F1D893 45%,#C08F35)!important;border-color:#C99A3F!important;color:#0E1433!important;box-shadow:none!important}
+html.aw .unit-pill-btn{border-radius:99px!important;min-height:36px;padding:4px 14px!important;font-weight:600!important;border:1px solid #E0D7BE!important;background:#fff!important;color:#12172E!important;box-shadow:none!important}
+html.aw .unit-pill-btn.bg-emerald-600{background:#0C1845!important;border-color:#0C1845!important;color:#fff!important}
+html.aw #subColumnSection{background:#FBF8F1!important;border-color:#EDE6D4!important}
+html.aw #qtyRateSection .border-blue-500,html.aw #qtyRateSection .border-rose-500{border:1px solid #E0D7BE!important;background:#FBF8F1!important}
+html.aw #qtyRateSection .text-blue-800,html.aw #qtyRateSection .text-blue-900{color:#16245C!important}html.aw #qtyRateSection .text-rose-800{color:#9B1731!important}
+html.aw #qtyRateSection .bg-blue-600{background:#16245C!important}
+html.aw #qtyRateSection .border-blue-200,html.aw #qtyRateSection .border-blue-300,html.aw #qtyRateSection .border-rose-200{border-color:#E0D7BE!important}
+html.aw #addLineToBillBtn{background:#0B5A48!important;color:#fff!important}
+html.aw .bg-emerald-500.text-slate-950,html.aw .bg-emerald-600.text-slate-950{color:#fff!important}
+html.aw #voiceEntryBlock .voice-btn{border-radius:14px!important}
+html.aw .ae-lang-chip{background:#fff;border-color:#E0D7BE;color:#12172E;font-weight:600}html.aw .ae-lang-chip.ae-on{background:#0C1845;border-color:#0C1845;color:#fff}
+/* counter keypad */
+html.aw .tk-key{background:#fff;color:#12172E;border:1px solid #E0D7BE;font-weight:700;box-shadow:0 1px 0 #E0D7BE}
+html.aw .tk-key:active{background:#F1EADB}
+html.aw .tk-key.tk-fn{background:#FBEFF1;color:#9B1731;border-color:#EBC4CB}
+html.aw .tk-key.tk-add{background:#0B5A48;color:#fff;border-color:#0B5A48}
+html.aw body.term .tk-active{outline-color:#C99A3F!important}
+html.aw #posBottomActionBar button{border-radius:14px!important}
+html.aw body.term #voiceEntryBlock,html.aw body.term #builderHeaderRow,html.aw body.term #fruitPickerCard,html.aw body.term #qtyRateSection{border:0!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(12,24,69,.05),0 0 0 1px rgba(12,24,69,.06)}
+html.aw #toastContainer{top:auto!important;bottom:92px}
+/* the shop at a glance, under the top bar */
+#awBar{display:none}
+html.aw #awBar:not([hidden]){display:flex;width:100%;box-sizing:border-box;gap:8px;overflow-x:auto;scrollbar-width:none;max-width:64rem;margin:0 auto;padding:10px 10px 2px}
+html.aw #awBar::-webkit-scrollbar{display:none}
+html.aw body.term #awBar{max-width:none;padding:6px 8px 0}
+#awBar button{flex:none;display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:0;border-radius:12px;padding:6px 12px;box-shadow:0 1px 2px rgba(12,24,69,.06),0 0 0 1px rgba(12,24,69,.06);text-align:left;font:inherit;color:#12172E;min-height:44px;cursor:pointer}
+#awBar b{font-size:14px;font-weight:650;white-space:nowrap;line-height:1.25}#awBar span{font-size:11.5px;color:#5F5C70;font-weight:500;white-space:nowrap}
+#awBar .g{background:#0C1845}#awBar .g b{color:#F1D893}#awBar .g span{color:#C9CEEB}#awBar .r b{color:#9B1731}#awBar .w b{color:#8A5A00}
+/* rate hints while billing */
+#awRate{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}#awRate:empty{display:none}
+#awRate button{border:1px solid #E0D7BE;background:#fff;border-radius:99px;padding:3px 11px;font:600 13px Inter,system-ui,sans-serif;color:#12172E;min-height:32px;cursor:pointer}
+#awRate button span{color:#5F5C70;font-weight:500}#awRate i{font-style:normal;font-size:12px;color:#5F5C70;font-weight:600}
+html.aw body.term #awBar button{flex-direction:row;align-items:baseline;gap:6px;min-height:32px;padding:4px 12px}html.aw body.term #awBar b{font-size:13px}
+html.aw body.term .border-rose-500:has(#awRate:not(:empty))>div.truncate{display:none}
+html.aw body.term #awRate{flex-wrap:nowrap;overflow:hidden;margin-top:4px;gap:4px}html.aw body.term #awRate button{min-height:26px;padding:1px 9px;font-size:12.5px;white-space:nowrap}html.aw body.term #awRate i{white-space:nowrap;font-size:11.5px}
+@media (max-width:639px){
+html.aw body>header>div:first-child{padding:6px 8px!important;gap:6px!important;min-height:48px}
+html.aw body>header h1{display:none}
+html.aw #syncStatusBadge{font-size:0!important;padding:0!important;width:26px;height:26px;justify-content:center}
+html.aw #syncStatusBadge span{width:9px!important;height:9px!important}
+html.aw #adminAccessBtn{font-size:0!important;padding:0!important;width:32px;height:32px}
+html.aw #adminAccessBtn::before{content:"\1F512";font-size:15px}html.aw #adminAccessBtn.bg-amber-400::before{content:"\1F513"}
+html.aw #termModeBtn span:last-child,html.aw #activeProfileDisplay{display:none!important}
+html.aw body>header .shrink-0{gap:5px!important}
+html.aw body>header .shrink-0>button{padding:4px 8px!important;min-height:34px!important}
+html.aw .nav-tab-btn{font-size:13px!important;padding:0 9px!important}}
+/* the owner app: the same engine with the billing screens hidden; only the backend shows */
+html.owner body>header,html.owner main,html.owner #posBottomActionBar,html.owner #liveAlertStripContainer,html.owner #awBar{display:none!important}
+html.owner #ws [data-a=close]{display:none}html.owner #toastContainer{z-index:95!important;top:auto!important;bottom:84px}
+#awLink .ok{background:#E3EFE9;color:#0B5A48;border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}#awLink textarea{display:block;width:100%;box-sizing:border-box;min-height:120px;border:1px solid #CFC5AA;border-radius:10px;padding:8px 11px;font:500 14px ui-monospace,monospace;margin-top:5px}
+#awLink .ch{display:flex;gap:6px;margin-top:6px}#awLink .ch button{flex:none;min-height:36px;border-radius:99px;border:1px solid #E0D7BE;background:#fff;padding:4px 14px;font:600 13.5px Inter,system-ui,sans-serif;color:#12172E}#awLink .ch [aria-pressed=true]{background:#0C1845;border-color:#0C1845;color:#fff}
+/* customer at the counter (both looks) */
+#awCust{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#FBF8F1;border-bottom:1px solid #EDE6D4;font:500 13px Inter,system-ui,sans-serif;color:#12172E}
+#awCust button{font:600 13px Inter,system-ui,sans-serif;border:1px solid #DCD3BC;background:#fff;color:#12172E;border-radius:10px;min-height:36px;padding:4px 10px;cursor:pointer}
+@media(max-width:420px){#awCust .add span{display:none}}#awCust .add{flex:1;text-align:left;border-style:dashed;color:#12172E}#awCust .add span{color:#5F5C70;font-weight:500;font-size:12px;margin-left:4px}
+#awCust .who{flex:1;min-width:0;line-height:1.25}#awCust .who b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#awCust .who span{display:block;font-size:12px;color:#5F5C70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#awCS{position:fixed;inset:0;z-index:90;background:rgba(12,24,69,.45);display:flex;align-items:flex-end;justify-content:center;font:500 15px Inter,system-ui,sans-serif;color:#12172E;user-select:text;-webkit-user-select:text}
+#awCS form{background:#fff;width:100%;max-width:440px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
+@media(min-width:640px){#awCS{align-items:center}#awCS form{border-radius:18px}}
+#awCS h3{margin:0 0 10px;font-size:17px;font-weight:650}
+#awCS input{display:block;width:100%;box-sizing:border-box;min-height:44px;border:1px solid #CFC5AA;border-radius:10px;padding:8px 11px;font:500 16px Inter,system-ui,sans-serif;color:#12172E;background:#fff;margin-top:5px}
+#awCS input:focus{outline:2px solid #C99A3F;border-color:#C99A3F}
+#awCS label{display:block;margin-top:12px;font-size:13.5px;font-weight:600;color:#5F5C70}
+#awCl{margin-top:6px}#awCl button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #EDE6D4;padding:8px 2px;font:inherit;color:inherit;cursor:pointer}#awCl button:first-child{border-top:0}
+#awCl b{display:block;font-weight:650}#awCl span,#awCl p{font-size:12.5px;color:#5F5C70;margin:4px 0}
+#awCS .nt{font-size:12.5px;color:#5F5C70;margin:10px 0 0}#awCS .er{color:#9B1731;font-size:13.5px;margin:6px 0 0;min-height:1em}
+#awCS .ft{display:flex;gap:8px;margin-top:10px}#awCS .ft button{flex:1;min-height:46px;border-radius:11px;font:600 15px Inter,system-ui,sans-serif;border:1px solid #DCD3BC;background:#fff;color:#12172E;cursor:pointer}#awCS .ft .p{background:#0C1845;border-color:#0C1845;color:#F1D893}
 </style>
-<script>try{if(localStorage.getItem('alpna_pos_look')!=='classic')document.documentElement.classList.add('aw')}catch(e){document.documentElement.classList.add('aw')}</script>
+<script>try{if(window.ALPNA_APP==='owner'||localStorage.getItem('alpna_pos_look')!=='classic')document.documentElement.classList.add('aw')}catch(e){document.documentElement.classList.add('aw')}if(window.ALPNA_APP==='owner')document.documentElement.classList.add('owner')</script>
 <style id="webShopStyles">
 #wsBtn{display:flex;align-items:center;justify-content:center;gap:4px;background:#831843;color:#fff;font-weight:800;font-size:11px;padding:6px 10px;border-radius:12px;white-space:nowrap}
 #wsBtn b{background:#fbbf24;color:#0f172a;border-radius:99px;padding:0 6px;font-size:10px}
@@ -243,7 +349,7 @@ html.aw #wsBtn{background:linear-gradient(105deg,#C99A3F,#F1D893 45%,#C08F35);co
 <script id="webShopScript">
 (function(){
 'use strict';
-var K_CFG='alpna_webshop_cfg',app=null,db=null,auth=null,user=null,live=null,orders=[],unsubs=[],tab='ins',openF={},q='',root=null,seen=null,busy={},connectedAt=0,msg='',ordView='active',cu={per:90,seg:'all',q:'',who:null,hist:null,cust:[],notes:{},loading:false,err:'',bar:null,more:30,sort:'spend'};
+var OWN=window.ALPNA_APP==='owner',K_CFG='alpna_webshop_cfg',app=null,db=null,auth=null,user=null,live=null,orders=[],unsubs=[],tab='ins',openF={},q='',root=null,seen=null,busy={},connectedAt=0,msg='',ordView='active',cu={per:90,seg:'all',q:'',who:null,hist:null,cust:[],notes:{},loading:false,err:'',bar:null,more:30,sort:'spend'};
 function A(n){return window.__AE_POS?window.__AE_POS.get(n):undefined}
 function F(n){var f=A(n);return typeof f==='function'?f:function(){}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -260,13 +366,14 @@ function fail(e){console.warn('[shop]',e);toast(e&&e.code==='permission-denied'?
 /* The billing code opens its own Firebase first; we always wait for it and use a separately named app. */
 function boot(){if(app||!cfg()||!window.firebase)return;
   if(!window.firebase.apps.some(function(a){return a.name==='[DEFAULT]'}))return;
-  try{app=window.firebase.initializeApp(cfg(),'webshop');db=app.firestore();auth=app.auth();auth.onAuthStateChanged(function(u){user=u&&!u.isAnonymous?u:null;listen();draw()})}catch(e){app=null;msg='That shop config did not work: '+e.message;draw()}}
+  try{app=window.firebase.initializeApp(cfg(),'webshop');db=app.firestore();auth=app.auth();auth.onAuthStateChanged(function(u){user=u&&!u.isAnonymous?u:null;listen();draw();lnk()})}catch(e){app=null;msg='That shop config did not work: '+e.message;draw()}}
 function listen(){unsubs.forEach(function(u){try{u()}catch(e){}});unsubs=[];live=null;orders=[];seen=null;priv={costs:{},config:{},sent:{},offers:{list:[]},wr:{},err:false};IN.bills=null;AC.l=null;CT.r=null;cu.hist=null;cu.cust=[];cu.notes={};cu.who=null;leads=[];wsl=[];badge();if(!user)return;
-  var bad=function(e){msg=e.code==='permission-denied'?'Signed in, but the shop rules refused access. Check the owner UID in the Firebase rules.':e.message;draw()};
+  var bad=function(e){msg=e.code==='permission-denied'?'Signed in, but the shop rules refused access. Check the '+(OWN?'owner':'counter')+' UID in the Firebase rules.':e.message;draw();lnk()};
+  unsubs.push(db.collection('shop').doc('stock').onSnapshot(function(s){stk=s.exists&&s.data().m||{}},function(e){console.warn('[shop] stock',e)}));
   unsubs.push(db.collection('shop').doc('live').onSnapshot(function(s){if(!s.exists&&s.metadata.fromCache)return;msg='';live=s.exists?s.data():{};live.items=live.items||{};live.settings=live.settings||{};if(!typing())draw()},bad));
-  unsubs.push(db.collection('wholesale').onSnapshot(function(s){wsl=[];s.forEach(function(d){if(String(d.id).indexOf('TEST')<0)wsl.push(Object.assign({},d.data(),{id:d.id}))});if(/^(ws|ins)$/.test(tab)&&!typing())draw()},function(e){console.warn('[shop] wholesale',e)}));
-  unsubs.push(db.collection('leads').onSnapshot(function(s){leads=[];s.forEach(function(d){if(String(d.id).indexOf('TEST')<0)leads.push(Object.assign({},d.data(),{id:d.id}))});if(/^(bulk|ins)$/.test(tab)&&!typing())draw()},function(e){console.warn('[shop] leads',e)}));
-  unsubs.push(db.collection('private').onSnapshot(function(s){priv={costs:{},config:{},sent:{},offers:{list:[]},wr:{},err:false};s.forEach(function(d){if(d.id==='costs')priv.costs=d.data();if(d.id==='wsrates')priv.wr=d.data();if(d.id==='pricelog')AP.log=d.data().list||[];if(d.id==='config')priv.config=d.data();if(d.id==='contacted')priv.sent=d.data();if(d.id==='offers'&&Array.isArray(d.data().list))priv.offers=d.data()});if(/^(ins|items|sell|ws)$/.test(tab)&&!typing())draw()},function(e){priv.err=true;console.warn('[shop] private',e)}));
+  if(OWN)unsubs.push(db.collection('wholesale').onSnapshot(function(s){wsl=[];s.forEach(function(d){if(String(d.id).indexOf('TEST')<0)wsl.push(Object.assign({},d.data(),{id:d.id}))});if(/^(ws|ins)$/.test(tab)&&!typing())draw()},function(e){console.warn('[shop] wholesale',e)}));
+  if(OWN)unsubs.push(db.collection('leads').onSnapshot(function(s){leads=[];s.forEach(function(d){if(String(d.id).indexOf('TEST')<0)leads.push(Object.assign({},d.data(),{id:d.id}))});if(/^(bulk|ins)$/.test(tab)&&!typing())draw()},function(e){console.warn('[shop] leads',e)}));
+  if(OWN)unsubs.push(db.collection('private').onSnapshot(function(s){priv={costs:{},config:{},sent:{},offers:{list:[]},wr:{},err:false};s.forEach(function(d){if(d.id==='costs')priv.costs=d.data();if(d.id==='wsrates')priv.wr=d.data();if(d.id==='pricelog')AP.log=d.data().list||[];if(d.id==='config')priv.config=d.data();if(d.id==='contacted')priv.sent=d.data();if(d.id==='offers'&&Array.isArray(d.data().list))priv.offers=d.data()});if(/^(ins|items|sell|ws)$/.test(tab)&&!typing())draw()},function(e){priv.err=true;console.warn('[shop] private',e)}));
   unsubs.push(db.collection('orders').where('status','in',['NEW','ACCEPTED','READY']).onSnapshot(function(s){var was=orders;orders=[];s.forEach(function(d){if(String(d.id).indexOf('TEST')===0)return;orders.push(Object.assign({},d.data(),{id:d.id}))});orders.sort(function(a,b){return(b.createdAtMs||0)-(a.createdAtMs||0)});
     /* an order that just left this list was finished or cancelled: refresh its copy in the history */
     if(cu.hist)was.forEach(function(o){if(!orders.some(function(x){return x.id===o.id}))db.collection('orders').doc(o.id).get().then(function(d){if(!cu.hist||!d.exists)return;cu.hist=cu.hist.filter(function(h){return h.id!==o.id}).concat([Object.assign({},d.data(),{id:o.id})]);if(/^(ins|cust|orders)$/.test(tab)&&!typing())draw()}).catch(function(){})});
@@ -277,18 +384,21 @@ function badge(){var b=document.getElementById('wsBtn');if(!b)return;var n=order
 function typing(){var a=document.activeElement;return root&&a&&root.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)}
 function patch(obj){return timed(db.collection('shop').doc('live').set(obj,{merge:true}))}
 function patchItem(f,s,ch){var k=key(f,s),old=live.items[k]||{},base={f:f,s:s,u:old.u||F('detectDefaultUnit')(s)||'Kg',st:stockOf(k)};var o={items:{}};o.items[k]=Object.assign(base,ch);live.items[k]=Object.assign({},old,o.items[k]);return patch(o)}
-function stockOf(k){var m=(A('stockMap')||{})[k];return m&&typeof m.qty==='number'?m.qty:null}
+var stk=null;function stockOf(k){var m=(A('stockMap')||{})[k];return m&&typeof m.qty==='number'?m.qty:null}
 /* Auto: the fruit shows by itself while your POS stock for it is above 0, and hides when it runs out */
 function modeOf(i){return!i||!(i.p>0)||!i.on?'off':i.a?'auto':'on'}
 function vis(i,k){var m=modeOf(i);return m==='on'||(m==='auto'&&(stockOf(k)||0)>0)}
 var NOSHOP=/^(AA|kerat)$/i;
 
 /* Every few seconds: send POS stock to the shop, and POS order progress to the customer. */
-function mirror(){boot();if(!user||!live)return;endSales();if(!posReady()){connectedAt=0;return}if(!connectedAt){connectedAt=Date.now();return}
-  if(Date.now()-connectedAt<8000||navigator.onLine===false||busy.m)return;autoPrices();
+function mirror(){boot();if(!user||!live)return;if(OWN)endSales();if(!posReady()){connectedAt=0;return}if(!connectedAt){connectedAt=Date.now();return}
+  if(Date.now()-connectedAt<8000||navigator.onLine===false||busy.m)return;if(OWN)autoPrices();
+  if(stk&&!busy.k){var sm={},sn=0;Object.keys(live.items).forEach(function(k){var i=live.items[k];if(!i||!i.f)return;var q=stockOf(k);if(q!==(k in stk?stk[k]:null)){sm[k]=q;sn++}});if(sn){busy.k=1;timed(db.collection('shop').doc('stock').set({m:sm,at:Date.now()},{merge:true})).then(function(){Object.keys(sm).forEach(function(k){stk[k]=sm[k]})}).catch(function(e){console.warn('[shop] stock',e)}).then(function(){busy.k=0})}}
+  if(!OWN)return mirrorOrders();
   var up={},n=0;Object.keys(live.items).forEach(function(k){var i=live.items[k];if(!i||!i.f)return;var st=stockOf(k),was=typeof i.st==='number'?i.st:null;if(st!==was){up[k]={st:st};n++}});
   if(n){busy.m=1;patch({items:up}).catch(function(e){console.warn('[shop] stock',e)}).then(function(){busy.m=0})}
-  var pos=A('shopOrders')||[],map={TODAYS:'ACCEPTED',FUTURE:'ACCEPTED',DISPATCH:'READY',DISPATCHED:'DONE',CANCELLED:'CANCELLED'};
+  mirrorOrders()}
+function mirrorOrders(){var pos=A('shopOrders')||[],map={TODAYS:'ACCEPTED',FUTURE:'ACCEPTED',DISPATCH:'READY',DISPATCHED:'DONE',CANCELLED:'CANCELLED'};
   orders.forEach(function(o){if(o.status==='NEW'||busy[o.id])return;var p=pos.filter(function(x){return x.id==='web-'+o.id})[0];var st=p&&map[p.stage];if(st&&st!==o.status){busy[o.id]=1;var c={status:st};if(st==='CANCELLED')c.reason='Cancelled by the shop';timed(db.collection('orders').doc(o.id).update(c)).catch(function(e){console.warn('[shop] status',e)}).then(function(){delete busy[o.id]})}})}
 
 /* Customer data is never trusted: names and units come from our own list, numbers are checked. */
@@ -342,6 +452,8 @@ function all(){var m={},out=[];(cu.hist||[]).forEach(function(o){m[o.id]=o});ord
     out.push({id:id,no:String(o.no||'').slice(0,12),phone:ph10(o.phone),name:String(o.name||'').slice(0,60),ms:Math.min(Number(o.createdAtMs)||0,Date.now()),ahead:Math.max(0,Math.round((Date.parse(String(o.date).slice(0,10)+'T12:00')-new Date(Number(o.createdAtMs)||0).setHours(12,0,0,0))/DAY)||0),status:o.status,mode:o.mode==='pickup'?'pickup':'delivery',slot:String(o.slot||'').slice(0,40),address:String(o.address||'').slice(0,300),src:'Online',items:its,cp:String(o.cp||'').trim().toUpperCase().slice(0,20),off:Math.max(0,r2(o.off)),total:Math.max(0,r2(its.reduce(function(s,i){return s+i.a},0)+(o.mode==='delivery'?Math.max(0,r2(o.fee)):0)-Math.max(0,r2(o.off))))})});
   (A('shopOrders')||[]).forEach(function(o){var p=ph10(o.customerPhone);if(!p||String(o.id).indexOf('web-')===0||!(o.createdAtMs>Date.now()-365*DAY))return;var its=(F('getOrderItemsList')(o)||[]).map(function(i){return{k:key(String(i.fruit),String(i.subColumn)),f:String(i.fruit),l:lab(String(i.fruit),String(i.subColumn)),q:r2(i.quantity),u:String(i.unit||''),a:r2(i.amount)}}).filter(function(i){return i.f!=='DELIVERY'&&i.f!=='DISCOUNT'});
     out.push({id:o.id,no:'',phone:p,name:o.customerName==='Walk-in Order'?'':String(o.customerName||''),ms:o.createdAtMs,status:{TODAYS:'ACCEPTED',FUTURE:'ACCEPTED',DISPATCH:'READY',DISPATCHED:'DONE'}[o.stage]||'CANCELLED',mode:'',slot:'',address:'',src:'POS order',items:its,total:r2(its.reduce(function(s,i){return s+i.a},0))})});
+  Object.keys(CC.dir).forEach(function(p){var c=CC.dir[p];if(!ph10(p))return;(c.v||[]).forEach(function(v){if(!(v.ms>Date.now()-365*DAY))return;var its=(v.i||[]).map(function(i){var a=String(i.k).split('::');return{k:String(i.k),f:a[0],l:lab(a[0],a[1]||''),q:r2(i.q),u:String(i.u||''),a:r2(i.a)}}).filter(function(i){return i.q>0&&i.a>0&&i.f!=='DELIVERY'&&i.f!=='DISCOUNT'});
+    if(its.length)out.push({id:'cb-'+v.r,no:'',phone:p,name:String(c.n||'').slice(0,60),ms:Number(v.ms)||0,status:'DONE',mode:'',slot:'',address:'',src:'Counter',items:its,total:r2(its.reduce(function(s,i){return s+i.a},0))})})});
   return out.sort(function(a,b){return b.ms-a.ms})}
 function lab(f,s){return s.toUpperCase().indexOf(f.toUpperCase())>-1?s:f+' '+s}
 function bought(o){return/ACCEPTED|READY|DONE/.test(o.status)}
@@ -1030,10 +1142,10 @@ function wsChange(t,d){var w=WS.id&&wsOf(WS.id);
   if(d.wcr){w.cr=t.checked;wsave(w.id,{cr:t.checked}).then(function(){return wpub(w)}).then(function(){toast(t.checked?'They can pay later online':'Online orders: pay on delivery')}).catch(fail);return true}
   return false}
 function vSet(){var s=live.settings,f=function(k,l,t,p){return'<label class="l">'+l+'<input data-set="'+k+'" type="'+(t||'text')+'" value="'+esc(k==='slots'?(s.slots||[]).join(', '):s[k]==null?'':s[k])+'" placeholder="'+esc(p||'')+'"></label>'};
-  var lk=document.documentElement.classList.contains('aw');
-  return testBox()+'<div class="c"><b>POS look on this phone</b><p class="m">The new look uses the shop\'s colours. Only colours change; billing works the same. Each phone keeps its own choice.</p><div class="ch">'+chip('look','new','New look',lk?'new':'classic')+chip('look','classic','Classic',lk?'new':'classic')+'</div></div><div class="c"><b>'+(s.open===false?'Shop is closed for orders':'Shop is open for orders')+'</b><div class="fx"><button class="b '+(s.open===false?'p':'r')+'" data-a="open">'+(s.open===false?'Open the shop':'Stop taking orders')+'</button></div></div><div class="c"><b>'+(s.gate==='order'?'Customers can browse first, then sign in to order':'Customers sign in before they see the shop')+'</b><p class="m">Customers use their phone number and a PIN they choose. No SMS is sent, so sign-in is free.</p><div class="fx"><button class="b" data-a="gate">'+(s.gate==='order'?'Ask for sign-in first':'Let people browse first')+'</button></div></div><div class="c">'+f('name','Shop name','text','Alpna')+f('phone','Phone number customers can call','tel','10 digits')+f('wa','WhatsApp number (optional)','tel','10 digits')+f('address','Shop address for pickup')+f('fee','Delivery charge ₹','number','0')+f('freeAbove','Free delivery above ₹ (blank = never free)','number')+f('min','Minimum order for delivery ₹','number','0')+f('slots','Time slots, separated by commas','text','Morning 9-12, Evening 5-8')+f('note','Message at the top of the shop (optional)')+f('shopUrl','Link of your shop page (to test and share it)','url','https://yourname.github.io/shop.html')+f('rewardEvery','Reward after how many completed orders? (3 to 20, blank = no rewards)','number')+f('rewardText','What is the reward?','text','500 g of seasonal fruit, free')+'<div class="fx"><button class="b p" data-a="saveset">Save settings</button></div></div><div class="c"><p class="m">Signed in as '+esc(user.email)+'</p><div class="fx"></div></div>'}
+  var lk=0;
+  return testBox()+card('Counter POS link','The shop\'s POS sends stock and packing progress to the customer app all day with its own counter login. Make that login once in the shop project (Authentication, add user), put its User UID in the rules in place of PASTE_COUNTER_UID_HERE, then sign in with it on the POS: Admin, then the 🛍️ button.','<p class="m">'+(stk&&live&&stk!==null?'Stock list on the shop: '+pl(Object.keys(stk).length,'fruit'):'No stock from the POS yet.')+'</p>')+'<div class="c"><b>'+(s.open===false?'Shop is closed for orders':'Shop is open for orders')+'</b><div class="fx"><button class="b '+(s.open===false?'p':'r')+'" data-a="open">'+(s.open===false?'Open the shop':'Stop taking orders')+'</button></div></div><div class="c"><b>'+(s.gate==='order'?'Customers can browse first, then sign in to order':'Customers sign in before they see the shop')+'</b><p class="m">Customers use their phone number and a PIN they choose. No SMS is sent, so sign-in is free.</p><div class="fx"><button class="b" data-a="gate">'+(s.gate==='order'?'Ask for sign-in first':'Let people browse first')+'</button></div></div><div class="c">'+f('name','Shop name','text','Alpna')+f('phone','Phone number customers can call','tel','10 digits')+f('wa','WhatsApp number (optional)','tel','10 digits')+f('address','Shop address for pickup')+f('fee','Delivery charge ₹','number','0')+f('freeAbove','Free delivery above ₹ (blank = never free)','number')+f('min','Minimum order for delivery ₹','number','0')+f('slots','Time slots, separated by commas','text','Morning 9-12, Evening 5-8')+f('note','Message at the top of the shop (optional)')+f('shopUrl','Link of your shop page (to test and share it)','url','https://yourname.github.io/shop.html')+f('rewardEvery','Reward after how many completed orders? (3 to 20, blank = no rewards)','number')+f('rewardText','What is the reward?','text','500 g of seasonal fruit, free')+'<div class="fx"><button class="b p" data-a="saveset">Save settings</button></div></div><div class="c"><p class="m">Signed in as '+esc(user.email)+'</p><div class="fx"></div></div>'}
 function vLogin(){if(!cfg())return'<div class="c"><b>Connect your shop</b><p class="m">Paste the Firebase config of your new <b>shop</b> project. Do not use the billing project.</p><label class="l">Shop Firebase config<textarea id="wsCfg" rows="6"></textarea></label><p class="w">'+esc(msg)+'</p><div class="fx"><button class="b p" data-a="cfg">Connect</button></div></div>';
-  if(!app)return'<div class="c"><b>Waiting for billing sync</b><p class="m">This device must be paired and connected to your billing cloud first.</p><p class="w">'+esc(msg)+'</p><div class="fx"><button class="b" data-a="uncfg">Change shop config</button></div></div>';
+  if(!app)return'<div class="c"><b>Waiting for billing sync</b><p class="m">This device must be paired and connected to your billing cloud first.</p><p class="w">'+esc(msg)+'</p><div class="fx"><button class="b p" data-a="fbset">Connect billing</button><button class="b" data-a="uncfg">Change shop config</button></div></div>';
   if(user)return'<div class="c"><b>Loading the shop…</b><p class="w">'+esc(msg)+'</p><div class="fx"></div></div>';
   return'<form class="c" id="wsLogin"><b>Owner sign in</b><p class="m">Use the email and password you created in the shop project.</p><label class="l">Email<input id="wsE" type="email" autocomplete="username"></label><label class="l">Password<input id="wsP" type="password" autocomplete="current-password"></label><p class="w">'+esc(msg)+'</p><div class="fx"><button class="b p">Sign in</button><button type="button" class="b" data-a="uncfg">Change shop config</button></div></form>'}
 /* five places at the bottom (a side bar on a computer); settings behind the gear */
@@ -1041,15 +1153,15 @@ var NAV=[['orders','Orders','M5 8h14l-1.2 11.5a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5
   TTL={orders:'Online orders',cust:'Customers',sell:'Sell more',bulk:'Sell more',ins:'Insights',ws:'Wholesale and credit',items:'Prices and stock',set:'Settings'},
   SUBS=[['due','Reorder'],['bulk','Bulk'],['carts','Left carts'],['groups','Groups'],['offers','Offers'],['refer','Invites']];
 function subNav(){var cc=lcalls().length;return'<div class="vt" role="tablist" aria-label="Sell more">'+SUBS.map(function(v){return v[0]==='bulk'?'<button data-a="tab" data-t="bulk" aria-pressed="'+(tab==='bulk')+'">Bulk'+(cc?'<b class="bd">'+cc+'</b>':'')+'</button>':'<button data-a="slv" data-v="'+v[0]+'" aria-pressed="'+(tab==='sell'&&SL.v===v[0])+'">'+v[1]+'</button>'}).join('')+'</div>'}
-function draw(){if(!root)return;var y=root.scrollTop,ok=user&&live,sec=tab==='bulk'?'sell':tab,bg=ok?{orders:orders.filter(function(o){return o.status==='NEW'}).length,sell:lcalls().length,ws:wsDue().length}:{};
+function draw(){if(!root)return;if(!admin()){root.innerHTML='<div class="hd"><div class="in"><strong>Alpna Owner</strong></div></div><div class="in"><div class="c"><h3>Locked</h3><p class="m">Unlock with your admin password to see orders, customers, money and prices.</p><div class="fx"><button class="b p" data-a="unlock">Unlock</button></div></div></div>';return}var y=root.scrollTop,ok=user&&live,sec=tab==='bulk'?'sell':tab,bg=ok?{orders:orders.filter(function(o){return o.status==='NEW'}).length,sell:lcalls().length,ws:wsDue().length}:{};
   root.innerHTML='<div class="hd"><div class="in"><strong>'+(ok?TTL[tab]:'Online shop')+'</strong>'+(ok?'<button class="b ic" data-a="tab" data-t="set" aria-label="Settings"'+(tab==='set'?' aria-current="page"':'')+'><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>':'')+'<span style="font-size:13px">Sample data</span></div></div>'+
     '<div class="in">'+(ok&&sec==='sell'?subNav():'')+(ok?{orders:vOrders,ins:vIns,cust:vCust,sell:vSell,bulk:vBulk,ws:vWs,items:vItems,set:vSet}[tab]():vLogin())+'</div>'+
     (ok?'<nav class="bn" aria-label="Shop sections">'+NAV.map(function(n){return'<button data-a="tab" data-t="'+n[0]+'"'+(sec===n[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+n[2]+'"/></svg>'+n[1]+(bg[n[0]]?'<b class="bd">'+bg[n[0]]+'</b>':'')+'</button>'}).join('')+'</nav>':'');root.scrollTop=y}
-function openPanel(){if(!admin()){F('showAuthGate')('Unlock Admin, then tap Shop again.');return}boot();if(root)return;root=document.createElement('div');root.id='ws';root.className='no-print';document.body.appendChild(root);
+function openPanel(){if(!OWN){lnkOpen();return}boot();if(root)return;root=document.createElement('div');root.id='ws';root.className='no-print';document.body.appendChild(root);
   root.addEventListener('click',click);root.addEventListener('change',change);root.addEventListener('input',function(e){if(e.target.id==='wsmsg'){IN.msg=e.target.value;root.querySelectorAll('[data-tell]').forEach(function(q){q.href=tellUrl(q.dataset.tell,q.dataset.n)})}if(e.target.id==='wswk'){WS.pk=e.target.value;document.getElementById('wswkl').innerHTML=wsPick()}if(e.target.id==='wswq'){WS.q=e.target.value;WS.more=40;document.getElementById('wswl').innerHTML=wsList()}if(e.target.id==='wscq'){cu.q=e.target.value;cu.more=30;document.getElementById('wscl').innerHTML=custList(people(all()))}if(e.target.id==='wsq'){q=e.target.value;document.getElementById('wsl').innerHTML=list(A('fruitCatalog')||[],lastRates(),q.toLowerCase())}});
   root.addEventListener('toggle',function(e){if(e.target.dataset&&e.target.dataset.f&&!q)openF[e.target.dataset.f]=e.target.open},true);
   root.addEventListener('submit',function(e){e.preventDefault();msg='';auth.signInWithEmailAndPassword(document.getElementById('wsE').value.trim(),document.getElementById('wsP').value).catch(function(x){msg=/network/.test(x.code||'')?'No internet. Try again.':'Email or password is wrong.';draw()})});draw()}
-function click(e){var t=e.target.closest('[data-a]');if(!t)return;var d=t.dataset,a=d.a;if(a==='close'){root.remove();root=null;return}if(!admin()){root.remove();root=null;toast('Admin is locked','error');return}
+function click(e){var t=e.target.closest('[data-a]');if(!t)return;var d=t.dataset,a=d.a;if(a==='unlock'){F('showAuthGate')('Unlock the owner app.');return}if(a==='fbset'){F('openFbSetup')();return}if(!admin()){draw();F('showAuthGate')('Unlock the owner app.');return}
   if(wsClick(a,d,t)||featClick(a,d,t)||sellClick(a,d,t)||bulkClick(a,d,t))return;
   if(a==='act'){AC.l=null;AC.err='';draw()}else if(a==='test')selfTest();else if(a==='tell'){IN.tell=d.v;IN.msg=null;IN.y=root.scrollTop;draw();root.scrollTop=0}else if(a==='untell'){IN.tell=null;draw();root.scrollTop=IN.y||0}else if(a==='cell'){IN.cell=IN.cell===d.v?null:d.v;draw()}else if(a==='insrc'){IN.src=d.v;IN.open=null;IN.all=false;draw()}else if(a==='inv'){IN.v=d.v;var vx=t.parentNode.classList.contains('vt')?t.parentNode.scrollLeft:0;draw();var vt=root.querySelector('.vt');if(vt){vt.scrollLeft=vx;var vb=vt.querySelector('[aria-pressed=true]');if(vb){vb.focus({preventScroll:true});var vr=vb.offsetLeft-vt.clientWidth/2+vb.offsetWidth/2;vt.scrollLeft=vr}}}else if(a==='inper'){if(IN.src==='cust')IN.per=+d.v;else IN.bper=+d.v;cu.bar=null;draw()}else if(a==='inopen'){IN.open=IN.open===d.v?null:d.v;draw()}else if(a==='inall'){IN.all=true;draw()}else if(a==='inhr'){IN.hr=+d.v;draw()}else if(a==='bills')loadBills();else if(a==='inact')csvLines();else if(a==='toseg'){cu.seg=d.v;cu.who=null;tab='cust';draw();root.scrollTop=0}else if(a==='csort'){cu.sort=d.v;draw()}else if(a==='oview'){ordView=d.v;draw()}else if(a==='per'){cu.per=+d.v;cu.bar=null;draw()}else if(a==='bar'){cu.bar=+d.v;draw();var bb=root.querySelector('[data-a=bar][data-v="'+d.v+'"]');if(bb)bb.focus()}else if(a==='seg'){cu.seg=d.v;cu.more=30;var sx=t.parentNode.scrollLeft;draw();var sc=root.querySelector('[data-a=seg]');if(sc)sc.parentNode.scrollLeft=sx}else if(a==='more'){cu.more+=50;draw()}else if(a==='who'){cu.back=root.scrollTop;cu.from=tab;cu.who=d.v;tab='cust';draw();root.scrollTop=0}else if(a==='back'){cu.who=null;cu.pin=null;tab=cu.from||'cust';draw();root.scrollTop=cu.back||0}else if(a==='reload'){AC.l=null;AC.err='';cu.hist=null;cu.err='';draw()}else if(a==='csv')csv();else if(a==='pin')resetPin(d.v,t);else if(a==='given'){var gx=people(all()).filter(function(y){return y.phone===d.v})[0],gr=gx&&due(gx);if(gr&&gr.ready){t.disabled=true;timed(db.collection('customers').doc(gx.uid).set({claimed:gx.claimed+1},{merge:true})).then(function(){cu.cust.forEach(function(c){if(c.id===gx.uid)c.claimed=gx.claimed+1});toast('Reward marked as given');draw()}).catch(function(e){t.disabled=false;fail(e)})}}
   else if(a==='gate')patch({settings:{gate:live.settings.gate==='order'?'start':'order'}}).catch(fail);
@@ -1065,7 +1177,7 @@ function click(e){var t=e.target.closest('[data-a]');if(!t)return;var d=t.datase
   else if(a==='open')patch({settings:{open:live.settings.open===false}}).catch(fail);
   else if(a==='saveset'){var s={};root.querySelectorAll('[data-set]').forEach(function(x){var k=x.dataset.set,v=x.value.trim();s[k]=k==='slots'?v.split(',').map(function(z){return z.trim()}).filter(Boolean).slice(0,6):/^(fee|freeAbove|min|rewardEvery)$/.test(k)?Math.max(0,r2(v)):/phone|wa/.test(k)?v.replace(/\D/g,'').slice(-10):k==='shopUrl'?(/^https:\/\/[^\s"'<>]+$/.test(v)?v.slice(0,200):''):v.slice(0,200)});patch({settings:s}).then(function(){toast('Shop settings saved')}).catch(fail)}
   else if(a==='out')auth.signOut();
-  else if(a==='cfg'){var p=null;try{p=F('parseFirebaseConfigInput')(document.getElementById('wsCfg').value)}catch(x){}var main=F('readFirebaseCfg')();if(!p||!p.apiKey||!p.projectId){msg='That does not look like a Firebase config.';draw();return}if(main&&main.projectId===p.projectId){msg='This is your billing project. Customers must not share it. Create a new Firebase project for the shop.';draw();return}msg='';localStorage.setItem(K_CFG,JSON.stringify(p));boot();draw()}
+  else if(a==='cfg'){msg=setCfg(document.getElementById('wsCfg').value);draw()}
   else if(a==='uncfg'){localStorage.removeItem(K_CFG);msg='';if(app){try{app.delete()}catch(x){}app=null;user=null;live=null}draw()}}
 function change(e){var t=e.target,d=t.dataset,k;if(admin()&&(wsChange(t,d)||bulkChange(t,d)||sellChange(t,d)))return;if(d.goal&&admin()){var gv=Math.max(0,Math.round(Number(t.value)||0));priv.config.goal=gv;timed(db.collection('private').doc('config').set({goal:gv},{merge:true})).then(function(){toast(gv?'Goal saved: '+inr(gv)+' a month':'Goal removed')}).catch(fail);setTimeout(draw,60);return}if(d.note&&admin()){cu.notes[d.note]=t.value.trim();timed(db.collection('notes').doc(d.note).set({t:t.value.trim().slice(0,500)})).then(function(){toast('Note saved')}).catch(fail);return}if(!d.e||!admin())return;k=key(d.f,d.s);
   if(d.e==='p'){var v=r2(t.value),old=live.items[k]||{};if(v<0)return;patchItem(d.f,d.s,old.on===undefined?{p:v,on:v>0,a:true}:srcOf(old)!=='m'?{p:v,on:v>0&&!!old.on,ps:'m'}:{p:v,on:v>0&&!!old.on}).then(function(){toast(d.s+(v?': '+inr(v)+' saved':': price removed'))}).catch(fail);setTimeout(function(){if(!typing())draw()},50)}
@@ -1076,7 +1188,87 @@ function change(e){var t=e.target,d=t.dataset,k;if(admin()&&(wsChange(t,d)||bulk
   else if(d.e==='n')patchItem(d.f,d.s,{n:t.value.trim()}).then(function(){toast('Name saved')}).catch(fail);
   else if(d.e==='st'){F('adminUpdateSubColumnStock')(d.f,d.s,(live.items[k]||{}).u||F('detectDefaultUnit')(d.s),t.value,true);toast('Stock saved for '+d.s);if(live.items[k])patchItem(d.f,d.s,{}).catch(fail)}
   else if(d.e==='ph'&&t.files[0]){var im=new Image(),u=URL.createObjectURL(t.files[0]);im.onerror=function(){toast('That photo could not be opened','error')};im.onload=function(){var S=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=640;c.getContext('2d').drawImage(im,(im.width-S)/2,(im.height-S)/2,S,S,0,0,640,640);URL.revokeObjectURL(u);timed(db.collection('photos').doc(encodeURIComponent(k)).set({d:c.toDataURL('image/jpeg',.8)})).then(function(){return patchItem(d.f,d.s,{ph:Date.now()})}).then(function(){toast('Photo saved');draw()}).catch(fail)};im.src=u}}
-function init(){var s=document.getElementById('textSizeBtn');if(!s||document.getElementById('wsBtn'))return;var b=document.createElement('button');b.id='wsBtn';b.type='button';b.addEventListener('click',openPanel);s.parentNode.insertBefore(b,s);badge();setInterval(mirror,4000);setTimeout(boot,2500)}
+/* ---- At the counter: the shop at a glance under the top bar, and rate hints while billing (new look only) ---- */
+var CB={sig:null,rs:null,lr:null,lrAt:0,lo:null,loAt:0};
+function awOn(){return document.documentElement.classList.contains('aw')}
+function cLow(){if(CB.lo&&Date.now()-CB.loAt<2e4)return CB.lo;var sm=A('stockMap')||{},y=addDays(dayStart(Date.now()),-1),days=Math.max(1,(Date.now()-y)/DAY),sold={};
+  (A('syncedBills')||[]).forEach(function(b){if(billMs(b)<y)return;(b.items||[]).forEach(function(i){var q=Number(i.quantity),k=key(i.fruit,i.subColumn);if(q>0)sold[k]=(sold[k]||0)+q})});
+  var r={low:0,out:0};Object.keys(sold).forEach(function(k){var m=sm[k];if(!m||typeof m.qty!=='number')return;if(m.qty<=0)r.out++;else if(m.qty<sold[k]/days*1.5)r.low++});CB.lo=r;CB.loAt=Date.now();return r}
+function cbar(){var c=document.getElementById('awBar');if(!c){var s=document.getElementById('liveAlertStripContainer');if(!s)return;c=document.createElement('div');c.id='awBar';c.className='no-print';c.setAttribute('aria-label','The shop at a glance');s.parentNode.insertBefore(c,s.nextSibling);c.addEventListener('click',cbClick)}
+  var ch=[];if(awOn()){var ad=admin(),so=A('shopOrders')||[],ok=user&&live,n=function(st){return so.filter(function(o){return o.stage===st}).length};
+    if(ad){var s0=dayStart(Date.now()),tb=(A('syncedBills')||[]).filter(function(b){return billMs(b)>=s0&&b.paymentStatus!=='PENDING'&&b.paymentMode!=='PENDING'});ch.push(['ins','g','Today '+inr(Math.round(tb.reduce(function(a,b){return a+(Number(b.totalAmount)||0)},0))),pl(tb.length,'bill')])}
+    if(ok){var nw=orders.filter(function(o){return o.status==='NEW'}).length;if(nw)ch.push(['orders','r',nw+' new online','to accept'])}
+    var t=n('TODAYS'),d=n('DISPATCH');if(t)ch.push(['@todays','',t+' to prepare','Today\'s']);if(d)ch.push(['@dispatch','',d+' ready','Dispatch']);
+    if(ad){var tm=F('getTomorrowIsoDate')(),fu=so.filter(function(o){return o.stage==='FUTURE'&&o.scheduledDate===tm}).length;if(fu)ch.push(['@future','',fu+' for tomorrow','Future'])}
+    var lo=cLow();if(lo.low||lo.out)ch.push(['@stock','w',[lo.low?lo.low+' running low':'',lo.out?lo.out+' sold out':''].filter(Boolean).join(', '),'Stock']);
+    if(ad){var cr=(A('creditLedger')||[]).filter(function(x){return x.status!=='SETTLED'&&Number(x.remainingAmount)>0});if(cr.length)ch.push(['@credit','',inr(Math.round(cr.reduce(function(a,x){return a+Number(x.remainingAmount)},0)))+' owed',pl(cr.length,'credit bill')]);
+      if(ok){var pd=wsl.filter(wlate).length,lc=lcalls().length;if(pd)ch.push(['ws','r',pd+' wholesale past due','Wholesale']);if(lc)ch.push(['bulk','',pl(lc,'bulk call')+' due','Sell → Bulk'])}}}
+  var h=ch.map(function(x){return'<button type="button" data-g="'+x[0]+'" class="'+x[1]+'"><b>'+esc(x[2])+'</b><span>'+esc(x[3])+'</span></button>'}).join('');
+  if(h!==CB.sig){CB.sig=h;c.innerHTML=h;c.hidden=!h}}
+function cbClick(e){var t=e.target.closest('[data-g]');if(!t)return;var g=t.dataset.g;if(g.charAt(0)==='@'){F('switchTab')(g.slice(1));return}
+  if(!OWN){if(g==='ins')F('switchTab')('historical');else toast('Accept and manage online orders in the Alpna Owner app');return}if(!admin()){F('showAuthGate')('Unlock Admin, then tap again.');return}if(g==='ins'){IN.src='bills';IN.v='health'}tab=g;if(root){root.scrollTop=0;draw()}else openPanel()}
+function rhint(){var r=document.getElementById('rateInput');if(!r)return;var box=document.getElementById('awRate');
+  if(!box){box=document.createElement('div');box.id='awRate';box.className='no-print';r.parentNode.appendChild(box);box.addEventListener('click',function(e){var b=e.target.closest('[data-r]');if(!b)return;r.value=b.dataset.r;r.dispatchEvent(new Event('input',{bubbles:true}))})}
+  var fo=A('selectedFruitObj'),s=A('selectedSubColumn'),h='';
+  if(awOn()&&fo&&s){var k=key(fo.fruit,s);if(!CB.lr||Date.now()-CB.lrAt>3e4){CB.lr=lastRates();CB.lrAt=Date.now()}var cr=counterRates()[k],it=live&&live.items[k],st=stockOf(k),seen={},u=A('selectedUnit')||'';
+    [[cr&&cr.r,'Usual'],[CB.lr[k],'Last'],[it?priceOf(it):0,'Online']].forEach(function(x){var v=r2(x[0]);if(v>0&&!seen[v]){seen[v]=1;h+='<button type="button" data-r="'+v+'"><span>'+x[1]+'</span> '+inr(v)+'</button>'}});
+    if(st!=null)h+='<i>'+(st>0?esc(qt(r2(st),u))+' in stock':'Out of stock')+'</i>'}
+  if(h!==CB.rs){CB.rs=h;box.innerHTML=h}}
+/* ---- Customers at the counter: take a walk-in's name and number, the bill goes on their name, and they join Customers,
+   Groups and Reorder in the backend. Kept in the BILLING cloud (fruit_customers), so every counter phone shares the list. ---- */
+var CC={sel:null,dir:{},unsub:null,q:'',ok:false,ord:0,K:'alpna_counter_dir'};
+try{CC.dir=JSON.parse(localStorage.getItem(CC.K))||{}}catch(e){}
+function ccRoot(){try{var r=F('getRootRef')(),c=posReady()&&r&&r.collection('fruit_customers');return c&&typeof c.onSnapshot==='function'?c:null}catch(e){return null}}
+function ccListen(){if(CC.unsub)return;var c=ccRoot();if(!c)return;CC.unsub=c.onSnapshot(function(s){var m={};s.forEach(function(d){var x=d.data();if(ph10(d.id))m[d.id]=x});CC.dir=m;try{localStorage.setItem(CC.K,JSON.stringify(m))}catch(e){}ccRow()},function(e){console.warn('[counter customers]',e)})}
+function ccMob(p){p=ph10(p);return/^[6-9]/.test(p)?p:''}
+/* everyone the POS knows by number: saved walk-ins, credit book, POS orders, and (owner) the shop's customers and wholesale list */
+function ccKnown(){var m={},add=function(p,n,t){p=ph10(p);if(!p)return;var x=m[p]=m[p]||{p:p,n:'',t:{}};n=String(n||'').trim();if(n&&n!=='Walk-in Order'&&!x.n)x.n=n.slice(0,60);if(t)x.t[t]=1};
+  Object.keys(CC.dir).forEach(function(p){var c=CC.dir[p];add(p,c.n);m[p]&&(m[p].v=(c.v||[]).length,m[p].l=Number(c.u)||0)});
+  wsl.forEach(function(w){add(w.id,w.name||w.firm,'Wholesale')});(cu.cust||[]).forEach(function(c){add(c.phone,c.name,'App')});
+  (A('creditLedger')||[]).forEach(function(c){add(c.customerPhone,c.customerName)});(A('shopOrders')||[]).forEach(function(o){add(o.customerPhone,o.customerName)});return m}
+function ccOwes(p){return(A('creditLedger')||[]).filter(function(c){return ph10(c.customerPhone)===p&&c.status!=='SETTLED'&&Number(c.remainingAmount)>0}).reduce(function(a,c){return a+Number(c.remainingAmount)},0)}
+function ccRow(){var rc=document.getElementById('receiptCard');if(!rc)return;var el=document.getElementById('awCust');if(!el){el=document.createElement('div');el.id='awCust';el.className='no-print';rc.insertBefore(el,rc.children[1]||null);el.addEventListener('click',function(e){var t=e.target.closest('[data-cc]');if(!t)return;if(t.dataset.cc==='x'){CC.sel=null;ccRow()}else ccOpen()})}
+  var s=CC.sel,h;if(!s)h='<button type="button" class="add" data-cc="add">👤 Add customer <span>name and number, for their bill and offers</span></button>';
+  else{var k=ccKnown()[s.p]||{},ow=ccOwes(s.p),bits=[s.p.slice(0,5)+' '+s.p.slice(5)];if(k.v)bits.push(pl(k.v,'visit'));else bits.push('new customer');if(k.t&&k.t.Wholesale)bits.push('wholesale');if(ow)bits.push('owes '+inr(Math.round(ow)));
+    h='<div class="who"><b>👤 '+esc(s.n||'No name')+'</b><span>'+esc(bits.join(' · '))+'</span></div><button type="button" data-cc="add">Change</button><button type="button" data-cc="x" aria-label="No customer">✕</button>'}
+  if(el.innerHTML!==h)el.innerHTML=h}
+function ccList(){var q=CC.q.replace(/\s+/g,' ').trim().toLowerCase(),d=q.replace(/\D/g,''),k=ccKnown(),l=Object.keys(k).map(function(p){return k[p]}).filter(function(x){return!q||(d.length>=3&&x.p.indexOf(d)>-1)||(x.n&&x.n.toLowerCase().indexOf(q)>-1)}).sort(function(a,b){return(b.l||0)-(a.l||0)||(b.v||0)-(a.v||0)}).slice(0,8);
+  return l.length?l.map(function(x){return'<button type="button" data-pick="'+x.p+'"><b>'+esc(x.n||'No name')+'</b><span>'+x.p.slice(0,5)+' '+x.p.slice(5)+(x.v?' · '+pl(x.v,'visit'):'')+Object.keys(x.t).map(function(t){return' · '+t}).join('')+'</span></button>'}).join(''):(q?'<p>No one yet. Type their number and name below.</p>':'')}
+function ccOpen(){var o=document.getElementById('awCS');if(o)o.remove();CC.q='';o=document.createElement('div');o.id='awCS';o.className='no-print';var s=CC.sel||{};
+  o.innerHTML='<form><h3>Customer at the counter</h3><input id="awCq" placeholder="Search name or number" autocomplete="off"><div id="awCl">'+ccList()+'</div><label>Mobile number<input id="awCp" inputmode="numeric" maxlength="11" autocomplete="off" value="'+esc(s.p||'')+'"></label><label>Name<input id="awCn" autocomplete="off" maxlength="60" value="'+esc(s.n||'')+'"></label><p class="nt">Ask before you save a number. It is used for their bills, credit and WhatsApp offers.</p><p class="er" id="awCe"></p><div class="ft"><button type="submit" class="p">Use for this bill</button><button type="button" data-c="close">Cancel</button></div></form>';
+  document.body.appendChild(o);var $=function(i){return document.getElementById(i)};
+  o.addEventListener('keydown',function(e){e.stopPropagation()},true);
+  o.addEventListener('input',function(e){if(e.target.id==='awCq'){CC.q=e.target.value;$('awCl').innerHTML=ccList()}if(e.target.id==='awCp'){var p=ccMob(e.target.value),k=p&&ccKnown()[p];if(k&&k.n&&!$('awCn').value)$('awCn').value=k.n}});
+  o.addEventListener('click',function(e){var t=e.target;if(t===o||t.dataset.c==='close'){o.remove();return}var b=t.closest('[data-pick]');if(b){var k=ccKnown()[b.dataset.pick]||{};$('awCp').value=b.dataset.pick;$('awCn').value=k.n||''}});
+  o.querySelector('form').addEventListener('submit',function(e){e.preventDefault();var p=ccMob($('awCp').value),n=$('awCn').value.replace(/\s+/g,' ').trim().slice(0,60);if(!p){$('awCe').textContent='Enter a 10-digit mobile number.';return}if(!n){$('awCe').textContent='Enter their name.';return}ccUse(p,n);o.remove()});
+  setTimeout(function(){$(s.p?'awCn':'awCq').focus()},50)}
+function ccUse(p,n){CC.sel={p:p,n:n};var c=CC.dir[p]||{},ch={p:p,n:n,u:Date.now()};if(!c.f)ch.f=Date.now();CC.dir[p]=Object.assign({},c,ch);var r=ccRoot();if(r)r.doc(p).set(ch,{merge:true}).catch(function(e){console.warn('[counter customers]',e)});ccRow();toast('👤 '+n+' on this bill')}
+/* a saved bill: put their name on it (the fields the bill already has), then add the visit to their history */
+function ccWrap(){if(CC.ok)return true;var cb=A('createAndPersistBill'),qs=A('queueCloudSet'),oc=A('openCreditSplitModal'),oo=A('openOrderCreationModal');if(typeof cb!=='function'||typeof qs!=='function'||!window.__AE_POS)return false;
+  var arm=null;window.__AE_POS.set('queueCloudSet',function(kind,coll,rec){if(arm&&kind==='bills'&&rec&&!rec.customerPhone){rec.customerName=arm.n;rec.customerPhone=arm.p;arm.id=rec.id}return qs.apply(this,arguments)});
+  window.__AE_POS.set('createAndPersistBill',function(items,mode,ci,opts){if(CC.ord)return cb.apply(this,arguments);var s=CC.sel,cp=ci&&ccMob(ci.customerPhone);arm=s&&!cp?{p:s.p,n:s.n}:null;var a=arm;return cb.apply(this,arguments).then(function(res){arm=null;
+    if(a){try{var L=F('loadLocalBills')().map(function(b){if(b.id===a.id&&!b.customerPhone){b.customerName=a.n;b.customerPhone=a.p}return b});F('persistLocalBills')(L);(A('syncedBills')||[]).forEach(function(b){if(b.rcptNo===res.rcptNo&&!b.customerPhone){b.customerName=a.n;b.customerPhone=a.p}})}catch(e){}}
+    var p=a?a.p:cp,n=a?a.n:String(ci&&ci.customerName||'').trim();if(p&&res&&Number(res.totalAmount)>0)ccVisit(p,n,res,items,mode,ci);if(s&&(a||cp===s.p)){CC.sel=null;ccRow()}return res},function(e){arm=null;throw e})});
+  if(typeof oc==='function')window.__AE_POS.set('openCreditSplitModal',function(ctx){if(CC.sel&&ctx&&!ctx.defaultPhone)ctx=Object.assign({},ctx,{defaultName:CC.sel.n,defaultPhone:CC.sel.p});return oc.call(this,ctx)});
+  if(typeof oo==='function')window.__AE_POS.set('openOrderCreationModal',function(){var r=oo.apply(this,arguments);if(CC.sel){var n=document.getElementById('orderCustomerNameInput'),p=document.getElementById('orderCustomerPhoneInput');if(n)n.value=CC.sel.n;if(p){p.value=CC.sel.p;F('syncPhoneInputAndBadge')(p,document.getElementById('orderPhoneDigitBadge'))}}return r});
+  var fd=A('finalizeDispatchOrderCheckout');if(typeof fd==='function')window.__AE_POS.set('finalizeDispatchOrderCheckout',function(){CC.ord=(CC.ord||0)+1;var done=function(){CC.ord--};var r=fd.apply(this,arguments);Promise.resolve(r).then(done,done);return r});
+  CC.ok=true;return true}
+function ccVisit(p,n,res,items,mode,ci){var c=CC.dir[p]||{},now=Date.now(),v={r:String(res.rcptNo),ms:now,t:r2(res.totalAmount),m:String(ci?'CREDIT':mode||'').slice(0,20),i:(items||[]).slice(0,30).map(function(i){return{k:key(String(i.fruit),String(i.subColumn)),q:r2(i.quantity),u:String(i.unit||''),a:r2(i.amount)}})},vs=(c.v||[]).filter(function(x){return x.r!==v.r}).concat([v]).slice(-40);
+  var ch={p:p,n:n||c.n||'',u:now,f:c.f||now,v:vs,c:vs.length,s:r2(vs.reduce(function(a,x){return a+x.t},0))};CC.dir[p]=Object.assign({},c,ch);try{localStorage.setItem(CC.K,JSON.stringify(CC.dir))}catch(e){}var r=ccRoot();if(r)r.doc(p).set(ch,{merge:true}).catch(function(e){console.warn('[counter customers]',e)})}
+function ccTick(){ccWrap();ccListen();ccRow()}
+function setCfg(txt){var p=null;try{p=F('parseFirebaseConfigInput')(txt)}catch(x){}var main=F('readFirebaseCfg')();if(!p||!p.apiKey||!p.projectId)return'That does not look like a Firebase config.';if(main&&main.projectId===p.projectId)return'This is your billing project. Customers must not share it. Create a new Firebase project for the shop.';localStorage.setItem(K_CFG,JSON.stringify(p));boot();return''}
+/* ---- the POS side of the link: shop config + the counter login, and this phone's look. No backend here: that is the Alpna Owner app ---- */
+function lnkOpen(){if(!admin()){F('showAuthGate')('Unlock Admin to link this POS to the online shop.');return}var o=document.getElementById('awCS');if(o)o.remove();o=document.createElement('div');o.id='awCS';o.className='no-print';o.innerHTML='<div id="awLink"></div>';document.body.appendChild(o);
+  o.addEventListener('keydown',function(e){e.stopPropagation()},true);
+  o.addEventListener('click',function(e){var t=e.target,a=t.dataset&&t.dataset.l;if(t===o||a==='close'){o.remove();return}if(a==='cfg'){msg=setCfg(document.getElementById('lkCfg').value);lnk()}else if(a==='uncfg'){localStorage.removeItem(K_CFG);msg='';if(app){try{app.delete()}catch(x){}app=null;user=null;live=null}lnk()}else if(a==='out'){auth.signOut()}else if(a==='look'){try{localStorage.setItem('alpna_pos_look',t.dataset.v)}catch(x){}document.documentElement.classList.toggle('aw',t.dataset.v!=='classic');lnk()}});
+  o.addEventListener('submit',function(e){e.preventDefault();msg='';auth.signInWithEmailAndPassword(document.getElementById('lkE').value.trim(),document.getElementById('lkP').value).catch(function(x){msg=/network/.test(x.code||'')?'No internet. Try again.':'Email or password is wrong.';lnk()})});lnk()}
+function lnk(){var el=document.getElementById('awLink');if(!el)return;var lk=document.documentElement.classList.contains('aw'),h,w='<p class="er">'+esc(msg)+'</p>';
+  if(!cfg())h='<form><h3>Link to the online shop</h3><p class="nt">Paste the Firebase config of the <b>shop</b> project (not billing).</p><textarea id="lkCfg"></textarea>'+w+'<div class="ft"><button type="button" class="p" data-l="cfg">Connect</button><button type="button" data-l="close">Close</button></div></form>';
+  else if(!app)h='<form><h3>Link to the online shop</h3><p class="nt">Waiting for billing sync. Pair this phone with your billing cloud first.</p>'+w+'<div class="ft"><button type="button" data-l="uncfg">Change shop config</button><button type="button" data-l="close">Close</button></div></form>';
+  else if(!user)h='<form><h3>Counter login</h3><p class="nt">Sign in with the shop\'s <b>counter</b> login (not your owner login). It can only send stock and packing progress.</p><label>Email<input id="lkE" type="email" autocomplete="username"></label><label>Password<input id="lkP" type="password" autocomplete="current-password"></label>'+w+'<div class="ft"><button class="p">Sign in</button><button type="button" data-l="close">Close</button></div></form>';
+  else h='<form><h3>Linked to the online shop</h3><p class="ok">Signed in as '+esc(user.email||'counter')+'. Stock and packing progress go to the customer app. New orders are accepted in the Alpna Owner app.</p>'+w+'<div class="ft"><button type="button" data-l="out">Sign out</button><button type="button" data-l="close">Close</button></div></form>';
+  h+='<form style="margin-top:8px"><h3>Look on this phone</h3><div class="ch"><button type="button" data-l="look" data-v="new" aria-pressed="'+lk+'">New look</button><button type="button" data-l="look" data-v="classic" aria-pressed="'+!lk+'">Classic</button></div></form>';el.innerHTML=h}
+function init(){var s=document.getElementById('textSizeBtn');if(!s||document.getElementById('wsBtn'))return;var b=document.createElement('button');b.id='wsBtn';b.type='button';b.addEventListener('click',openPanel);s.parentNode.insertBefore(b,s);badge();setInterval(mirror,4000);setTimeout(boot,2500);if(OWN){var lastA=null;openPanel();setInterval(function(){var a=admin();if(a!==lastA){lastA=a;draw()}},700)}var ab=document.getElementById('adminAccessBtn');if(ab)ab.title='Admin';setInterval(cbar,3000);setInterval(ccTick,1500);ccTick();setInterval(rhint,700);document.addEventListener('click',function(){setTimeout(rhint,60);setTimeout(cbar,400)},true);cbar()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,0)});else setTimeout(init,0);
 })();
 </script>

@@ -176,3 +176,20 @@ Flow: the order is packed (stage DISPATCH) → the backend shows a **Book rider*
 ---
 
 *Short version: you already have a working, free, serverless product: a customer shop, an owner backend inside the POS, and a secure database design. Don't jump to clusters. Launch what exists, then add a thin layer of Cloud Functions for Razorpay and the delivery partner, with secrets kept server-side. That gives you a full product at a small running cost, and the same design grows to more branches later.*
+
+## Update: three separate apps
+
+The shop now runs as three apps that share the same data:
+
+| App | Who | iPhone | Android |
+|---|---|---|---|
+| Customer app | customers | Safari, Add to Home Screen | APK (`customer-apk.yml` in this repo) |
+| POS | counter staff | POS web page, Add to Home Screen | the existing POS APK |
+| Alpna Owner | the owner | `owner.html` on the POS repo's GitHub Pages, Add to Home Screen | APK (`build-owner-apk.yml` in the POS repo) |
+
+The POS keeps billing and the counter helpers. All day it sends stock and packing progress to the customer app with a
+limited **counter login**. The owner app accepts orders and runs everything else. Both use the same billing cloud.
+
+Needed from the owner to go live: the shop Firebase config, the owner User UID, a second "counter" user and its UID
+(both pasted into `firestore.rules`), and where to host the customer app (this repo is private, so GitHub Pages needs
+either a public copy of `index.html` or a public repo).

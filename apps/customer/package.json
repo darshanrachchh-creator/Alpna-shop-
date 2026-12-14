@@ -1,0 +1,11 @@
+{
+  "name": "alpna-fruit-customer-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android wrapper of the customer shop (index.html at the repo root).",
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}

@@ -4,6 +4,23 @@ Customer ordering app for Alpna Fruit, a fruit shop in Gujarat. The live billing
 DIFFERENT repo, `darshanrachchh-creator/alpna-fruit-pos`, which builds the Android APK used in the shop.
 Nothing in this repo changes the live app.
 
+## Three separate apps, one set of data
+
+1. **Customer app**: `index.html` (root). iPhone: Safari → Add to Home Screen. Android: APK from
+   `.github/workflows/customer-apk.yml` (Capacitor wrapper in `apps/customer/`, appId `com.alpnafruit.shop`).
+2. **POS** (counter, billing): the live POS repo `index.html`, APK `com.alpnafruit.pos`. Keeps billing plus the counter
+   helpers (strip, rate hints, Add customer). Its 🛍️ button only links it to the shop: shop config + the **counter login**
+   (a second shop user, UID in `firestore.rules` as `PASTE_COUNTER_UID_HERE`) and this phone's look. All day it sends
+   stock to `shop/stock` and moves accepted orders along (rules let the counter do only that). No backend inside.
+3. **Owner app** ("Alpna Owner"): the same POS file with `window.ALPNA_APP='owner'` set first. The block then hides the
+   billing screens (`html.owner`) and shows only the backend, locked until the admin password; "Connect billing" pairs it
+   with the billing cloud. In the POS repo `tools/make_owner.py` writes `owner.html` (commit it; GitHub Pages serves it for
+   the iPhone) and `.github/workflows/build-owner-apk.yml` builds the APK `com.alpnafruit.owner`.
+   Owner-only work (accept orders, auto prices, quick sales ending, wholesale, private data) runs only in the owner app.
+- The block reads `OWN` (owner app) everywhere: `listen()` skips owner-only collections on the POS, `mirror()` writes
+  `shop/stock` in both, `openPanel()` on the POS opens the link sheet (`lnkOpen()`/`lnk()`) instead.
+- The customer app takes stock from `shop/stock` over `shop/live` item `st` (`pubCat()` in `store.js`).
+
 ## Parts
 
 - `index.html` (root): the built customer shop, one self-contained file (React + pictures inlined).
@@ -18,7 +35,8 @@ Nothing in this repo changes the live app.
 - `tests/`: `fake.js` (simulated Firebase), `e2e.js` (POS + shop together), `chk.js` (recomputes analytics
   totals), `link.js`, `mkprev.py`, `mklink.py` (previews in `previews/`).
   `mkall.py` builds `previews/all/`: the customer app and the REAL POS (billing + 🛍️ Shop) joined on sample data;
-  `linkall.js` tests it (order, accept, dispatch, bill, customer sees Completed).
+  `linkall.js` tests it (order, accept in the owner app, dispatch and bill at the separate POS, customer sees Completed).
+  `e2e.js` runs the owner app (`pos` page, `ALPNA_APP='owner'`) and a separate counter POS (`ctr` page) on one fake cloud.
 
 ## Rules
 
@@ -127,12 +145,12 @@ Typing a price switches the fruit back to typed. Changes are logged in `private/
 
 - New look for the whole POS: `<style id="posLook">` at the top of the block, every rule under `html.aw` and colours
   only (navy, ivory, gold, the shop's green and red). Payment buttons keep their own colours. On by default;
-  backend Settings → "POS look on this phone" stores `alpna_pos_look=classic` per phone to switch it off.
+  on the POS, 🛍️ → "Look on this phone" stores `alpna_pos_look=classic` per phone to switch it off (the owner app is always new).
 - The new look also lays the POS out like the backend (all CSS under `html.aw`, same ids and buttons): navy top bar,
   gold-underlined tabs, white sheets, chip-style units, light keypad; on a phone the header shrinks to icons.
 - **At the counter** (`cbar()`, `rhint()` in the block, new look only): a strip under the top bar (`#awBar`) replaces the
-  POS alert banners: today's takings (owner), new online orders, to prepare, ready, tomorrow, running low / sold out,
-  credit owed, wholesale past due, bulk calls due; a tap opens the POS tab or the backend. While billing, chips under the
+  POS alert banners: today's takings (admin), new online orders, to prepare, ready, tomorrow, running low / sold out,
+  credit owed; a tap opens the POS tab (online orders: a note to use the owner app). While billing, chips under the
   rate (`#awRate`) offer the usual counter rate, the last rate and the online price (tap fills the rate), and stock left.
 - **Customers at the counter** (`CC`, `ccRow()`, `ccOpen()`, `ccWrap()` in the block, both looks, every phone): "Add customer"
   at the top of the receipt picks or adds a walk-in (10-digit mobile + name). The list lives in the BILLING cloud

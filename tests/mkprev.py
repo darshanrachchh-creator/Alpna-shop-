@@ -57,6 +57,6 @@ function wo(ph,nm,st,dd,ls){var its=ls.map(function(x,i){var a=x[0].split('::');
 S.recordCreditSettlementPayment=function(mode){var c=S.creditLedger.filter(function(x){return x.id===S.settleCreditTargetId})[0],a=Number(si.value)||0;if(c){c.paidAmount+=a;c.remainingAmount=Math.round((c.remainingAmount-a)*100)/100;if(c.remainingAmount<=0)c.status='SETTLED'}return Promise.resolve()};
 navigator.canShare=function(){return true};navigator.share=function(){S.showToast('In your POS this opens the share sheet with the PDF, ready for WhatsApp.');return Promise.resolve()};
 window.__AE_POS={get:function(n){return S[n]},set:function(n,v){S[n]=v;return true}}})();
-</script>'''+block+'''
+</script><script>window.ALPNA_APP='owner'</script>'''+block+'''
 <script>(function go(n){var b=document.getElementById('wsBtn');if(!b){setTimeout(function(){go(n)},50);return}b.click();setTimeout(function(){firebase.apps.filter(function(a){return a.name==='webshop'})[0].auth().signInWithEmailAndPassword('owner@sample','pw')},60)})()</script></body></html>'''
 open('previews/control.html','w').write(html)

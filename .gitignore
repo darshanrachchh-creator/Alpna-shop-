@@ -3,3 +3,5 @@ node_modules/
 assets/raw/
 *.png
 pub/
+apps/customer/www/
+apps/customer/android/

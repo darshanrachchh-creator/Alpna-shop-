@@ -3,6 +3,9 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Paste your owner UID here (Firebase > Authentication > Users > User UID)
     function owner() { return request.auth != null && request.auth.uid == 'PASTE_OWNER_UID_HERE'; }
+    // The shop's counter POS signs in with its own login (make a second user, paste its User UID here).
+    // It can only send stock and move accepted orders along: never prices, costs, customers or money.
+    function counter() { return request.auth != null && request.auth.uid == 'PASTE_COUNTER_UID_HERE'; }
 
     // A customer login looks like 9876543210-0@example.com : phone number, then PIN version.
     // When you reset a PIN the version changes, and the old login stops working.
@@ -14,6 +17,9 @@ service cloud.firestore {
     }
 
     match /shop/live   { allow read: if true; allow write: if owner(); }
+    // stock left of each fruit, from the POS: { m: { 'FRUIT::SUB': qty }, at }
+    match /shop/stock  { allow read: if true; allow write: if owner() || (counter()
+        && request.resource.data.keys().hasOnly(['m','at']) && request.resource.data.m is map); }
     match /photos/{id} { allow read: if true; allow write: if owner(); }
     // holds only a version number, never a PIN
     match /pins/{phone} { allow get: if true; allow list, write: if owner(); }
@@ -61,7 +67,7 @@ service cloud.firestore {
     match /notes/{phone} { allow read, write: if owner(); }
 
     match /orders/{id} {
-      allow read: if owner() || customer(resource.data.phone);
+      allow read: if owner() || counter() || customer(resource.data.phone);
       allow create: if customer(request.resource.data.phone)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'NEW'
@@ -79,7 +85,11 @@ service cloud.firestore {
       // customers can only cancel, and only before the shop accepts
       allow update: if owner() || (customer(resource.data.phone) && resource.data.status == 'NEW'
         && request.resource.data.status == 'CANCELLED'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']))
+        // the counter POS moves an accepted order along as it is packed, sent or cancelled
+        || (counter() && resource.data.status in ['ACCEPTED','READY']
+          && request.resource.data.status in ['ACCEPTED','READY','DONE','CANCELLED']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reason']));
       allow delete: if owner();
     }
   }

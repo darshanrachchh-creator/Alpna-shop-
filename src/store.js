@@ -18,6 +18,9 @@ export const dayName = s => s === iso(0) ? 'Today' : s === iso(1) ? 'Tomorrow' :
 
 /* ---------- state ---------- */
 const P = demo ? 'demo_' : '';
+/* prices come from shop/live; stock left comes from shop/stock, which the counter POS keeps up to date */
+let liveCat = null, stockM = null;
+const pubCat = () => { if (!liveCat) return; const items = {}; Object.entries(liveCat.items || {}).forEach(([k, i]) => { items[k] = stockM && k in stockM ? { ...i, st:stockM[k] } : i }); const cat = { ...liveCat, items }; save('cat', cat); set({ cat, fail:false }) };
 export const S = { cat: demo ? null : load('cat', null), ws: demo ? null : load('ws', null), cart: load('cart', {}), who: load('who', {}), orders: load(P + 'orders', []), me: load(P + 'me', null), favs: load('favs', []), seen: load('seen', {}), claimed: load('claimed', 0), bonus: load('bonus', 0),
   photos: {}, fail: false, tab: 'shop', fruit: null, variety: null, sheet: null, fresh: null, toast: null, q: '',
   form: { mode:'delivery', date: iso(0), slot:'', note:'', reward:false, code:'' }, sending:false, err:'', gate:{ step:'phone', phone:'' }, asked:false };
@@ -187,5 +190,6 @@ export async function start() { if (demo) { const rate = { Kg:[90,140,180,240,32
   const b = 'https://www.gstatic.com/firebasejs/10.12.5/firebase-';
   try { if (!window.firebase) { await js(b + 'app-compat.js'); await Promise.all([js(b + 'auth-compat.js'), js(b + 'firestore-compat.js')]) } const fb = window.firebase; fb.initializeApp(window.SHOP_FIREBASE_CONFIG); db = fb.firestore(); auth = fb.auth(); ready();
     auth.onAuthStateChanged(u => { if (u && /^\d{10}-\d+@example\.com$/.test(u.email || '')) signedIn(u); else if (S.me) { forget(); save('me', null); set({ me:null, ws:null }) } });
-    db.collection('shop').doc('live').onSnapshot(s => { if (!s.exists && s.metadata && s.metadata.fromCache) { if (!S.cat) set({ fail:true }); return } const cat = s.exists ? s.data() : { items:{}, settings:{} }; save('cat', cat); set({ cat, fail:false }); getPhotos(); fromLink() }, e => { console.warn(e); set({ fail:true }) })
+    db.collection('shop').doc('live').onSnapshot(s => { if (!s.exists && s.metadata && s.metadata.fromCache) { if (!S.cat) set({ fail:true }); return } liveCat = s.exists ? s.data() : { items:{}, settings:{} }; pubCat(); getPhotos(); fromLink() }, e => { console.warn(e); set({ fail:true }) });
+    db.collection('shop').doc('stock').onSnapshot(s => { stockM = s.exists ? (s.data().m || {}) : null; pubCat() }, e => console.warn(e))
   } catch (e) { console.warn(e); set({ fail:true }) } }
