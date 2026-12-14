@@ -101,3 +101,13 @@ Regular wholesale customers ("chitthi" buyers) with their own rates, on credit. 
 - Online: a signed-in wholesale customer sees their rate (fixed, else discount, never above the shop price, no deals),
   no delivery minimum, and "Pay later" (`orders.credit`). `clean()` checks the same rate; at dispatch, check out on CREDIT.
 - Tests serve jsPDF from `node_modules` (dev dependency), same versions as the POS.
+- Any customer can be made wholesale: "Make wholesale" on their Customers page, or pick them in the Wholesale "+ Add" form.
+- Wholesale rate per fruit (Prices tab, private): `private/wsrates` {key: rate}. Order of rates: their own fixed rate,
+  then this list (`lrate`), then their discount. `wpub` merges the list into each `rates/{phone}.r`; changing it republishes all.
+
+## Prices: Auto / Always / Hidden
+
+Every POS fruit already has its picture and sprite (`names.js`, `assets/`). Each item in `shop/live.items` has a mode:
+Auto (`on:true, a:true`: shows only while POS stock `st` > 0), Always (`on:true`), Hidden (`on:false`). New prices start on Auto.
+"Get every fruit ready" fills missing prices from last bills and puts every priced fruit on Auto (skips POS entries `AA`, `kerat`).
+Same check in the shop (`shows()` in `store.js`) and the block (`modeOf`, `vis`).

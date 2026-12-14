@@ -44,8 +44,10 @@ const wsRate = (key, b) => { const w = S.ws; if (!w || !(b > 0)) return 0; const
 function info(key, it) { const f = FRUITS[it.f] || { n:tidy(it.f), g:'', c:'daily', k:'mixfruit', s:{} }, s = f.s[it.s] || [tidy(it.s)], shop = priceOf(it), wr = wsRate(key, shop), price = wr || shop, sale = !wr && Number(it.was) > price;
   const d = !wr && it.d && Number(it.d.b) > 0 && Number(it.d.g) > 0 ? { b:Number(it.d.b), g:Number(it.d.g) } : null;
   const name = it.n || s[0]; return { key, fruit:it.f, f, sub:it.s, name, full: name.indexOf(f.n) === 0 || f.n.indexOf(name) === 0 ? name : f.n + ', ' + name, kind:s[1] || f.k, unit:it.u || 'Kg', price, was:sale ? Number(it.was) : 0, until:sale ? String(it.until || '') : '', deal:d, ws:wr > 0 && wr < shop ? shop : 0, stock:typeof it.st === 'number' ? it.st : null, ph:it.ph || 0, mn:Number(it.mn) || 0 } }
-export const items = () => !S.cat || !S.cat.items ? [] : Object.keys(S.cat.items).map(k => { const i = S.cat.items[k]; return i && i.on && Number(i.p) > 0 && i.f && i.s ? info(k, i) : null }).filter(Boolean);
-export const find = k => { const i = S.cat && S.cat.items && S.cat.items[k]; return i && i.on && Number(i.p) > 0 ? info(k, i) : null };
+/* the shop sets each fruit to Always, Hidden or Auto; Auto fruit shows only while the shop's stock for it is above 0 */
+const shows = i => !!i && i.on && Number(i.p) > 0 && (!i.a || (typeof i.st === 'number' && i.st > 0));
+export const items = () => !S.cat || !S.cat.items ? [] : Object.keys(S.cat.items).map(k => { const i = S.cat.items[k]; return shows(i) && i.f && i.s ? info(k, i) : null }).filter(Boolean);
+export const find = k => { const i = S.cat && S.cat.items && S.cat.items[k]; return shows(i) ? info(k, i) : null };
 export const findAny = k => { const i = S.cat && S.cat.items && S.cat.items[k]; return i && i.f && i.s ? info(k, i) : null };
 /* weight moves in 50 g steps from a smallest order: the shop's own setting, or a sensible size for big whole fruit */
 export const stepOf = p => p.unit === 'Kg' ? .05 : 1;
