@@ -54,6 +54,13 @@ Run `npm run build` and `npm test` after every change.
   `store.js` and the block). Field `code` there is set only for codes shown at checkout.
 - In the POS order, free weight is a ₹0 line of the same fruit (stock stays right) and a code is a `DISCOUNT` minus line.
 
+## Bulk tab (backend)
+
+Follow-up board for hotels, caterers, weddings: collection `leads` (owner only). Stages new / quoted / talk / won / lost,
+a call date (`next`), a quote (`lines` with fruit key, qty, rate; bulk discount off today's price; margin from private costs),
+notes (`log`). WhatsApp sends the quote or a follow-up. "Won" adds the quote to the POS as an order (`bulk-…` id,
+FUTURE or TODAYS) and keeps the history in `wl`. Calls due show as a badge on the tab and in Insights alerts.
+
 ## Planned next (owner's choice)
 
-"Bought together" at checkout, refer-a-friend, left-cart reminders, a bulk-buyer follow-up board.
+"Bought together" at checkout, refer-a-friend, left-cart reminders.

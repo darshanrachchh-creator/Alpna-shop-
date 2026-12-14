@@ -46,6 +46,8 @@ service cloud.firestore {
         && request.resource.data.m is list && request.resource.data.m.size() <= 10
         && request.resource.data.cart is map && request.resource.data.cart.size() <= 150;
     }
+    // bulk buyers (hotels, caterers, weddings): quotes, follow-up dates, notes. Only you.
+    match /leads/{id} { allow read, write: if owner(); }
     // your private notes about customers
     match /notes/{phone} { allow read, write: if owner(); }
 
