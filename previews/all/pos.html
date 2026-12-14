@@ -8497,7 +8497,7 @@ body.term #bottomBarTotal{font-size:1.8rem}
      Uses a SEPARATE Firebase project, so customers can never reach your bills or credit.
      Nothing in the billing code above was changed. Delete this block to remove the feature. -->
 <style id="posLook">
-/* ---- the POS in the shop's look: ivory ground, navy, a little gold. Colours only: no layout or billing changes.
+/* ---- the POS in the shop's look: ivory ground, navy, a little gold. Styles only: no billing changes.
    On by default; Settings in the shop backend switches a phone back to the classic look (localStorage alpna_pos_look). ---- */
 html.aw body{background:#F6F2E8!important;color:#12172E}
 html.aw .bg-slate-50{background-color:#FBF8F1!important}html.aw .bg-slate-100{background-color:#F1EADB!important}html.aw .bg-slate-200{background-color:#E7DDC6!important}
@@ -8514,6 +8514,91 @@ html.aw .shadow,html.aw .shadow-sm,html.aw .shadow-md{box-shadow:0 1px 2px rgba(
 html.aw input:focus,html.aw select:focus,html.aw textarea:focus{outline:2px solid #C99A3F;outline-offset:1px}
 html.aw .bg-blue-700{background-color:#16245C!important}html.aw .voice-btn{background:#0C1845!important;border-color:#0C1845!important}html.aw .bg-slate-900\/95{background-color:rgba(12,24,69,.95)!important}html.aw .border-slate-700{border-color:#23336E!important}html.aw .bg-slate-800\/50,html.aw .bg-slate-800\/60,html.aw .bg-slate-800\/80{background-color:rgba(22,36,92,.7)!important}
 html.aw #wsBtn{background:linear-gradient(105deg,#C99A3F,#F1D893 45%,#C08F35);color:#0E1433}html.aw #wsBtn b{background:#9B1731;color:#fff}
+/* ---- 2. laid out like the shop backend: top bar, tabs, sheets, chips, keypad. Same buttons and ids, so billing works as before ---- */
+html.aw body{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html.aw body>header{background:#0C1845!important;box-shadow:none!important}
+html.aw body>header>div:first-child{max-width:none!important;padding:8px 12px!important;min-height:52px}
+html.aw body>header>div:first-child>div:first-child .flex-wrap{flex-wrap:nowrap!important}
+html.aw body>header .w-9.h-9{background:linear-gradient(135deg,#F1D893,#C99A3F)!important;width:32px!important;height:32px!important;border-radius:10px!important;box-shadow:none!important}
+html.aw body>header h1{font-size:0!important;line-height:1!important;white-space:nowrap}
+html.aw body>header h1::after{content:"Alpna Fruit";font-size:16px;font-weight:650;color:#F1D893;letter-spacing:-.01em}
+html.aw #syncStatusBadge,html.aw #adminAccessBtn{border-radius:99px!important;font-size:11.5px!important;font-weight:600!important;padding:3px 10px!important;line-height:1.35!important;white-space:nowrap}
+html.aw #syncStatusBadge{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.15)!important;color:#DDDCEB!important}
+html.aw body>header .shrink-0{gap:6px!important}
+html.aw body>header .shrink-0>button{min-height:36px!important;border-radius:11px!important;font-size:12.5px!important;font-weight:600!important;padding:4px 10px!important;box-shadow:none!important;white-space:nowrap}
+html.aw body>header .shrink-0>button:not(#wsBtn):not(#adminDelReqAlertBtn):not(#headerQrPairBtn){background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important}
+html.aw #termModeBtn[aria-pressed=true]{border-color:#C99A3F!important;color:#F1D893!important}
+html.aw #wsBtn{background:linear-gradient(105deg,#C99A3F,#F1D893 45%,#C08F35)!important;color:#0E1433!important;border:0!important}
+html.aw #roleHeaderBadge{border-radius:6px!important;font-size:9.5px!important}html.aw #activeProfileDisplay{font-size:12px!important;font-weight:600!important;max-width:90px!important}
+html.aw body>header .main-nav{max-width:none!important;display:flex!important;gap:2px!important;overflow-x:auto;scrollbar-width:none;padding:0 8px!important;border-top:1px solid rgba(255,255,255,.08)}
+html.aw .nav-tab-btn{flex:1 0 auto!important;min-width:0!important;background:transparent!important;color:#B9B6CC!important;box-shadow:none!important;border-radius:0!important;border:0!important;border-bottom:2.5px solid transparent!important;min-height:44px!important;padding:0 10px!important;font-size:13.5px!important;font-weight:600!important;white-space:nowrap;gap:5px!important}
+html.aw .nav-tab-btn.bg-emerald-600{color:#F1D893!important;border-bottom-color:#C99A3F!important}
+html.aw .nav-tab-btn .truncate{overflow:visible}
+html.aw #liveAlertStripContainer{display:none!important}
+/* sheets and words */
+html.aw main .rounded-2xl,html.aw main .rounded-3xl{border-radius:16px!important}
+html.aw main .bg-white.rounded-2xl,html.aw main .bg-white.rounded-3xl{border-color:transparent!important;box-shadow:0 1px 2px rgba(12,24,69,.05),0 0 0 1px rgba(12,24,69,.05)!important}
+html.aw main h2{color:#12172E!important;text-transform:none!important;font-size:17px!important;font-weight:650!important;letter-spacing:-.01em!important}
+html.aw main .uppercase:not(.fruit-cat-btn),html.aw #posBottomActionBar .uppercase{text-transform:none!important;letter-spacing:0!important}
+html.aw main .text-\[9px\]{font-size:10.5px!important}html.aw main .text-\[10px\]{font-size:11.5px!important}html.aw main .text-\[11px\]{font-size:12.5px!important}
+html.aw main .font-black{font-weight:750!important}html.aw main .font-extrabold{font-weight:650!important}
+html.aw #receiptCard>div:first-child{background:#0C1845!important;padding-top:8px!important;padding-bottom:8px!important}
+html.aw #receiptCard .bg-blue-800,html.aw #receiptCard .bg-blue-900{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.18)!important}
+html.aw #activeReceiptLines{background:#fff!important}
+html.aw #receiptCard .border-t-2,html.aw #receiptCard .border-slate-300{border-color:#EDE6D4!important}
+html.aw .text-emerald-700.mono{color:#0B5A48!important}
+/* fruit, sub-column, unit */
+html.aw .fruit-cat-btn{border-radius:14px!important;letter-spacing:.02em}
+html.aw .fruit-cat-btn:not(.ring-4){box-shadow:inset 0 -26px 30px -22px rgba(0,0,0,.35),0 1px 2px rgba(12,24,69,.12)!important}
+html.aw .fruit-cat-btn.ring-4{box-shadow:0 0 0 3px #F6F2E8,0 0 0 6px #C99A3F!important}
+html.aw .subcol-btn{border-radius:12px!important}
+html.aw .subcol-btn.bg-lime-400{background:linear-gradient(105deg,#C99A3F,#F1D893 45%,#C08F35)!important;border-color:#C99A3F!important;color:#0E1433!important;box-shadow:none!important}
+html.aw .unit-pill-btn{border-radius:99px!important;min-height:36px;padding:4px 14px!important;font-weight:600!important;border:1px solid #E0D7BE!important;background:#fff!important;color:#12172E!important;box-shadow:none!important}
+html.aw .unit-pill-btn.bg-emerald-600{background:#0C1845!important;border-color:#0C1845!important;color:#fff!important}
+html.aw #subColumnSection{background:#FBF8F1!important;border-color:#EDE6D4!important}
+html.aw #qtyRateSection .border-blue-500,html.aw #qtyRateSection .border-rose-500{border:1px solid #E0D7BE!important;background:#FBF8F1!important}
+html.aw #qtyRateSection .text-blue-800,html.aw #qtyRateSection .text-blue-900{color:#16245C!important}html.aw #qtyRateSection .text-rose-800{color:#9B1731!important}
+html.aw #qtyRateSection .bg-blue-600{background:#16245C!important}
+html.aw #qtyRateSection .border-blue-200,html.aw #qtyRateSection .border-blue-300,html.aw #qtyRateSection .border-rose-200{border-color:#E0D7BE!important}
+html.aw #addLineToBillBtn{background:#0B5A48!important;color:#fff!important}
+html.aw .bg-emerald-500.text-slate-950,html.aw .bg-emerald-600.text-slate-950{color:#fff!important}
+html.aw #voiceEntryBlock .voice-btn{border-radius:14px!important}
+html.aw .ae-lang-chip{background:#fff;border-color:#E0D7BE;color:#12172E;font-weight:600}html.aw .ae-lang-chip.ae-on{background:#0C1845;border-color:#0C1845;color:#fff}
+/* counter keypad */
+html.aw .tk-key{background:#fff;color:#12172E;border:1px solid #E0D7BE;font-weight:700;box-shadow:0 1px 0 #E0D7BE}
+html.aw .tk-key:active{background:#F1EADB}
+html.aw .tk-key.tk-fn{background:#FBEFF1;color:#9B1731;border-color:#EBC4CB}
+html.aw .tk-key.tk-add{background:#0B5A48;color:#fff;border-color:#0B5A48}
+html.aw body.term .tk-active{outline-color:#C99A3F!important}
+html.aw #posBottomActionBar button{border-radius:14px!important}
+html.aw body.term #voiceEntryBlock,html.aw body.term #builderHeaderRow,html.aw body.term #fruitPickerCard,html.aw body.term #qtyRateSection{border:0!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(12,24,69,.05),0 0 0 1px rgba(12,24,69,.06)}
+html.aw #toastContainer{top:auto!important;bottom:92px}
+/* the shop at a glance, under the top bar */
+#awBar{display:none}
+html.aw #awBar:not([hidden]){display:flex;width:100%;box-sizing:border-box;gap:8px;overflow-x:auto;scrollbar-width:none;max-width:64rem;margin:0 auto;padding:10px 10px 2px}
+html.aw #awBar::-webkit-scrollbar{display:none}
+html.aw body.term #awBar{max-width:none;padding:6px 8px 0}
+#awBar button{flex:none;display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:0;border-radius:12px;padding:6px 12px;box-shadow:0 1px 2px rgba(12,24,69,.06),0 0 0 1px rgba(12,24,69,.06);text-align:left;font:inherit;color:#12172E;min-height:44px;cursor:pointer}
+#awBar b{font-size:14px;font-weight:650;white-space:nowrap;line-height:1.25}#awBar span{font-size:11.5px;color:#5F5C70;font-weight:500;white-space:nowrap}
+#awBar .g{background:#0C1845}#awBar .g b{color:#F1D893}#awBar .g span{color:#C9CEEB}#awBar .r b{color:#9B1731}#awBar .w b{color:#8A5A00}
+/* rate hints while billing */
+#awRate{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}#awRate:empty{display:none}
+#awRate button{border:1px solid #E0D7BE;background:#fff;border-radius:99px;padding:3px 11px;font:600 13px Inter,system-ui,sans-serif;color:#12172E;min-height:32px;cursor:pointer}
+#awRate button span{color:#5F5C70;font-weight:500}#awRate i{font-style:normal;font-size:12px;color:#5F5C70;font-weight:600}
+html.aw body.term #awBar button{flex-direction:row;align-items:baseline;gap:6px;min-height:32px;padding:4px 12px}html.aw body.term #awBar b{font-size:13px}
+html.aw body.term .border-rose-500:has(#awRate:not(:empty))>div.truncate{display:none}
+html.aw body.term #awRate{flex-wrap:nowrap;overflow:hidden;margin-top:4px;gap:4px}html.aw body.term #awRate button{min-height:26px;padding:1px 9px;font-size:12.5px;white-space:nowrap}html.aw body.term #awRate i{white-space:nowrap;font-size:11.5px}
+@media (max-width:639px){
+html.aw body>header>div:first-child{padding:6px 8px!important;gap:6px!important;min-height:48px}
+html.aw body>header h1{display:none}
+html.aw #syncStatusBadge{font-size:0!important;padding:0!important;width:26px;height:26px;justify-content:center}
+html.aw #syncStatusBadge span{width:9px!important;height:9px!important}
+html.aw #adminAccessBtn{font-size:0!important;padding:0!important;width:32px;height:32px}
+html.aw #adminAccessBtn::before{content:"\1F512";font-size:15px}html.aw #adminAccessBtn.bg-amber-400::before{content:"\1F513"}
+html.aw #termModeBtn span:last-child,html.aw #activeProfileDisplay{display:none!important}
+html.aw body>header .shrink-0{gap:5px!important}
+html.aw body>header .shrink-0>button{padding:4px 8px!important;min-height:34px!important}
+html.aw .nav-tab-btn{font-size:13px!important;padding:0 9px!important}}
 </style>
 <script>try{if(localStorage.getItem('alpna_pos_look')!=='classic')document.documentElement.classList.add('aw')}catch(e){document.documentElement.classList.add('aw')}</script>
 <style id="webShopStyles">
@@ -9464,7 +9549,33 @@ function change(e){var t=e.target,d=t.dataset,k;if(admin()&&(wsChange(t,d)||bulk
   else if(d.e==='n')patchItem(d.f,d.s,{n:t.value.trim()}).then(function(){toast('Name saved')}).catch(fail);
   else if(d.e==='st'){F('adminUpdateSubColumnStock')(d.f,d.s,(live.items[k]||{}).u||F('detectDefaultUnit')(d.s),t.value,true);toast('Stock saved for '+d.s);if(live.items[k])patchItem(d.f,d.s,{}).catch(fail)}
   else if(d.e==='ph'&&t.files[0]){var im=new Image(),u=URL.createObjectURL(t.files[0]);im.onerror=function(){toast('That photo could not be opened','error')};im.onload=function(){var S=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=640;c.getContext('2d').drawImage(im,(im.width-S)/2,(im.height-S)/2,S,S,0,0,640,640);URL.revokeObjectURL(u);timed(db.collection('photos').doc(encodeURIComponent(k)).set({d:c.toDataURL('image/jpeg',.8)})).then(function(){return patchItem(d.f,d.s,{ph:Date.now()})}).then(function(){toast('Photo saved');draw()}).catch(fail)};im.src=u}}
-function init(){var s=document.getElementById('textSizeBtn');if(!s||document.getElementById('wsBtn'))return;var b=document.createElement('button');b.id='wsBtn';b.type='button';b.addEventListener('click',openPanel);s.parentNode.insertBefore(b,s);badge();setInterval(mirror,4000);setTimeout(boot,2500)}
+/* ---- At the counter: the shop at a glance under the top bar, and rate hints while billing (new look only) ---- */
+var CB={sig:null,rs:null,lr:null,lrAt:0,lo:null,loAt:0};
+function awOn(){return document.documentElement.classList.contains('aw')}
+function cLow(){if(CB.lo&&Date.now()-CB.loAt<2e4)return CB.lo;var sm=A('stockMap')||{},y=addDays(dayStart(Date.now()),-1),days=Math.max(1,(Date.now()-y)/DAY),sold={};
+  (A('syncedBills')||[]).forEach(function(b){if(billMs(b)<y)return;(b.items||[]).forEach(function(i){var q=Number(i.quantity),k=key(i.fruit,i.subColumn);if(q>0)sold[k]=(sold[k]||0)+q})});
+  var r={low:0,out:0};Object.keys(sold).forEach(function(k){var m=sm[k];if(!m||typeof m.qty!=='number')return;if(m.qty<=0)r.out++;else if(m.qty<sold[k]/days*1.5)r.low++});CB.lo=r;CB.loAt=Date.now();return r}
+function cbar(){var c=document.getElementById('awBar');if(!c){var s=document.getElementById('liveAlertStripContainer');if(!s)return;c=document.createElement('div');c.id='awBar';c.className='no-print';c.setAttribute('aria-label','The shop at a glance');s.parentNode.insertBefore(c,s.nextSibling);c.addEventListener('click',cbClick)}
+  var ch=[];if(awOn()){var ad=admin(),so=A('shopOrders')||[],ok=user&&live,n=function(st){return so.filter(function(o){return o.stage===st}).length};
+    if(ad){var s0=dayStart(Date.now()),tb=(A('syncedBills')||[]).filter(function(b){return billMs(b)>=s0&&b.paymentStatus!=='PENDING'&&b.paymentMode!=='PENDING'});ch.push(['ins','g','Today '+inr(Math.round(tb.reduce(function(a,b){return a+(Number(b.totalAmount)||0)},0))),pl(tb.length,'bill')])}
+    if(ok){var nw=orders.filter(function(o){return o.status==='NEW'}).length;if(nw)ch.push(['orders','r',nw+' new online','to accept'])}
+    var t=n('TODAYS'),d=n('DISPATCH');if(t)ch.push(['@todays','',t+' to prepare','Today\'s']);if(d)ch.push(['@dispatch','',d+' ready','Dispatch']);
+    if(ad){var tm=F('getTomorrowIsoDate')(),fu=so.filter(function(o){return o.stage==='FUTURE'&&o.scheduledDate===tm}).length;if(fu)ch.push(['@future','',fu+' for tomorrow','Future'])}
+    var lo=cLow();if(lo.low||lo.out)ch.push(['@stock','w',[lo.low?lo.low+' running low':'',lo.out?lo.out+' sold out':''].filter(Boolean).join(', '),'Stock']);
+    if(ad){var cr=(A('creditLedger')||[]).filter(function(x){return x.status!=='SETTLED'&&Number(x.remainingAmount)>0});if(cr.length)ch.push(['@credit','',inr(Math.round(cr.reduce(function(a,x){return a+Number(x.remainingAmount)},0)))+' owed',pl(cr.length,'credit bill')]);
+      if(ok){var pd=wsl.filter(wlate).length,lc=lcalls().length;if(pd)ch.push(['ws','r',pd+' wholesale past due','Wholesale']);if(lc)ch.push(['bulk','',pl(lc,'bulk call')+' due','Sell → Bulk'])}}}
+  var h=ch.map(function(x){return'<button type="button" data-g="'+x[0]+'" class="'+x[1]+'"><b>'+esc(x[2])+'</b><span>'+esc(x[3])+'</span></button>'}).join('');
+  if(h!==CB.sig){CB.sig=h;c.innerHTML=h;c.hidden=!h}}
+function cbClick(e){var t=e.target.closest('[data-g]');if(!t)return;var g=t.dataset.g;if(g.charAt(0)==='@'){F('switchTab')(g.slice(1));return}
+  if(!admin()){F('showAuthGate')('Unlock Admin, then tap again.');return}if(g==='ins'){IN.src='bills';IN.v='health'}tab=g;if(root){root.scrollTop=0;draw()}else openPanel()}
+function rhint(){var r=document.getElementById('rateInput');if(!r)return;var box=document.getElementById('awRate');
+  if(!box){box=document.createElement('div');box.id='awRate';box.className='no-print';r.parentNode.appendChild(box);box.addEventListener('click',function(e){var b=e.target.closest('[data-r]');if(!b)return;r.value=b.dataset.r;r.dispatchEvent(new Event('input',{bubbles:true}))})}
+  var fo=A('selectedFruitObj'),s=A('selectedSubColumn'),h='';
+  if(awOn()&&fo&&s){var k=key(fo.fruit,s);if(!CB.lr||Date.now()-CB.lrAt>3e4){CB.lr=lastRates();CB.lrAt=Date.now()}var cr=counterRates()[k],it=live&&live.items[k],st=stockOf(k),seen={},u=A('selectedUnit')||'';
+    [[cr&&cr.r,'Usual'],[CB.lr[k],'Last'],[it?priceOf(it):0,'Online']].forEach(function(x){var v=r2(x[0]);if(v>0&&!seen[v]){seen[v]=1;h+='<button type="button" data-r="'+v+'"><span>'+x[1]+'</span> '+inr(v)+'</button>'}});
+    if(st!=null)h+='<i>'+(st>0?esc(qt(r2(st),u))+' in stock':'Out of stock')+'</i>'}
+  if(h!==CB.rs){CB.rs=h;box.innerHTML=h}}
+function init(){var s=document.getElementById('textSizeBtn');if(!s||document.getElementById('wsBtn'))return;var b=document.createElement('button');b.id='wsBtn';b.type='button';b.addEventListener('click',openPanel);s.parentNode.insertBefore(b,s);badge();setInterval(mirror,4000);setTimeout(boot,2500);var ab=document.getElementById('adminAccessBtn');if(ab)ab.title='Admin';setInterval(cbar,3000);setInterval(rhint,700);document.addEventListener('click',function(){setTimeout(rhint,60);setTimeout(cbar,400)},true);cbar()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,0)});else setTimeout(init,0);
 })();
 </script>

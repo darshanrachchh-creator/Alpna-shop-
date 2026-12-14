@@ -128,6 +128,12 @@ Typing a price switches the fruit back to typed. Changes are logged in `private/
 - New look for the whole POS: `<style id="posLook">` at the top of the block, every rule under `html.aw` and colours
   only (navy, ivory, gold, the shop's green and red). Payment buttons keep their own colours. On by default;
   backend Settings → "POS look on this phone" stores `alpna_pos_look=classic` per phone to switch it off.
+- The new look also lays the POS out like the backend (all CSS under `html.aw`, same ids and buttons): navy top bar,
+  gold-underlined tabs, white sheets, chip-style units, light keypad; on a phone the header shrinks to icons.
+- **At the counter** (`cbar()`, `rhint()` in the block, new look only): a strip under the top bar (`#awBar`) replaces the
+  POS alert banners: today's takings (owner), new online orders, to prepare, ready, tomorrow, running low / sold out,
+  credit owed, wholesale past due, bulk calls due; a tap opens the POS tab or the backend. While billing, chips under the
+  rate (`#awRate`) offer the usual counter rate, the last rate and the online price (tap fills the rate), and stock left.
 - Insights → All shop bills → **Stock & credit** (`vHealth()`), shown before the 30 days are read too: today's drawer
   (cash, GPay, credit given, pending bills), stock on hand (worth at price and at cost, runs out soon, sold out but sells,
   slow stock) and the whole POS credit book (aging, who owes most, WhatsApp reminder). Reads only what the POS has.
