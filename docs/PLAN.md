@@ -32,7 +32,7 @@ Written 14 Dec 2026. Three parts: what exists today, the architecture I recommen
   - wholesale rate per fruit in Prices
   - Auto show/hide by stock
 - GitHub Pages is not switched on yet (repo Settings → Pages).
-- The POS repo has not been changed. Pushing to its `main` rebuilds the live APK, so that only happens when you say so.
+- POS update ready (14 Dec): branch `claude/happy-curie-halm6i` in `alpna-fruit-pos` adds the shop control block (billing code unchanged, full tests pass) and a test APK was built from it. Its `main` is untouched: merging into `main` rebuilds the live APK, so that only happens when you say so.
 
 ### Before the shop can go live
 
