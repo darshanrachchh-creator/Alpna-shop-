@@ -8599,6 +8599,22 @@ html.aw #termModeBtn span:last-child,html.aw #activeProfileDisplay{display:none!
 html.aw body>header .shrink-0{gap:5px!important}
 html.aw body>header .shrink-0>button{padding:4px 8px!important;min-height:34px!important}
 html.aw .nav-tab-btn{font-size:13px!important;padding:0 9px!important}}
+/* customer at the counter (both looks) */
+#awCust{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#FBF8F1;border-bottom:1px solid #EDE6D4;font:500 13px Inter,system-ui,sans-serif;color:#12172E}
+#awCust button{font:600 13px Inter,system-ui,sans-serif;border:1px solid #DCD3BC;background:#fff;color:#12172E;border-radius:10px;min-height:36px;padding:4px 10px;cursor:pointer}
+@media(max-width:420px){#awCust .add span{display:none}}#awCust .add{flex:1;text-align:left;border-style:dashed;color:#12172E}#awCust .add span{color:#5F5C70;font-weight:500;font-size:12px;margin-left:4px}
+#awCust .who{flex:1;min-width:0;line-height:1.25}#awCust .who b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#awCust .who span{display:block;font-size:12px;color:#5F5C70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#awCS{position:fixed;inset:0;z-index:90;background:rgba(12,24,69,.45);display:flex;align-items:flex-end;justify-content:center;font:500 15px Inter,system-ui,sans-serif;color:#12172E;user-select:text;-webkit-user-select:text}
+#awCS form{background:#fff;width:100%;max-width:440px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
+@media(min-width:640px){#awCS{align-items:center}#awCS form{border-radius:18px}}
+#awCS h3{margin:0 0 10px;font-size:17px;font-weight:650}
+#awCS input{display:block;width:100%;box-sizing:border-box;min-height:44px;border:1px solid #CFC5AA;border-radius:10px;padding:8px 11px;font:500 16px Inter,system-ui,sans-serif;color:#12172E;background:#fff;margin-top:5px}
+#awCS input:focus{outline:2px solid #C99A3F;border-color:#C99A3F}
+#awCS label{display:block;margin-top:12px;font-size:13.5px;font-weight:600;color:#5F5C70}
+#awCl{margin-top:6px}#awCl button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #EDE6D4;padding:8px 2px;font:inherit;color:inherit;cursor:pointer}#awCl button:first-child{border-top:0}
+#awCl b{display:block;font-weight:650}#awCl span,#awCl p{font-size:12.5px;color:#5F5C70;margin:4px 0}
+#awCS .nt{font-size:12.5px;color:#5F5C70;margin:10px 0 0}#awCS .er{color:#9B1731;font-size:13.5px;margin:6px 0 0;min-height:1em}
+#awCS .ft{display:flex;gap:8px;margin-top:10px}#awCS .ft button{flex:1;min-height:46px;border-radius:11px;font:600 15px Inter,system-ui,sans-serif;border:1px solid #DCD3BC;background:#fff;color:#12172E;cursor:pointer}#awCS .ft .p{background:#0C1845;border-color:#0C1845;color:#F1D893}
 </style>
 <script>try{if(localStorage.getItem('alpna_pos_look')!=='classic')document.documentElement.classList.add('aw')}catch(e){document.documentElement.classList.add('aw')}</script>
 <style id="webShopStyles">
@@ -8815,6 +8831,8 @@ function all(){var m={},out=[];(cu.hist||[]).forEach(function(o){m[o.id]=o});ord
     out.push({id:id,no:String(o.no||'').slice(0,12),phone:ph10(o.phone),name:String(o.name||'').slice(0,60),ms:Math.min(Number(o.createdAtMs)||0,Date.now()),ahead:Math.max(0,Math.round((Date.parse(String(o.date).slice(0,10)+'T12:00')-new Date(Number(o.createdAtMs)||0).setHours(12,0,0,0))/DAY)||0),status:o.status,mode:o.mode==='pickup'?'pickup':'delivery',slot:String(o.slot||'').slice(0,40),address:String(o.address||'').slice(0,300),src:'Online',items:its,cp:String(o.cp||'').trim().toUpperCase().slice(0,20),off:Math.max(0,r2(o.off)),total:Math.max(0,r2(its.reduce(function(s,i){return s+i.a},0)+(o.mode==='delivery'?Math.max(0,r2(o.fee)):0)-Math.max(0,r2(o.off))))})});
   (A('shopOrders')||[]).forEach(function(o){var p=ph10(o.customerPhone);if(!p||String(o.id).indexOf('web-')===0||!(o.createdAtMs>Date.now()-365*DAY))return;var its=(F('getOrderItemsList')(o)||[]).map(function(i){return{k:key(String(i.fruit),String(i.subColumn)),f:String(i.fruit),l:lab(String(i.fruit),String(i.subColumn)),q:r2(i.quantity),u:String(i.unit||''),a:r2(i.amount)}}).filter(function(i){return i.f!=='DELIVERY'&&i.f!=='DISCOUNT'});
     out.push({id:o.id,no:'',phone:p,name:o.customerName==='Walk-in Order'?'':String(o.customerName||''),ms:o.createdAtMs,status:{TODAYS:'ACCEPTED',FUTURE:'ACCEPTED',DISPATCH:'READY',DISPATCHED:'DONE'}[o.stage]||'CANCELLED',mode:'',slot:'',address:'',src:'POS order',items:its,total:r2(its.reduce(function(s,i){return s+i.a},0))})});
+  Object.keys(CC.dir).forEach(function(p){var c=CC.dir[p];if(!ph10(p))return;(c.v||[]).forEach(function(v){if(!(v.ms>Date.now()-365*DAY))return;var its=(v.i||[]).map(function(i){var a=String(i.k).split('::');return{k:String(i.k),f:a[0],l:lab(a[0],a[1]||''),q:r2(i.q),u:String(i.u||''),a:r2(i.a)}}).filter(function(i){return i.q>0&&i.a>0&&i.f!=='DELIVERY'&&i.f!=='DISCOUNT'});
+    if(its.length)out.push({id:'cb-'+v.r,no:'',phone:p,name:String(c.n||'').slice(0,60),ms:Number(v.ms)||0,status:'DONE',mode:'',slot:'',address:'',src:'Counter',items:its,total:r2(its.reduce(function(s,i){return s+i.a},0))})})});
   return out.sort(function(a,b){return b.ms-a.ms})}
 function lab(f,s){return s.toUpperCase().indexOf(f.toUpperCase())>-1?s:f+' '+s}
 function bought(o){return/ACCEPTED|READY|DONE/.test(o.status)}
@@ -9575,7 +9593,49 @@ function rhint(){var r=document.getElementById('rateInput');if(!r)return;var box
     [[cr&&cr.r,'Usual'],[CB.lr[k],'Last'],[it?priceOf(it):0,'Online']].forEach(function(x){var v=r2(x[0]);if(v>0&&!seen[v]){seen[v]=1;h+='<button type="button" data-r="'+v+'"><span>'+x[1]+'</span> '+inr(v)+'</button>'}});
     if(st!=null)h+='<i>'+(st>0?esc(qt(r2(st),u))+' in stock':'Out of stock')+'</i>'}
   if(h!==CB.rs){CB.rs=h;box.innerHTML=h}}
-function init(){var s=document.getElementById('textSizeBtn');if(!s||document.getElementById('wsBtn'))return;var b=document.createElement('button');b.id='wsBtn';b.type='button';b.addEventListener('click',openPanel);s.parentNode.insertBefore(b,s);badge();setInterval(mirror,4000);setTimeout(boot,2500);var ab=document.getElementById('adminAccessBtn');if(ab)ab.title='Admin';setInterval(cbar,3000);setInterval(rhint,700);document.addEventListener('click',function(){setTimeout(rhint,60);setTimeout(cbar,400)},true);cbar()}
+/* ---- Customers at the counter: take a walk-in's name and number, the bill goes on their name, and they join Customers,
+   Groups and Reorder in the backend. Kept in the BILLING cloud (fruit_customers), so every counter phone shares the list. ---- */
+var CC={sel:null,dir:{},unsub:null,q:'',ok:false,ord:0,K:'alpna_counter_dir'};
+try{CC.dir=JSON.parse(localStorage.getItem(CC.K))||{}}catch(e){}
+function ccRoot(){var r=F('getRootRef')();return posReady()&&r?r.collection('fruit_customers'):null}
+function ccListen(){if(CC.unsub)return;var c=ccRoot();if(!c)return;CC.unsub=c.onSnapshot(function(s){var m={};s.forEach(function(d){var x=d.data();if(ph10(d.id))m[d.id]=x});CC.dir=m;try{localStorage.setItem(CC.K,JSON.stringify(m))}catch(e){}ccRow()},function(e){console.warn('[counter customers]',e)})}
+function ccMob(p){p=ph10(p);return/^[6-9]/.test(p)?p:''}
+/* everyone the POS knows by number: saved walk-ins, credit book, POS orders, and (owner) the shop's customers and wholesale list */
+function ccKnown(){var m={},add=function(p,n,t){p=ph10(p);if(!p)return;var x=m[p]=m[p]||{p:p,n:'',t:{}};n=String(n||'').trim();if(n&&n!=='Walk-in Order'&&!x.n)x.n=n.slice(0,60);if(t)x.t[t]=1};
+  Object.keys(CC.dir).forEach(function(p){var c=CC.dir[p];add(p,c.n);m[p]&&(m[p].v=(c.v||[]).length,m[p].l=Number(c.u)||0)});
+  wsl.forEach(function(w){add(w.id,w.name||w.firm,'Wholesale')});(cu.cust||[]).forEach(function(c){add(c.phone,c.name,'App')});
+  (A('creditLedger')||[]).forEach(function(c){add(c.customerPhone,c.customerName)});(A('shopOrders')||[]).forEach(function(o){add(o.customerPhone,o.customerName)});return m}
+function ccOwes(p){return(A('creditLedger')||[]).filter(function(c){return ph10(c.customerPhone)===p&&c.status!=='SETTLED'&&Number(c.remainingAmount)>0}).reduce(function(a,c){return a+Number(c.remainingAmount)},0)}
+function ccRow(){var rc=document.getElementById('receiptCard');if(!rc)return;var el=document.getElementById('awCust');if(!el){el=document.createElement('div');el.id='awCust';el.className='no-print';rc.insertBefore(el,rc.children[1]||null);el.addEventListener('click',function(e){var t=e.target.closest('[data-cc]');if(!t)return;if(t.dataset.cc==='x'){CC.sel=null;ccRow()}else ccOpen()})}
+  var s=CC.sel,h;if(!s)h='<button type="button" class="add" data-cc="add">👤 Add customer <span>name and number, for their bill and offers</span></button>';
+  else{var k=ccKnown()[s.p]||{},ow=ccOwes(s.p),bits=[s.p.slice(0,5)+' '+s.p.slice(5)];if(k.v)bits.push(pl(k.v,'visit'));else bits.push('new customer');if(k.t&&k.t.Wholesale)bits.push('wholesale');if(ow)bits.push('owes '+inr(Math.round(ow)));
+    h='<div class="who"><b>👤 '+esc(s.n||'No name')+'</b><span>'+esc(bits.join(' · '))+'</span></div><button type="button" data-cc="add">Change</button><button type="button" data-cc="x" aria-label="No customer">✕</button>'}
+  if(el.innerHTML!==h)el.innerHTML=h}
+function ccList(){var q=CC.q.replace(/\s+/g,' ').trim().toLowerCase(),d=q.replace(/\D/g,''),k=ccKnown(),l=Object.keys(k).map(function(p){return k[p]}).filter(function(x){return!q||(d.length>=3&&x.p.indexOf(d)>-1)||(x.n&&x.n.toLowerCase().indexOf(q)>-1)}).sort(function(a,b){return(b.l||0)-(a.l||0)||(b.v||0)-(a.v||0)}).slice(0,8);
+  return l.length?l.map(function(x){return'<button type="button" data-pick="'+x.p+'"><b>'+esc(x.n||'No name')+'</b><span>'+x.p.slice(0,5)+' '+x.p.slice(5)+(x.v?' · '+pl(x.v,'visit'):'')+Object.keys(x.t).map(function(t){return' · '+t}).join('')+'</span></button>'}).join(''):(q?'<p>No one yet. Type their number and name below.</p>':'')}
+function ccOpen(){var o=document.getElementById('awCS');if(o)o.remove();CC.q='';o=document.createElement('div');o.id='awCS';o.className='no-print';var s=CC.sel||{};
+  o.innerHTML='<form><h3>Customer at the counter</h3><input id="awCq" placeholder="Search name or number" autocomplete="off"><div id="awCl">'+ccList()+'</div><label>Mobile number<input id="awCp" inputmode="numeric" maxlength="11" autocomplete="off" value="'+esc(s.p||'')+'"></label><label>Name<input id="awCn" autocomplete="off" maxlength="60" value="'+esc(s.n||'')+'"></label><p class="nt">Ask before you save a number. It is used for their bills, credit and WhatsApp offers.</p><p class="er" id="awCe"></p><div class="ft"><button type="submit" class="p">Use for this bill</button><button type="button" data-c="close">Cancel</button></div></form>';
+  document.body.appendChild(o);var $=function(i){return document.getElementById(i)};
+  o.addEventListener('keydown',function(e){e.stopPropagation()},true);
+  o.addEventListener('input',function(e){if(e.target.id==='awCq'){CC.q=e.target.value;$('awCl').innerHTML=ccList()}if(e.target.id==='awCp'){var p=ccMob(e.target.value),k=p&&ccKnown()[p];if(k&&k.n&&!$('awCn').value)$('awCn').value=k.n}});
+  o.addEventListener('click',function(e){var t=e.target;if(t===o||t.dataset.c==='close'){o.remove();return}var b=t.closest('[data-pick]');if(b){var k=ccKnown()[b.dataset.pick]||{};$('awCp').value=b.dataset.pick;$('awCn').value=k.n||''}});
+  o.querySelector('form').addEventListener('submit',function(e){e.preventDefault();var p=ccMob($('awCp').value),n=$('awCn').value.replace(/\s+/g,' ').trim().slice(0,60);if(!p){$('awCe').textContent='Enter a 10-digit mobile number.';return}if(!n){$('awCe').textContent='Enter their name.';return}ccUse(p,n);o.remove()});
+  setTimeout(function(){$(s.p?'awCn':'awCq').focus()},50)}
+function ccUse(p,n){CC.sel={p:p,n:n};var c=CC.dir[p]||{},ch={p:p,n:n,u:Date.now()};if(!c.f)ch.f=Date.now();CC.dir[p]=Object.assign({},c,ch);var r=ccRoot();if(r)r.doc(p).set(ch,{merge:true}).catch(function(e){console.warn('[counter customers]',e)});ccRow();toast('👤 '+n+' on this bill')}
+/* a saved bill: put their name on it (the fields the bill already has), then add the visit to their history */
+function ccWrap(){if(CC.ok)return true;var cb=A('createAndPersistBill'),qs=A('queueCloudSet'),oc=A('openCreditSplitModal'),oo=A('openOrderCreationModal');if(typeof cb!=='function'||typeof qs!=='function'||!window.__AE_POS)return false;
+  var arm=null;window.__AE_POS.set('queueCloudSet',function(kind,coll,rec){if(arm&&kind==='bills'&&rec&&!rec.customerPhone){rec.customerName=arm.n;rec.customerPhone=arm.p;arm.id=rec.id}return qs.apply(this,arguments)});
+  window.__AE_POS.set('createAndPersistBill',function(items,mode,ci,opts){if(CC.ord)return cb.apply(this,arguments);var s=CC.sel,cp=ci&&ccMob(ci.customerPhone);arm=s&&!cp?{p:s.p,n:s.n}:null;var a=arm;return cb.apply(this,arguments).then(function(res){arm=null;
+    if(a){try{var L=F('loadLocalBills')().map(function(b){if(b.id===a.id&&!b.customerPhone){b.customerName=a.n;b.customerPhone=a.p}return b});F('persistLocalBills')(L);(A('syncedBills')||[]).forEach(function(b){if(b.rcptNo===res.rcptNo&&!b.customerPhone){b.customerName=a.n;b.customerPhone=a.p}})}catch(e){}}
+    var p=a?a.p:cp,n=a?a.n:String(ci&&ci.customerName||'').trim();if(p&&res&&Number(res.totalAmount)>0)ccVisit(p,n,res,items,mode,ci);if(s&&(a||cp===s.p)){CC.sel=null;ccRow()}return res},function(e){arm=null;throw e})});
+  if(typeof oc==='function')window.__AE_POS.set('openCreditSplitModal',function(ctx){if(CC.sel&&ctx&&!ctx.defaultPhone)ctx=Object.assign({},ctx,{defaultName:CC.sel.n,defaultPhone:CC.sel.p});return oc.call(this,ctx)});
+  if(typeof oo==='function')window.__AE_POS.set('openOrderCreationModal',function(){var r=oo.apply(this,arguments);if(CC.sel){var n=document.getElementById('orderCustomerNameInput'),p=document.getElementById('orderCustomerPhoneInput');if(n)n.value=CC.sel.n;if(p){p.value=CC.sel.p;F('syncPhoneInputAndBadge')(p,document.getElementById('orderPhoneDigitBadge'))}}return r});
+  var fd=A('finalizeDispatchOrderCheckout');if(typeof fd==='function')window.__AE_POS.set('finalizeDispatchOrderCheckout',function(){CC.ord=(CC.ord||0)+1;var done=function(){CC.ord--};var r=fd.apply(this,arguments);Promise.resolve(r).then(done,done);return r});
+  CC.ok=true;return true}
+function ccVisit(p,n,res,items,mode,ci){var c=CC.dir[p]||{},now=Date.now(),v={r:String(res.rcptNo),ms:now,t:r2(res.totalAmount),m:String(ci?'CREDIT':mode||'').slice(0,20),i:(items||[]).slice(0,30).map(function(i){return{k:key(String(i.fruit),String(i.subColumn)),q:r2(i.quantity),u:String(i.unit||''),a:r2(i.amount)}})},vs=(c.v||[]).filter(function(x){return x.r!==v.r}).concat([v]).slice(-40);
+  var ch={p:p,n:n||c.n||'',u:now,f:c.f||now,v:vs,c:vs.length,s:r2(vs.reduce(function(a,x){return a+x.t},0))};CC.dir[p]=Object.assign({},c,ch);try{localStorage.setItem(CC.K,JSON.stringify(CC.dir))}catch(e){}var r=ccRoot();if(r)r.doc(p).set(ch,{merge:true}).catch(function(e){console.warn('[counter customers]',e)})}
+function ccTick(){ccWrap();ccListen();ccRow()}
+function init(){var s=document.getElementById('textSizeBtn');if(!s||document.getElementById('wsBtn'))return;var b=document.createElement('button');b.id='wsBtn';b.type='button';b.addEventListener('click',openPanel);s.parentNode.insertBefore(b,s);badge();setInterval(mirror,4000);setTimeout(boot,2500);var ab=document.getElementById('adminAccessBtn');if(ab)ab.title='Admin';setInterval(cbar,3000);setInterval(ccTick,1500);ccTick();setInterval(rhint,700);document.addEventListener('click',function(){setTimeout(rhint,60);setTimeout(cbar,400)},true);cbar()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,0)});else setTimeout(init,0);
 })();
 </script>

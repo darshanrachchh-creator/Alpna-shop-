@@ -164,4 +164,19 @@ await pos.click('.fruit-cat-btn[data-fruit="KIWI"]');await pos.waitForTimeout(20
 await pos.click('#awRate [data-r="210"]');assert.equal(await pos.inputValue('#rateInput'),'210');assert((await pos.textContent('#calcLineTotalPreview')).includes('210'),'line total follows');
 await pos.evaluate(()=>{localStorage.alpna_pos_look='classic';document.documentElement.classList.remove('aw')});await pos.waitForTimeout(3500);assert(await pos.evaluate(()=>document.getElementById('awBar').hidden&&!document.getElementById('awRate').innerHTML),'classic look: no strip, no hints');
 await pos.evaluate(()=>{localStorage.removeItem('alpna_pos_look');document.documentElement.classList.add('aw')});await pos.click('#resetBuilderBtn').catch(()=>{});console.log('counter strip and rate hints ok');
+/* customers at the counter: name + number on the bill, shared list in the billing cloud, visit history in the backend */
+await pos.click('#awCust [data-cc=add]');await pos.fill('#awCp','99887 76655');await pos.fill('#awCn','');await pos.click('#awCS .p');assert((await pos.textContent('#awCe')).includes('name'),'name needed');
+await pos.fill('#awCn','Meera Patel');await pos.click('#awCS .p');assert((await pos.textContent('#awCust')).includes('Meera Patel'),'customer on the bill');
+const line=r=>pos.evaluate(r=>{const P=window.__AE_POS;P.get('selectFruitCategory')(P.get('fruitCatalog').find(c=>c.fruit==='KIWI'));P.get('selectSubColumnItem')('KV-GREEN');const e=document.getElementById('rateInput');e.removeAttribute('readonly');e.value=String(r);e.dispatchEvent(new Event('input',{bubbles:true}));P.get('appendLineToActiveReceipt')()},r);
+await line(200);await pos.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill')('CASH'));await pos.waitForTimeout(1500);
+{const b=(await G('syncedBills'))[0];assert(b.customerPhone==='9988776655'&&b.customerName==='Meera Patel'&&b.paymentMode==='CASH'&&b.totalAmount===200,'bill has the customer: '+JSON.stringify([b.customerName,b.customerPhone,b.paymentMode,b.totalAmount]));
+ const L=await pos.evaluate(()=>JSON.parse(localStorage.FDB_billproj)),k=Object.keys(L).find(x=>x.endsWith('fruit_customers/9988776655'));assert(k&&L[k].n==='Meera Patel'&&L[k].v.length===1&&L[k].v[0].t===200&&L[k].v[0].i[0].k==='KIWI::KV-GREEN','shared customer list: '+JSON.stringify(k&&L[k]));
+ const cb=Object.keys(L).find(x=>x.includes('fruit_bills/')&&L[x].rcptNo===b.rcptNo);assert(cb&&L[cb].customerPhone==='9988776655','bill in the cloud has the customer')}
+assert((await pos.textContent('#awCust')).includes('Add customer'),'cleared after the bill');
+await pos.click('#awCust [data-cc=add]');await pos.fill('#awCq','99887');await pos.waitForTimeout(100);assert((await pos.textContent('#awCl')).includes('1 visit'),'found again');await pos.click('#awCl [data-pick="9988776655"]');assert.equal(await pos.inputValue('#awCn'),'Meera Patel');await pos.click('#awCS .p');
+await line(150);await pos.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill')('CREDIT'));await pos.waitForTimeout(300);assert.equal(await pos.inputValue('#creditCustomerPhoneInput'),'9988776655','credit filled in');assert.equal(await pos.inputValue('#creditCustomerNameInput'),'Meera Patel');
+await pos.evaluate(()=>document.getElementById('creditSplitModal').classList.add('hidden'));
+await pos.click('#wsBtn');await pos.click('[data-t=cust]');await pos.click('[data-a=reload]').catch(()=>{});await pos.waitForTimeout(800);await pos.fill('#wscq','99887');await pos.waitForTimeout(200);assert((await pos.textContent('#wscl')).includes('Meera Patel'),'walk-in in backend Customers');
+await pos.click('[data-a=who][data-v="9988776655"]');await pos.waitForTimeout(200);{const t=await pos.textContent('#ws');assert(t.includes('₹200')&&!/NaN|undefined/.test(t),'walk-in page: '+t.slice(0,300))}await pos.click('[data-a=close]');
+console.log('counter customers ok');
 console.log('errors',errs,'ALL OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});

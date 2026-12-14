@@ -134,6 +134,14 @@ Typing a price switches the fruit back to typed. Changes are logged in `private/
   POS alert banners: today's takings (owner), new online orders, to prepare, ready, tomorrow, running low / sold out,
   credit owed, wholesale past due, bulk calls due; a tap opens the POS tab or the backend. While billing, chips under the
   rate (`#awRate`) offer the usual counter rate, the last rate and the online price (tap fills the rate), and stock left.
+- **Customers at the counter** (`CC`, `ccRow()`, `ccOpen()`, `ccWrap()` in the block, both looks, every phone): "Add customer"
+  at the top of the receipt picks or adds a walk-in (10-digit mobile + name). The list lives in the BILLING cloud
+  `fruit_customers/{phone}` {n, p, f, u, c, s, v: last 40 visits {r, ms, t, m, i}} so staff phones share it (cached in
+  localStorage `alpna_counter_dir`). Wrappers via `__AE_POS.set`: `createAndPersistBill` fills the bill's own
+  `customerName`/`customerPhone` (through `queueCloudSet` and the local copy) and adds the visit; credit bills with a phone
+  count too; `finalizeDispatchOrderCheckout` bills (orders) are left out. `openCreditSplitModal` and
+  `openOrderCreationModal` are filled with the chosen customer. The choice clears after the bill. In the backend, `all()`
+  adds these visits as `src:'Counter'`, so walk-ins appear in Customers, Groups and Reorder.
 - Insights → All shop bills → **Stock & credit** (`vHealth()`), shown before the 30 days are read too: today's drawer
   (cash, GPay, credit given, pending bills), stock on hand (worth at price and at cost, runs out soon, sold out but sells,
   slow stock) and the whole POS credit book (aging, who owes most, WhatsApp reminder). Reads only what the POS has.
