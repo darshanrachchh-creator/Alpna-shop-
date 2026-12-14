@@ -91,6 +91,12 @@ Regular wholesale customers ("chitthi" buyers) with their own rates, on credit. 
   oldest chitthi first. Balance = open `remainingAmount` for their phone.
 - PDFs (statement, chitthi) use the jsPDF the POS already loads, shared with `navigator.share` (WhatsApp from the
   share sheet), else saved. "Rs." in PDFs: the PDF fonts have no rupee sign. Reminders are WhatsApp text (wa.me).
+- How they order: no special login. The owner adds them once (phone); then either the owner makes a chitthi in the
+  backend, or they sign in to the shop app with that number and see their rates. "Send shop link" sends them the link.
+- Chitthi now (billed at once) or for a later day (`wsBook`: a FUTURE/TODAYS POS order noted ON ACCOUNT). Orders of theirs
+  not billed yet show under "Orders on the way"; when one is in Dispatch, "Bill on their account" checks it out on CREDIT.
+- Chitthi list = credit entries + chitthis paid in full (`ch` log in `wholesale`, and their orders checked out by cash/GPay).
+- Rate card PDF for the customer or for staff (staff phones cannot open the admin-only block).
 - Past due = oldest open chitthi older than `days`: listed to remind, badge on the tab, alert in Insights.
 - Online: a signed-in wholesale customer sees their rate (fixed, else discount, never above the shop price, no deals),
   no delivery minimum, and "Pay later" (`orders.credit`). `clean()` checks the same rate; at dispatch, check out on CREDIT.
