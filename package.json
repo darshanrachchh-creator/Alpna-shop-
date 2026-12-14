@@ -9,6 +9,14 @@
     "check-totals": "node tests/chk.js",
     "check-linked": "node tests/link.js"
   },
-  "devDependencies": { "esbuild": "^0.28.2", "playwright": "^1.63.0" },
-  "dependencies": { "react": "^19.2.8", "react-dom": "^19.2.8" }
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jspdf": "^2.5.1",
+    "jspdf-autotable": "^3.8.2",
+    "playwright": "^1.63.0"
+  },
+  "dependencies": {
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  }
 }

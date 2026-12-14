@@ -49,6 +49,13 @@ service cloud.firestore {
         && request.resource.data.cart is map && request.resource.data.cart.size() <= 150;
     }
     // bulk buyers (hotels, caterers, weddings): quotes, follow-up dates, notes. Only you.
+    // wholesale customers: details, payments and reminders, owner only
+    match /wholesale/{id} { allow read, write: if owner(); }
+    // their rates, which the online shop shows to that one customer
+    match /rates/{phone} {
+      allow read: if owner() || customer(phone);
+      allow write: if owner();
+    }
     match /leads/{id} { allow read, write: if owner(); }
     // your private notes about customers
     match /notes/{phone} { allow read, write: if owner(); }
@@ -58,7 +65,9 @@ service cloud.firestore {
       allow create: if customer(request.resource.data.phone)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'NEW'
-        && request.resource.data.keys().hasOnly(['uid','no','name','phone','mode','address','date','slot','note','fee','total','status','createdAtMs','items','cp','off'])
+        && request.resource.data.keys().hasOnly(['uid','no','name','phone','mode','address','date','slot','note','fee','total','status','createdAtMs','items','cp','off','credit'])
+        // 'credit': a wholesale customer asks to pay later; the shop checks they are allowed
+        && request.resource.data.get('credit', false) is bool
         // an offer code and its discount; the shop checks both again before accepting
         && request.resource.data.get('cp', '') is string && request.resource.data.get('cp', '').size() <= 20
         && request.resource.data.get('off', 0) is number && request.resource.data.get('off', 0) >= 0

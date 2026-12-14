@@ -63,7 +63,7 @@ FUTURE or TODAYS) and keeps the history in `wl`. Calls due show as a badge on th
 
 ## Backend layout
 
-- Five places in a bottom bar (a side bar on a computer): Orders, Customers, Sell, Insights, Prices. Settings sit behind
+- Six places in a bottom bar (a side bar on a computer): Orders, Customers, Sell, Wholesale, Insights, Prices. Settings sit behind
   the gear in the header. Sell has sub-tabs: Reorder, Bulk, Left carts, Groups, Offers, Invites (`subNav()`, `SL.v`).
 - `card(title, help, body)` hides long help text behind a "?" button. Keep new screens to cards, tiles (`.k`) and lists.
 
@@ -78,3 +78,20 @@ FUTURE or TODAYS) and keeps the history in `wl`. Calls due show as a badge on th
   Shop link `#ref=CODE` is kept until sign-in and saved once as `customers.ref` on the new customer. The owner approves
   after the friend's first completed order: both get `bonus` petals (`refOk`, `refAt`). `bonus`/`refOk` are owner only
   in the rules. Warnings: unknown code, own code, same address or name, cancelled first order, more than 5 in 30 days.
+
+## Wholesale tab (backend)
+
+Regular wholesale customers ("chitthi" buyers) with their own rates, on credit. No minimum amount.
+- `wholesale/{phone}` (owner only): name, firm, note, `pct` (discount off today's shop price, 0-50), `rates` {key: fixed rate},
+  `days` (days to pay; 0 = any time), `cr` (may pay later online), `pays` log, `rem` reminder times, `st` statement sent.
+  `rates/{phone}` holds only `pct`, `r`, `cr` and is readable by that customer, so the shop shows their rates.
+- The money stays in the billing app's own credit book (`creditLedger`, `fruit_credits`); never a second ledger.
+  A chitthi is a POS order made ready and checked out at once with the billing app's own `finalizeDispatchOrderCheckout`
+  (CREDIT with paid-now, or CASH/GPAY if paid in full). A payment goes through `recordCreditSettlementPayment`,
+  oldest chitthi first. Balance = open `remainingAmount` for their phone.
+- PDFs (statement, chitthi) use the jsPDF the POS already loads, shared with `navigator.share` (WhatsApp from the
+  share sheet), else saved. "Rs." in PDFs: the PDF fonts have no rupee sign. Reminders are WhatsApp text (wa.me).
+- Past due = oldest open chitthi older than `days`: listed to remind, badge on the tab, alert in Insights.
+- Online: a signed-in wholesale customer sees their rate (fixed, else discount, never above the shop price, no deals),
+  no delivery minimum, and "Pay later" (`orders.credit`). `clean()` checks the same rate; at dispatch, check out on CREDIT.
+- Tests serve jsPDF from `node_modules` (dev dependency), same versions as the POS.
