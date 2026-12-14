@@ -111,3 +111,11 @@ Every POS fruit already has its picture and sprite (`names.js`, `assets/`). Each
 Auto (`on:true, a:true`: shows only while POS stock `st` > 0), Always (`on:true`), Hidden (`on:false`). New prices start on Auto.
 "Get every fruit ready" fills missing prices from last bills and puts every priced fruit on Auto (skips POS entries `AA`, `kerat`).
 Same check in the shop (`shows()` in `store.js`) and the block (`modeOf`, `vis`).
+
+## Prices that set themselves
+
+Item field `ps`: typed (none/`m`), `b` follows the counter (most used rate in walk-in POS bills of the last 36 hours;
+bills of online/bulk/wholesale orders and wholesale phones are left out), `c` cost + margin (private cost, `mg` or per-fruit `mgk`).
+`autoPrices()` runs from `mirror()` once a minute while the owner's POS is open. Online over counter `bm` %, rounding `rnd`
+(in `private/config`). A change over 40% is never applied by itself ("Needs a look"). Quick sales are left alone.
+Typing a price switches the fruit back to typed. Changes are logged in `private/pricelog`.
