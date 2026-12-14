@@ -32,7 +32,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone','name','address','createdAtMs','lastSeenMs','favs']));
       allow delete: if owner();
     }
-    // your costs and monthly goal, never visible to customers
+    // your costs, monthly goal, offer codes in plain words, message wording and who you messaged: never visible to customers
     match /private/{id} { allow read, write: if owner(); }
     // what a customer looked at and left in the crate. They can write their own, only you can read it.
     match /activity/{id} {
@@ -54,7 +54,10 @@ service cloud.firestore {
       allow create: if customer(request.resource.data.phone)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'NEW'
-        && request.resource.data.keys().hasOnly(['uid','no','name','phone','mode','address','date','slot','note','fee','total','status','createdAtMs','items'])
+        && request.resource.data.keys().hasOnly(['uid','no','name','phone','mode','address','date','slot','note','fee','total','status','createdAtMs','items','cp','off'])
+        // an offer code and its discount; the shop checks both again before accepting
+        && request.resource.data.get('cp', '') is string && request.resource.data.get('cp', '').size() <= 20
+        && request.resource.data.get('off', 0) is number && request.resource.data.get('off', 0) >= 0
         && request.resource.data.name is string && request.resource.data.name.size() <= 60
         && request.resource.data.createdAtMs is number
         && request.resource.data.address is string && request.resource.data.address.size() <= 300

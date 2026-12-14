@@ -86,3 +86,11 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
 .world::after{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:radial-gradient(circle,#E9C87C 1px,transparent 1.300px) 50% 0/10px 2px repeat-x;opacity:.8}.world.lite::after{filter:brightness(.5)}
 .free i{background:linear-gradient(90deg,#C08F35,#E9C87C)}.trk .on{border-color:#B98A34}.slide2{box-shadow:inset 0 0 0 1.5px #C99A3F}.card2{box-shadow:inset 0 0 0 1.5px #C99A3F}
 .gate p b{color:#F1D893;font-weight:600}.gate .sm a{color:#F1D893}.pinb{font-size:19px;letter-spacing:.08em}
+
+/* offers: sale, multi-buy deal, offer code */
+.tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;background:var(--anar);color:#fff;font:600 12px/20px var(--body);vertical-align:1px}
+s{opacity:.7;margin-right:2px}.fr{color:#0B5A48;font-weight:600}
+.offer{margin-top:6px;color:var(--anar);font-weight:500}.offer b{font-weight:600;color:#0B5A48}
+.codes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.codes button{min-height:44px;border:1.5px dashed var(--anar);border-radius:12px;padding:6px 12px;text-align:left;font-size:15px}.codes b{color:var(--anar);letter-spacing:.04em}
+.fld.code{text-transform:uppercase;letter-spacing:.08em}.hint.bad{color:var(--anar);font-weight:500}
+.pay .link.nt{display:block}

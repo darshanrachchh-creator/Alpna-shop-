@@ -43,8 +43,17 @@ npm run check-linked   # "LINKED OK"
 
 Run `npm run build` and `npm test` after every change.
 
+## Sell tab (backend)
+
+- **Due to reorder**: people with orders on 2+ days whose usual gap has ended. WhatsApp message lists their usual
+  fruit (in stock, today's price) and, if `shopUrl` is set, a link `#add=KEY*QTY,...&code=CODE` that fills the crate.
+- **Groups**: best / regular / new / slipping (`late`) / lost / occasional (`some`) / never, set in `people()`.
+  Wording and an optional code per group live in `private/config` (`msgs`, `mcode`); who was messaged in `private/contacted`.
+- **Offers**: quick sale (item `was` + `until`, ends by itself), multi-buy deal (item `d:{b,g}`), offer codes.
+  Codes in plain words are in `private/offers`; `shop/live.coupons` holds only `hc(code)` hashes (same function in
+  `store.js` and the block). Field `code` there is set only for codes shown at checkout.
+- In the POS order, free weight is a ₹0 line of the same fruit (stock stays right) and a code is a `DISCOUNT` minus line.
+
 ## Planned next (owner's choice)
 
-Sales features for the backend, borrowed from popular open-source projects: a "due to reorder" list,
-customer groups (best / regular / slipping / lost / new) with one-tap WhatsApp messages, coupons and
-quick sales on slow stock, "bought together", refer-a-friend, left-cart reminders, a bulk-buyer follow-up board.
+"Bought together" at checkout, refer-a-friend, left-cart reminders, a bulk-buyer follow-up board.
