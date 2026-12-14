@@ -4,7 +4,7 @@ service cloud.firestore {
     // Paste your owner UID here (Firebase > Authentication > Users > User UID)
     function owner() { return request.auth != null && request.auth.uid == 'PASTE_OWNER_UID_HERE'; }
     // The shop's counter POS signs in with its own login (make a second user, paste its User UID here).
-    // It can only send stock and move accepted orders along: never prices, costs, customers or money.
+    // It can only send stock, move accepted orders along and look up one customer by number: never prices, costs or money.
     function counter() { return request.auth != null && request.auth.uid == 'PASTE_COUNTER_UID_HERE'; }
 
     // A customer login looks like 9876543210-0@example.com : phone number, then PIN version.
@@ -27,6 +27,8 @@ service cloud.firestore {
     // each customer sees and edits only their own details
     match /customers/{phone} {
       allow read: if owner() || customer(phone);
+      // the counter POS may look up ONE customer by their number (to put an app customer on a counter bill), never list them all
+      allow get: if counter();
       function okData() { return request.resource.data.phone == phone
         && request.resource.data.get('name', '').size() <= 60
         && request.resource.data.get('address', '').size() <= 300

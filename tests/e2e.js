@@ -190,4 +190,13 @@ await ctr.evaluate(()=>document.getElementById('creditSplitModal').classList.add
 await pos.bringToFront();await pos.waitForTimeout(1500);await pos.click('[data-t=cust]');await pos.click('[data-a=reload]').catch(()=>{});await pos.waitForTimeout(800);await pos.fill('#wscq','99887');await pos.waitForTimeout(200);assert((await pos.textContent('#wscl')).includes('Meera Patel'),'walk-in in the owner app Customers');
 await pos.click('[data-a=who][data-v="9988776655"]');await pos.waitForTimeout(200);{const t=await pos.textContent('#ws');assert(t.includes('₹200')&&!/NaN|undefined/.test(t),'walk-in page: '+t.slice(0,300))}
 console.log('counter customers ok');
+/* a customer who already has the app: found at the POS by number, billed at the counter, one customer in the owner app */
+{d=await sdb();const an=d['customers/9876543210'].name;await ctr.bringToFront();await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq','9876543210');await ctr.waitForFunction(()=>/App/.test(document.getElementById('awCl').textContent),null,{timeout:5000}).catch(()=>{});
+ {const t=await ctr.textContent('#awCl');assert(t.includes('App')&&t.includes(an),'app customer found at the counter: '+t)}
+ await ctr.click('#awCl [data-pick="9876543210"]');assert.equal(await ctr.inputValue('#awCn'),an);await ctr.click('#awCS .p');assert((await ctr.textContent('#awCust')).includes('has the app'),'shows they have the app');
+ await line(300);await ctr.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill')('CASH'));await ctr.waitForTimeout(1500);assert.equal((await CG('syncedBills'))[0].customerPhone,'9876543210');
+ await pos.bringToFront();await pos.waitForTimeout(1500);await pos.click('[data-a=back]').catch(()=>{});await pos.click('[data-a=reload]').catch(()=>{});await pos.waitForTimeout(800);await pos.fill('#wscq','9876543210');await pos.waitForTimeout(200);
+ assert.equal((await pos.$$('#wscl [data-a=who][data-v="9876543210"]')).length,1,'one customer, not two');await pos.click('[data-a=who][data-v="9876543210"]');await pos.waitForTimeout(200);
+ const t=await pos.textContent('#ws');assert(t.includes('Where they buy')&&t.includes('In the app')&&t.includes('At the counter')&&t.includes('📱 App')&&t.includes('🏪 Counter')&&/At the counter1 purchase · ₹4?[35]0/.test(t)&&!/NaN|undefined/.test(t),'app + counter on one page: '+t.slice(0,600))}
+console.log('app customer at the counter ok');
 console.log('errors',errs,'ALL OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
