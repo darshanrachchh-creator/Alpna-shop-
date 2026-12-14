@@ -122,3 +122,14 @@ bills of online/bulk/wholesale orders and wholesale phones are left out), `c` co
 `autoPrices()` runs from `mirror()` once a minute while the owner's POS is open. Online over counter `bm` %, rounding `rnd`
 (in `private/config`). A change over 40% is never applied by itself ("Needs a look"). Quick sales are left alone.
 Typing a price switches the fruit back to typed. Changes are logged in `private/pricelog`.
+
+## POS look and Stock & credit
+
+- New look for the whole POS: `<style id="posLook">` at the top of the block, every rule under `html.aw` and colours
+  only (navy, ivory, gold, the shop's green and red). Payment buttons keep their own colours. On by default;
+  backend Settings → "POS look on this phone" stores `alpna_pos_look=classic` per phone to switch it off.
+- Insights → All shop bills → **Stock & credit** (`vHealth()`), shown before the 30 days are read too: today's drawer
+  (cash, GPay, credit given, pending bills), stock on hand (worth at price and at cost, runs out soon, sold out but sells,
+  slow stock) and the whole POS credit book (aging, who owes most, WhatsApp reminder). Reads only what the POS has.
+- The live POS repo (`alpna-fruit-pos`) has the same billing code; its branch `claude/happy-curie-halm6i` holds the block.
+  Update that branch whenever the block changes; merging into its `main` rebuilds the live APK (owner's say-so only).
