@@ -25,9 +25,11 @@ service cloud.firestore {
         && request.resource.data.get('name', '').size() <= 60
         && request.resource.data.get('address', '').size() <= 300
         && request.resource.data.get('favs', []).size() <= 60; }
+      // 'ref' is the invite code of the friend who sent them; it can only be set when the number first joins
       allow create: if owner() || (customer(phone) && okData()
-        && request.resource.data.keys().hasOnly(['phone','name','address','createdAtMs','lastSeenMs','favs']));
-      // 'claimed' (rewards given) can only be changed by the owner
+        && request.resource.data.keys().hasOnly(['phone','name','address','createdAtMs','lastSeenMs','favs','ref'])
+        && request.resource.data.get('ref', '').matches('(R[A-Z0-9]{5})?'));
+      // 'claimed' (rewards given), 'bonus' (petals from invites) and 'refOk' can only be changed by the owner
       allow update: if owner() || (customer(phone) && okData()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone','name','address','createdAtMs','lastSeenMs','favs']));
       allow delete: if owner();

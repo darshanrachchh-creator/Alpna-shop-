@@ -61,6 +61,20 @@ a call date (`next`), a quote (`lines` with fruit key, qty, rate; bulk discount 
 notes (`log`). WhatsApp sends the quote or a follow-up. "Won" adds the quote to the POS as an order (`bulk-…` id,
 FUTURE or TODAYS) and keeps the history in `wl`. Calls due show as a badge on the tab and in Insights alerts.
 
-## Planned next (owner's choice)
+## Backend layout
 
-"Bought together" at checkout, refer-a-friend, left-cart reminders.
+- Five places in a bottom bar (a side bar on a computer): Orders, Customers, Sell, Insights, Prices. Settings sit behind
+  the gear in the header. Sell has sub-tabs: Reorder, Bulk, Left carts, Groups, Offers, Invites (`subNav()`, `SL.v`).
+- `card(title, help, body)` hides long help text behind a "?" button. Keep new screens to cards, tiles (`.k`) and lists.
+
+## Bought together, left carts, invites
+
+- **Bought together**: `togetherMap()` finds fruit pairs bought together 3+ times and 1.2× more than chance. Once a day
+  `pubTogether()` writes only fruit keys to `shop/live.together = {at, m:{key:[keys]}}`, never who bought them.
+  The shop shows "Goes well with your crate" in the crate (`together()` in `store.js`). Switch: `settings.together`.
+- **Left carts**: from `activity` (last 7 days): a crate filled and no order after it. WhatsApp message `msgs.cart`
+  with the `#add=` link and an optional code (`mcode.cart`).
+- **Invites**: `settings.refPetals` (0 = off). Each customer's code is `rc(phone)` = `R` + 5 letters of `hc('ref:'+phone)`.
+  Shop link `#ref=CODE` is kept until sign-in and saved once as `customers.ref` on the new customer. The owner approves
+  after the friend's first completed order: both get `bonus` petals (`refOk`, `refAt`). `bonus`/`refOk` are owner only
+  in the rules. Warnings: unknown code, own code, same address or name, cancelled first order, more than 5 in 30 days.

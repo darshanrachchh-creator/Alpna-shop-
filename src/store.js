@@ -18,7 +18,7 @@ export const dayName = s => s === iso(0) ? 'Today' : s === iso(1) ? 'Tomorrow' :
 
 /* ---------- state ---------- */
 const P = demo ? 'demo_' : '';
-export const S = { cat: demo ? null : load('cat', null), cart: load('cart', {}), who: load('who', {}), orders: load(P + 'orders', []), me: load(P + 'me', null), favs: load('favs', []), seen: load('seen', {}), claimed: load('claimed', 0),
+export const S = { cat: demo ? null : load('cat', null), cart: load('cart', {}), who: load('who', {}), orders: load(P + 'orders', []), me: load(P + 'me', null), favs: load('favs', []), seen: load('seen', {}), claimed: load('claimed', 0), bonus: load('bonus', 0),
   photos: {}, fail: false, tab: 'shop', fruit: null, variety: null, sheet: null, fresh: null, toast: null, q: '',
   form: { mode:'delivery', date: iso(0), slot:'', note:'', reward:false, code:'' }, sending:false, err:'', gate:{ step:'phone', phone:'' }, asked:false };
 let ver = 0; const subs = new Set();
@@ -103,7 +103,17 @@ export function makeBox(who, budget, seed) { let s = seed * 7919 + 13; const R =
 export const addAll = l => { const c = { ...S.cart }; l.forEach(x => { c[x.p.key] = Math.min(maxOf(x.p), r2((c[x.p.key] || 0) + x.q)) }); save('cart', c); set({ cart:c }); l.forEach(x => track('a', x.p.key)) };
 
 /* ---------- reward: one petal per completed order ---------- */
-export function reward() { const n = Math.round(Number(settings().rewardEvery) || 0); if (!(n >= 3 && n <= 20) || !settings().rewardText) return null; const done = S.orders.filter(o => o.status === 'DONE').sort((a, b) => a.createdAtMs - b.createdAtMs), ready = Math.max(0, Math.floor(done.length / n) - (Number(S.claimed) || 0)), at = done.length % n; return { n, at: ready && !at ? n : at, ready, text:settings().rewardText, petals:(at || !ready ? done.slice(done.length - at) : done.slice(-n)).map(o => { const p = o.items[0] && findAny(o.items[0].k); return p ? p.kind : 'anar' }) } }
+export function reward() { const n = Math.round(Number(settings().rewardEvery) || 0); if (!(n >= 3 && n <= 20) || !settings().rewardText) return null; const done = S.orders.filter(o => o.status === 'DONE').sort((a, b) => a.createdAtMs - b.createdAtMs);
+  /* petals from invited friends sit alongside the ones from orders */
+  const ks = done.map(o => { const p = o.items[0] && findAny(o.items[0].k); return p ? p.kind : 'anar' }).concat(Array(Math.max(0, Math.min(60, Number(S.bonus) || 0))).fill('strawberry')), c = ks.length, ready = Math.max(0, Math.floor(c / n) - (Number(S.claimed) || 0)), at = c % n;
+  return { n, at: ready && !at ? n : at, ready, text:settings().rewardText, petals:at || !ready ? ks.slice(c - at) : ks.slice(-n) } }
+/* ---------- invite a friend: a short code per number; the shop approves the petals after the friend's first completed order ---------- */
+export const rc = p => 'R' + hc('ref:' + p).slice(1, 6).toUpperCase();
+{ const r = (new URLSearchParams(location.hash.slice(1)).get('ref') || '').toUpperCase(); if (/^R[A-Z0-9]{5}$/.test(r) && !load('me', null)) save('ref', r) }
+export const inviteLink = () => S.me ? location.origin + location.pathname + '#ref=' + rc(S.me.phone) : '';
+/* ---------- bought together: pairs the shop worked out from its own orders ---------- */
+export function together() { const t = S.cat && S.cat.together, m = t && t.m; if (!m || settings().together === false) return []; const sc = {}; Object.keys(S.cart).forEach(k => (Array.isArray(m[k]) ? m[k] : []).forEach((x, i) => { if (!S.cart[x]) sc[x] = (sc[x] || 0) + 3 - i }));
+  return Object.keys(sc).map(find).filter(p => p && !soldOut(p)).sort((a, b) => sc[b.key] - sc[a.key]).slice(0, 3) }
 
 /* ---------- ordering ---------- */
 let db = null, auth = null, unsub = null;
@@ -142,10 +152,10 @@ export async function checkPin(pin) { if (S.gate.busy) return; const p = S.gate.
       if (easy(pin, p)) throw { code:'easy' }; try { G({ pin }); await timed(auth.createUserWithEmailAndPassword(mail(p, 0), pass(p, pin)), 20000) } catch (x) { G({ pin:'' }); throw /already-in-use/.test((x && x.code) || '') ? { code:'wrong' } : x } } }
   catch (e) { console.warn(e); const c = (e && e.code) || ''; G({ busy:false, n:(S.gate.n || 0) + 1, err:c === 'wrong' ? 'That PIN doesn’t match this number. Try again.' : c === 'easy' ? 'That PIN isn’t right, or is too easy to guess. New here? Choose a different one.' : /too-many/.test(c) ? 'Too many tries. Please wait a few minutes.' : /not-allowed/.test(c) ? 'Sign-in isn’t set up fully yet. Please call the shop.' : 'We couldn’t sign you in. Check your internet and try again.' }) } }
 export const finishName = n => { keepWho({ name:n }); saveMe(); set({ gate:{ step:'phone', phone:'' }, asked:false }) };
-function forget() { act = null; clearTimeout(at); at = 0; ['act','orders','demo_orders','cart','who','draft','favs','seen','claimed'].forEach(k => save(k, null)); if (unsub) { unsub(); unsub = null } Object.assign(S, { orders:[], cart:{}, who:{}, favs:[], seen:{}, claimed:0 }) }
+function forget() { act = null; clearTimeout(at); at = 0; ['act','orders','demo_orders','cart','who','draft','favs','seen','claimed','bonus'].forEach(k => save(k, null)); if (unsub) { unsub(); unsub = null } Object.assign(S, { orders:[], cart:{}, who:{}, favs:[], seen:{}, claimed:0, bonus:0 }) }
 async function signedIn(u) { const ph = u.email.slice(0, 10); if (load('last', ph) !== ph) forget(); save('last', ph); const me = { uid:u.uid, phone:ph }; save(P + 'me', me); set({ me, asked:false }); track('open'); const end = () => set({ gate:{ step:S.who.name ? 'phone' : 'name', phone:'', pin:S.gate.pin } });
   if (demo) return end(); watch(); const ref = db.collection('customers').doc(ph);
-  try { const s = await timed(ref.get(), 12000), d = s.exists ? s.data() : {}; const w = { ...S.who, name:S.who.name || d.name || '', address:S.who.address || d.address || '' }; save('who', w); const favs = [...new Set([...S.favs, ...(Array.isArray(d.favs) ? d.favs : [])])].slice(0, 60); save('favs', favs); save('claimed', d.claimed || 0); set({ who:w, favs, claimed:d.claimed || 0 }); ref.set({ phone:ph, lastSeenMs:Date.now(), ...(s.exists ? {} : { createdAtMs:Date.now() }) }, { merge:true }).catch(console.warn); end() } catch (e) { console.warn(e); if (e && e.code === 'permission-denied') { signOut(); G({ err:'Please sign in again. Your PIN may have been reset by the shop.' }) } else set({ gate:{ step:'phone', phone:'' } }) } }
+  try { const s = await timed(ref.get(), 12000), d = s.exists ? s.data() : {}; const w = { ...S.who, name:S.who.name || d.name || '', address:S.who.address || d.address || '' }; save('who', w); const favs = [...new Set([...S.favs, ...(Array.isArray(d.favs) ? d.favs : [])])].slice(0, 60); save('favs', favs); save('claimed', d.claimed || 0); save('bonus', d.bonus || 0); set({ who:w, favs, claimed:d.claimed || 0, bonus:d.bonus || 0 }); const inv = load('ref', ''); ref.set({ phone:ph, lastSeenMs:Date.now(), ...(s.exists ? {} : { createdAtMs:Date.now(), ...(/^R[A-Z0-9]{5}$/.test(inv) && inv !== rc(ph) ? { ref:inv } : {}) }) }, { merge:true }).then(() => save('ref', null)).catch(console.warn); end() } catch (e) { console.warn(e); if (e && e.code === 'permission-denied') { signOut(); G({ err:'Please sign in again. Your PIN may have been reset by the shop.' }) } else set({ gate:{ step:'phone', phone:'' } }) } }
 let st; function saveMe() { if (demo || !S.me || !auth || !auth.currentUser) return; clearTimeout(st); st = setTimeout(() => { if (S.me) db.collection('customers').doc(S.me.phone).set({ phone:S.me.phone, name:(S.who.name || '').trim().slice(0, 60), address:(S.who.address || '').trim().slice(0, 300), favs:S.favs, lastSeenMs:Date.now() }, { merge:true }).catch(console.warn) }, 700) }
 export function signOut() { forget(); save(P + 'me', null); set({ me:null, fresh:null, tab:'shop', gate:{ step:'phone', phone:'' } }); if (auth) auth.signOut() }
 function watch() { if (unsub || !auth.currentUser) return; unsub = db.collection('orders').where('phone', '==', S.me.phone).onSnapshot(s => { if (s.metadata && s.metadata.fromCache) return; const a = []; s.forEach(d => a.push({ ...d.data(), id:d.id })); a.sort((x, y) => y.createdAtMs - x.createdAtMs); save('orders', a); set({ orders:a }) }, () => { unsub = null }) }
@@ -168,7 +178,8 @@ export async function start() { if (demo) { const rate = { Kg:[90,140,180,240,32
     Object.keys(FRUITS).forEach(f => Object.keys(FRUITS[f].s).forEach(s => { const u = un(s); n++; cat.items[f + '::' + s] = { f, s, u, p:rate[u][n * 7 % rate[u].length], on:true, st:f === 'APRICOT' ? 0 : n % 9 === 4 ? 3 : null } }));
     /* sample offers: a quick sale, a multi-buy deal and a code shown at checkout */
     Object.keys(cat.items).forEach(k => { const i = cat.items[k]; if (i.f === 'STRAWBERRY' && i.u === 'Kg' || i.f === 'CHIKU') { i.was = i.p; i.p = Math.round(i.p * .85); i.until = iso(1) } if (i.f === 'ORANGE' || i.f === 'KIWI' && i.u === 'Kg') i.d = { b:2, g:.25 } });
-    cat.coupons = { [hc('FRESH10')]:{ t:'pct', v:10, min:500, once:true, on:true, code:'FRESH10' } }; set({ cat }); fromLink(); return }
+    cat.coupons = { [hc('FRESH10')]:{ t:'pct', v:10, min:500, once:true, on:true, code:'FRESH10' } }; cat.settings.refPetals = 2;
+    cat.together = { at:iso(0), m:{ 'KIWI::KV-GOLD':['DRAGON::DG-RED','BLUE BERRY::BLUEBERRY'], 'KIWI::KV-GREEN':['DRAGON::DG-RED','ANAR::ANAR'], 'ORANGE::ORANGE':['SANTRA::SANTRA','ANAR::ANAR'], 'ANAR::ANAR':['KIWI::KV-GREEN','APPLE::AP-DILLISAN'] } }; set({ cat }); fromLink(); return }
   const b = 'https://www.gstatic.com/firebasejs/10.12.5/firebase-';
   try { if (!window.firebase) { await js(b + 'app-compat.js'); await Promise.all([js(b + 'auth-compat.js'), js(b + 'firestore-compat.js')]) } const fb = window.firebase; fb.initializeApp(window.SHOP_FIREBASE_CONFIG); db = fb.firestore(); auth = fb.auth(); ready();
     auth.onAuthStateChanged(u => { if (u && /^\d{10}-\d+@example\.com$/.test(u.email || '')) signedIn(u); else if (S.me) { forget(); save('me', null); set({ me:null }) } });
