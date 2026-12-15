@@ -9,7 +9,8 @@
     "check-totals": "node tests/chk.js",
     "check-linked": "node tests/link.js",
     "check-all": "node tests/linkall.js",
-    "check-rules": "cd tests/rules && npm i --no-audit --no-fund --legacy-peer-deps && npx firebase emulators:exec --only firestore --project demo-alpna \"node rules.test.js\""
+    "check-rules": "cd tests/rules && npm i --no-audit --no-fund --legacy-peer-deps && npx firebase emulators:exec --only firestore --project demo-alpna \"node rules.test.js\"",
+    "check-pdf": "node tests/pdf.js"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

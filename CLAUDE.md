@@ -69,6 +69,7 @@ npm run previews       # backend preview + linked demo
 npm run check-totals   # "independent totals match"
 npm run check-linked   # "LINKED OK"
 npm run check-all      # "ALL THREE LINKED OK": customer app + the real POS with its backend (previews/all)
+npm run check-pdf      # "PDF OK": bill PDF with no internet, POS not linked, iPhone vs Android share
 npm run check-rules    # firestore.rules in Google's Firestore emulator (needs Java): 54 "ok" lines, no FAIL
 ```
 
@@ -135,6 +136,12 @@ Regular wholesale customers ("chitthi" buyers) with their own rates, on credit. 
 - Online: a signed-in wholesale customer sees their rate (fixed, else discount, never above the shop price, no deals),
   no delivery minimum, and "Pay later" (`orders.credit`). `clean()` checks the same rate; at dispatch, check out on CREDIT.
 - Tests serve jsPDF from `node_modules` (dev dependency), same versions as the POS.
+- No internet when the POS opens: `pdfOK()`/`pdfLocal()` load jsPDF + autotable from `vendor/` (in the POS repo, copied into
+  `www/` by both APK workflows; `pos/vendor/` here). The bill PDF works on a POS not linked to the shop (`live` may be null).
+- iPhone (`IOS`): `navigator.share` gets the PDF alone, no text: WhatsApp on iOS drops a file sent with a message
+  (capacitor-plugins #1418, #1521). Android: PDF + message.
+- APK signing: both POS repo workflows use the secret `ANDROID_KEYSTORE_B64` (a fixed debug keystore) so each new APK
+  installs over the old one; without it every build gets a random key (uninstall needed, phone data lost).
 - Any customer can be made wholesale: "Make wholesale" on their Customers page, or pick them in the Wholesale "+ Add" form.
 - Wholesale rate per fruit (Prices tab, private): `private/wsrates` {key: rate}. Order of rates: their own fixed rate,
   then this list (`lrate`), then their discount. `wpub` merges the list into each `rates/{phone}.r`; changing it republishes all.
