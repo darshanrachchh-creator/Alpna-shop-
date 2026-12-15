@@ -8519,7 +8519,7 @@ html.aw .nav-tab-btn{font-size:13px!important;padding:0 9px!important}}
 html.owner body>header,html.owner main,html.owner #posBottomActionBar,html.owner #liveAlertStripContainer,html.owner #awBar{display:none!important}
 html.owner #ws [data-a=close]{display:none}html.owner #toastContainer{z-index:95!important;top:auto!important;bottom:84px}
 #awLink .wsg{display:block;width:100%;min-height:46px;border-radius:12px;border:0;background:#0C1845;color:#fff;font:650 15px Inter,system-ui,sans-serif;margin:4px 0 10px;cursor:pointer}
-#awChitBtn{background:#0C1845!important;color:#F3D77A!important;border:1px solid #C9A227!important}
+#awChitBtn{background:#0C1845!important;color:#F3D77A!important;border:0!important;box-shadow:inset 0 0 0 1px #C9A227!important;padding-left:2px!important;padding-right:2px!important}#awChitBtn span:last-child{letter-spacing:-.02em;font-size:.9em}
 #awSend{position:fixed;left:10px;right:10px;top:72px;margin:0 auto;max-width:560px;z-index:96;display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 20px);box-sizing:border-box;background:#0C1845;color:#fff;border-radius:14px;padding:8px 10px 8px 14px;box-shadow:0 8px 28px rgba(12,24,69,.35);font:500 13.5px Inter,system-ui,sans-serif}
 #awSend button,#awSend a{font:650 13.5px Inter,system-ui,sans-serif;border:0;border-radius:10px;min-height:38px;padding:4px 12px;background:#C9A227;color:#0C1845;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
 #awSend a{background:#25D366;color:#06301A}
@@ -9338,7 +9338,7 @@ function wa(p,t,l,x){return'<a class="b'+(x||'')+'" target="_blank" rel="noopene
 /* ---- PDF: the billing app already loads jsPDF; Rs. because the PDF fonts have no rupee sign ---- */
 function pdfOK(){if(!(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable))pdfLocal();return!!(window.jspdf&&window.jspdf.jsPDF)}
 /* the POS loads jsPDF from the internet; with no internet at start the app's own copy (vendor/, put in by the APK build and on GitHub Pages) is used */
-var PDFL=0;function pdfLocal(){if(PDFL)return;PDFL=1;var add=function(u,cb){var x=document.createElement('script');x.src=u;x.onload=cb;x.onerror=function(){PDFL=0};document.head.appendChild(x)},at=function(){if(!(window.jspdf.jsPDF.API&&window.jspdf.jsPDF.API.autoTable))add('vendor/jspdf.plugin.autotable.min.js')};
+var PDFL=0;function pdfLocal(){if(PDFL)return;PDFL=1;var add=function(u,cb){var x=document.createElement('script');x.src=u;x.onload=cb;x.onerror=function(){PDFL=0;x.remove()};document.head.appendChild(x)},at=function(){var j=window.jspdf&&window.jspdf.jsPDF;if(!j){PDFL=0;return}if(!(j.API&&j.API.autoTable))add('vendor/jspdf.plugin.autotable.min.js')};
   if(window.jspdf&&window.jspdf.jsPDF)at();else add('vendor/jspdf.umd.min.js',at)}
 setTimeout(pdfOK,1500);
 function rs(n){n=r2(n);return'Rs. '+n.toLocaleString('en-IN',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{})}

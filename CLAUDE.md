@@ -70,6 +70,7 @@ npm run check-totals   # "independent totals match"
 npm run check-linked   # "LINKED OK"
 npm run check-all      # "ALL THREE LINKED OK": customer app + the real POS with its backend (previews/all)
 npm run check-pdf      # "PDF OK": bill PDF with no internet, POS not linked, iPhone vs Android share
+npm run check-sweep    # clicks every screen of the three linked apps at 360 px and 1280 px: "errors 0"
 npm run check-rules    # firestore.rules in Google's Firestore emulator (needs Java): 54 "ok" lines, no FAIL
 ```
 

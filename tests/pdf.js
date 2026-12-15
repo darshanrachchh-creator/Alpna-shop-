@@ -15,4 +15,8 @@ const url='file://'+path.resolve(__dirname,'../pos/index.html');
   assert(s,dev+': shared');assert.equal(s.type,'application/pdf');assert.equal(s.head,'%PDF-');assert(s.size>2000,'real PDF');
   if(dev.startsWith('iPhone'))assert.equal(s.text,null,'iPhone: PDF alone');else assert(/Ravi/.test(s.text)&&/240/.test(s.text),'Android: PDF + message');
   assert.deepEqual(errs,[],dev+' page errors');console.log(dev,'bill PDF ok',s.name,s.size+' bytes');await c.close()}
+ // the app's own copy missing too (served empty, or 404): no crash, just a message
+ for(const st of [200,404]){const c=await b.newContext();await c.route('**/*',r=>{const u=r.request().url();if(/^https?:/.test(u))return r.abort();if(/vendor\//.test(u))return r.fulfill({status:st,body:''});return r.continue()});
+  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto(url);await p.waitForTimeout(2500);
+  assert.deepEqual(errs,[],'no crash when vendor answers '+st);console.log('vendor missing ('+st+') ok');await c.close()}
  await b.close();console.log('PDF OK')})().catch(e=>{console.error(e);process.exit(1)});

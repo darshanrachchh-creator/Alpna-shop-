@@ -61,3 +61,6 @@ idx=rp(idx,"B.contentWindow.postMessage({ds:d.ds},'*')}","B.contentWindow.postMe
 idx=rp(idx,"else if(e.source===B.contentWindow&&d.ds){","else if((e.source===B.contentWindow||e.source===Q.contentWindow)&&d.ds){const O=e.source===B.contentWindow?Q:B;O.contentWindow.postMessage({ds:d.ds,pid:d.pid},'*');if(d.pid&&d.pid!=='shop')return;")
 open('previews/all/index.html','w').write(idx)
 print('previews/all written', len(pos))
+# the POS's own copy of the PDF maker (used when cdnjs cannot be reached)
+import shutil
+shutil.copytree('pos/vendor', 'previews/all/vendor', dirs_exist_ok=True)
