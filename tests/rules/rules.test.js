@@ -53,4 +53,17 @@ const rules=fs.readFileSync(require('path').join(__dirname,'../../firestore.rule
  await t('owner reads customers',ok(ow.collection('customers').get()));
  await t('stranger cannot read orders',no(an.collection('orders').get()));
  await t('stranger cannot read name list',no(an.collection('dir').get()));
- console.log(R.join('\n'));await env.cleanup()})().catch(e=>{console.error(e);process.exit(1)});
+ await t('counter saves a walk-in customer',ok(ct.doc('fruit_customers/'+P).set({p:P,n:'Asha',v:{'01-000001':{r:'01-000001',t:120}}},{merge:true})));
+ await t('owner reads the counter customer list',ok(ow.collection('fruit_customers').get()));
+ await t('customer cannot read the counter customer list',no(cu.collection('fruit_customers').get()));
+ await t('stranger cannot read the counter customer list',no(an.collection('fruit_customers').get()));
+ await env.cleanup();
+ // the new billing project (billing.rules): any signed-in POS phone uses the POS data; strangers and other paths closed
+ const br=fs.readFileSync(require('path').join(__dirname,'../../billing.rules'),'utf8');const e2=await initializeTestEnvironment({projectId:'demo-billing',firestore:{rules:br,host:'127.0.0.1',port:8181}});
+ const pos=e2.authenticatedContext('anon-phone-1').firestore(),st=e2.unauthenticatedContext().firestore(),D='artifacts/alpna-fruit-pos/public/data';
+ await t('billing: POS phone saves a bill',ok(pos.doc(D+'/fruit_bills/b1').set({rcptNo:'01-000001',totalAmount:100})));
+ await t('billing: POS phone reads bills',ok(pos.collection(D+'/fruit_bills').get()));
+ await t('billing: stranger cannot read bills',no(st.collection(D+'/fruit_bills').get()));
+ await t('billing: stranger cannot write',no(st.doc(D+'/fruit_bills/b2').set({x:1})));
+ await t('billing: nothing outside the POS folder',no(pos.doc('other/x').set({x:1})));
+ console.log(R.join('\n'));await e2.cleanup()})().catch(e=>{console.error(e);process.exit(1)});

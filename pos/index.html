@@ -9587,11 +9587,11 @@ function rhint(){var r=document.getElementById('rateInput');if(!r)return;var box
     if(st!=null)h+='<i>'+(st>0?esc(qt(r2(st),u))+' in stock':'Out of stock')+'</i>'}
   if(h!==CB.rs){CB.rs=h;box.innerHTML=h}}
 /* ---- Customers at the counter: take a walk-in's name and number, the bill goes on their name, and they join Customers,
-   Groups and Reorder in the backend. Kept in the BILLING cloud (fruit_customers), so every counter phone shares the list. ---- */
+   Groups and Reorder in the backend. Kept in the SHOP cloud (fruit_customers; the billing Firebase is never touched), so every linked counter phone shares the list. ---- */
 var CC={app:{},sel:null,dir:{},unsub:null,q:'',ok:false,ord:0,K:'alpna_counter_dir'};
 try{CC.dir=JSON.parse(localStorage.getItem(CC.K))||{}}catch(e){}
-function ccRoot(){try{var r=F('getRootRef')(),c=posReady()&&r&&r.collection('fruit_customers');return c&&typeof c.onSnapshot==='function'?c:null}catch(e){return null}}
-function ccListen(){if(CC.unsub)return;var c=ccRoot();if(!c)return;CC.unsub=c.onSnapshot(function(s){var m={};s.forEach(function(d){var x=d.data();if(ph10(d.id))m[d.id]=x});CC.dir=m;try{localStorage.setItem(CC.K,JSON.stringify(m))}catch(e){}ccRow()},function(e){console.warn('[counter customers]',e)})}
+function ccRoot(){try{var c=db&&user&&db.collection('fruit_customers');return c&&typeof c.onSnapshot==='function'?c:null}catch(e){return null}}
+function ccListen(){var u=user&&user.uid;if(CC.unsub&&CC.uid===u)return;if(CC.unsub){try{CC.unsub()}catch(e){}CC.unsub=null}var c=ccRoot();if(!c)return;CC.uid=u;CC.unsub=c.onSnapshot(function(s){var m={};s.forEach(function(d){var x=d.data();if(ph10(d.id))m[d.id]=x});CC.dir=m;try{localStorage.setItem(CC.K,JSON.stringify(m))}catch(e){}ccRow()},function(e){console.warn('[counter customers]',e)})}
 /* an app account for this number? the counter may read one customer by number (never the whole list) */
 function ccApp(p,cb){p=ccMob(p);if(!p||!db||!user)return;var x=CC.app[p];if(x&&(x.busy||Date.now()-x.at<120000))return;CC.app[p]={busy:1,at:Date.now(),n:x&&x.n,y:x&&x.y};
   timed(db.collection('customers').doc(p).get()).then(function(d){var c=d.exists?d.data():null;CC.app[p]={at:Date.now(),y:!!c,n:c?String(c.name||'').trim().slice(0,60):''}}).catch(function(){CC.app[p]={at:Date.now()-100000,y:x&&x.y,n:x&&x.n}}).then(function(){cb&&cb();ccRow()})}

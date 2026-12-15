@@ -1,0 +1,12 @@
+rules_version = '2';
+// Rules for the NEW billing Firebase project of "Alpna POS Reworked" (not the old billing project, which stays as it is).
+// The POS signs every phone in anonymously and keeps all its data under artifacts/alpna-fruit-pos/public/data.
+// Paste into Firebase console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/alpna-fruit-pos/public/data/{rest=**} {
+      allow read, write: if request.auth != null;
+    }
+    // anything else: closed
+  }
+}

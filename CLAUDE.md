@@ -6,9 +6,15 @@ Nothing in this repo changes the live app.
 
 ## Three separate apps, one set of data
 
+**Fresh start (owner's choice):** the new system runs on TWO NEW Firebase projects, the old billing project stays untouched:
+a new BILLING project for the reworked POS (rules: `billing.rules`, Anonymous sign-in on) and a new SHOP project
+(`firestore.rules`, Email/Password on). The POS repo branch builds a SEPARATE app, appId `com.alpnafruit.reworked`,
+"Alpna POS Reworked" (artifact `Alpna-POS-Reworked-APK`), so the old live POS (`com.alpnafruit.pos`) keeps running beside
+it until switch day. Nothing carries over; how old credit dues move is still to be decided (opening balances or collect in the old app).
+
 1. **Customer app**: `index.html` (root). iPhone: Safari → Add to Home Screen. Android: APK from
    `.github/workflows/customer-apk.yml` (Capacitor wrapper in `apps/customer/`, appId `com.alpnafruit.shop`).
-2. **POS** (counter, billing): the live POS repo `index.html`, APK `com.alpnafruit.pos`. Keeps billing plus the counter
+2. **POS** (counter, billing): the live POS repo `index.html`, APK `com.alpnafruit.reworked` (old live app: `com.alpnafruit.pos`). Keeps billing plus the counter
    helpers (strip, rate hints, Add customer). Its 🛍️ button only links it to the shop: shop config + the **counter login**
    (a second shop user, UID in `firestore.rules` as `PASTE_COUNTER_UID_HERE`) and this phone's look. All day it sends
    stock to `shop/stock` and moves accepted orders along. No backend inside, except **Wholesale**: the link sheet's
@@ -71,7 +77,7 @@ npm run check-linked   # "LINKED OK"
 npm run check-all      # "ALL THREE LINKED OK": customer app + the real POS with its backend (previews/all)
 npm run check-pdf      # "PDF OK": bill PDF with no internet, POS not linked, iPhone vs Android share
 npm run check-sweep    # clicks every screen of the three linked apps at 360 px and 1280 px: "errors 0"
-npm run check-rules    # firestore.rules in Google's Firestore emulator (needs Java): 54 "ok" lines, no FAIL
+npm run check-rules    # firestore.rules in Google's Firestore emulator (needs Java): 63 "ok" lines (58 shop + 5 for billing.rules), no FAIL
 ```
 
 Run `npm run build` and `npm test` after every change.
@@ -174,9 +180,9 @@ Typing a price switches the fruit back to typed. Changes are logged in `private/
   credit owed; a tap opens the POS tab (online orders: a note to use the owner app). While billing, chips under the
   rate (`#awRate`) offer the usual counter rate, the last rate and the online price (tap fills the rate), and stock left.
 - **Customers at the counter** (`CC`, `ccRow()`, `ccOpen()`, `ccWrap()` in the block, both looks, every phone): "Add customer"
-  at the top of the receipt picks or adds a walk-in (10-digit mobile + name). The list lives in the BILLING cloud
-  `fruit_customers/{phone}` {n, p, f, u, c, s, v: {receiptNo: {r, ms, t, m, i}} newest 150} so staff phones share it (cached in
-  localStorage `alpna_counter_dir`). Wrappers via `__AE_POS.set`: `createAndPersistBill` fills the bill's own
+  at the top of the receipt picks or adds a walk-in (10-digit mobile + name). The list lives in the SHOP cloud (owner or counter login; the billing Firebase
+  gets nothing new) `fruit_customers/{phone}` {n, p, f, u, c, s, v: {receiptNo: {r, ms, t, m, i}} newest 150} so linked staff phones share it (cached in
+  localStorage `alpna_counter_dir`). `firestore.rules`: owner and counter only. Wrappers via `__AE_POS.set`: `createAndPersistBill` fills the bill's own
   `customerName`/`customerPhone` (through `queueCloudSet` and the local copy) and adds the visit; credit bills with a phone
   count too; `finalizeDispatchOrderCheckout` bills (orders) are left out. `openCreditSplitModal` and
   `openOrderCreationModal` are filled with the chosen customer. The choice clears after the bill. In the backend, `all()`

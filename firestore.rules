@@ -27,6 +27,10 @@ service cloud.firestore {
     // each customer sees and edits only their own details
     // names for the counter's search: only a name per number (no address, no orders).
     // Each customer writes their own; the shop (owner app) fills in the rest.
+    // the counter's customer list (walk-ins added at the POS, their visits). Kept here, not in the billing Firebase.
+    match /fruit_customers/{phone} {
+      allow read, write: if owner() || counter();
+    }
     match /dir/{phone} {
       allow read: if owner() || counter();
       allow write: if owner() || (customer(phone) && request.resource.data.keys().hasOnly(['n','at'])
