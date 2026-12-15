@@ -4,7 +4,7 @@ service cloud.firestore {
     // Paste your owner UID here (Firebase > Authentication > Users > User UID)
     function owner() { return request.auth != null && request.auth.uid == 'PASTE_OWNER_UID_HERE'; }
     // The shop's counter POS signs in with its own login (make a second user, paste its User UID here).
-    // It can only send stock, move accepted orders along and look up one customer by number: never prices, costs or money.
+    // It sends stock, moves accepted orders along, looks up one customer by number and (POS admin) makes chitthis: never prices or costs.
     function counter() { return request.auth != null && request.auth.uid == 'PASTE_COUNTER_UID_HERE'; }
 
     // A customer login looks like 9876543210-0@example.com : phone number, then PIN version.
@@ -50,7 +50,9 @@ service cloud.firestore {
       allow delete: if owner();
     }
     // your costs, monthly goal, offer codes in plain words, message wording and who you messaged: never visible to customers
-    match /private/{id} { allow read, write: if owner(); }
+    match /private/{id} { allow read, write: if owner();
+      // the POS (behind its admin password) makes chitthis: it reads the wholesale rate list, nothing else here
+      allow get: if counter() && id == 'wsrates'; }
     // what a customer looked at and left in the crate. They can write their own, only you can read it.
     match /activity/{id} {
       allow read, delete: if owner();
@@ -65,11 +67,14 @@ service cloud.firestore {
     }
     // bulk buyers (hotels, caterers, weddings): quotes, follow-up dates, notes. Only you.
     // wholesale customers: details, payments and reminders, owner only
-    match /wholesale/{id} { allow read, write: if owner(); }
+    // the POS may add wholesale customers, set their rates and log chitthis and payments (behind the POS admin password);
+    // only you can remove one
+    match /wholesale/{id} { allow read, create, update: if owner() || counter(); allow delete: if owner(); }
     // their rates, which the online shop shows to that one customer
     match /rates/{phone} {
-      allow read: if owner() || customer(phone);
-      allow write: if owner();
+      allow read: if owner() || counter() || customer(phone);
+      allow create, update: if owner() || counter();
+      allow delete: if owner();
     }
     match /leads/{id} { allow read, write: if owner(); }
     // your private notes about customers

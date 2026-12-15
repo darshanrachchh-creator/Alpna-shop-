@@ -41,7 +41,12 @@ const rules=fs.readFileSync(require('path').join(__dirname,'../../firestore.rule
  await t('counter cannot list customers',no(ct.collection('customers').get()));
  await t('counter reads name list',ok(ct.collection('dir').get()));
  await t('counter cannot write name list',no(ct.doc('dir/'+P).set({n:'x',at:1})));
- for(const c of ['private/costs','wholesale/'+P,'leads/l1','notes/'+P,'rates/'+P])await t('counter cannot read '+c,no(ct.doc(c).get()));
+ for(const c of ['private/costs','private/config','private/offers','leads/l1','notes/'+P])await t('counter cannot read '+c,no(ct.doc(c).get()));
+ await t('counter reads wholesale rate list',ok(ct.doc('private/wsrates').get()));await t('counter cannot change it',no(ct.doc('private/wsrates').set({x:1})));await t('counter cannot list private',no(ct.collection('private').get()));
+ await t('counter adds a wholesale customer',ok(ct.doc('wholesale/'+Q).set({name:'Mehul',pct:5,rates:{},cr:true,pays:[],rem:[],createdAtMs:1,updatedAtMs:1})));await t('counter logs a chitthi',ok(ct.doc('wholesale/'+Q).set({ch:[{st:'billed',no:'01-1'}]},{merge:true})));
+ await t('counter reads wholesale',ok(ct.collection('wholesale').get()));await t('counter publishes their rates',ok(ct.doc('rates/'+Q).set({pct:5,r:{},cr:true,at:1})));
+ await t('counter cannot remove wholesale',no(ct.doc('wholesale/'+Q).delete()));await t('counter cannot remove rates',no(ct.doc('rates/'+Q).delete()));
+ await t('customer cannot read wholesale',no(cu.doc('wholesale/'+P).get()));await t('customer cannot write own rates',no(cu.doc('rates/'+P).set({pct:50})));
  await t('counter cannot read activity',no(ct.collection('activity').get()));
  // owner
  await t('owner fills name list',ok(ow.doc('dir/'+Q).set({n:'Other',at:Date.now()})));

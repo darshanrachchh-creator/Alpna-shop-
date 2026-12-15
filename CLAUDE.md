@@ -11,7 +11,10 @@ Nothing in this repo changes the live app.
 2. **POS** (counter, billing): the live POS repo `index.html`, APK `com.alpnafruit.pos`. Keeps billing plus the counter
    helpers (strip, rate hints, Add customer). Its 🛍️ button only links it to the shop: shop config + the **counter login**
    (a second shop user, UID in `firestore.rules` as `PASTE_COUNTER_UID_HERE`) and this phone's look. All day it sends
-   stock to `shop/stock` and moves accepted orders along (rules let the counter do only that). No backend inside.
+   stock to `shop/stock` and moves accepted orders along. No backend inside, except **Wholesale**: the link sheet's
+   "📒 Wholesale and chitthi" (or a wholesale customer's "📒 Chitthi" in the Add customer row, or the strip's past-due chip)
+   opens `openWs()`: the backend panel locked to the Wholesale tab (`PWS`, no bottom bar), behind the POS admin password.
+   The counter login may read/add/update `wholesale` and `rates` and get `private/wsrates`; only the owner removes one.
 3. **Owner app** ("Alpna Owner"): the same POS file with `window.ALPNA_APP='owner'` set first. The block then hides the
    billing screens (`html.owner`) and shows only the backend, locked until the admin password; "Connect billing" pairs it
    with the billing cloud. In the POS repo `tools/make_owner.py` writes `owner.html` (commit it; GitHub Pages serves it for
@@ -60,7 +63,7 @@ npm run previews       # backend preview + linked demo
 npm run check-totals   # "independent totals match"
 npm run check-linked   # "LINKED OK"
 npm run check-all      # "ALL THREE LINKED OK": customer app + the real POS with its backend (previews/all)
-npm run check-rules    # firestore.rules in Google's Firestore emulator (needs Java): 43 "ok" lines, no FAIL
+npm run check-rules    # firestore.rules in Google's Firestore emulator (needs Java): 54 "ok" lines, no FAIL
 ```
 
 Run `npm run build` and `npm test` after every change.
@@ -104,15 +107,18 @@ FUTURE or TODAYS) and keeps the history in `wl`. Calls due show as a badge on th
 ## Wholesale tab (backend)
 
 Regular wholesale customers ("chitthi" buyers) with their own rates, on credit. No minimum amount.
-- `wholesale/{phone}` (owner only): name, firm, note, `pct` (discount off today's shop price, 0-50), `rates` {key: fixed rate},
+- `wholesale/{phone}` (owner, and the POS behind its admin password): name, firm, note, `pct` (discount off today's shop price, 0-50), `rates` {key: fixed rate},
   `days` (days to pay; 0 = any time), `cr` (may pay later online), `pays` log, `rem` reminder times, `st` statement sent.
   `rates/{phone}` holds only `pct`, `r`, `cr` and is readable by that customer, so the shop shows their rates.
 - The money stays in the billing app's own credit book (`creditLedger`, `fruit_credits`); never a second ledger.
   A chitthi is a POS order made ready and checked out at once with the billing app's own `finalizeDispatchOrderCheckout`
   (CREDIT with paid-now, or CASH/GPAY if paid in full). A payment goes through `recordCreditSettlementPayment`,
   oldest chitthi first. Balance = open `remainingAmount` for their phone.
-- PDFs (statement, chitthi) use the jsPDF the POS already loads, shared with `navigator.share` (WhatsApp from the
-  share sheet), else saved. "Rs." in PDFs: the PDF fonts have no rupee sign. Reminders are WhatsApp text (wa.me).
+- PDFs (statement, chitthi, rate card, any single bill) use the jsPDF the POS already loads. `sharePdf()`: inside the
+  APKs, Capacitor `Filesystem` (CACHE) + `Share` (plugins in the POS repo `package.json`); in a browser `navigator.share`
+  with the file; else, or if the share sheet refuses, the PDF downloads.
+  Single bill: `billPdf()` (A5), "📄 WhatsApp PDF" next to Copy in the POS bill history (`billBtn()`), and after a bill
+  with a customer the `#awSend` bar (PDF, or WhatsApp text to their number) for 30 s (`sendBar()`). "Rs." in PDFs: the PDF fonts have no rupee sign. Reminders are WhatsApp text (wa.me).
 - How they order: no special login. The owner adds them once (phone); then either the owner makes a chitthi in the
   backend, or they sign in to the shop app with that number and see their rates. "Send shop link" sends them the link.
 - Chitthi now (billed at once) or for a later day (`wsBook`: a FUTURE/TODAYS POS order noted ON ACCOUNT). Orders of theirs

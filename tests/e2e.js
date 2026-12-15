@@ -233,4 +233,36 @@ console.log('app customer at the counter ok');
  await ctr.evaluate(id=>window.__AE_POS.get('startEditPendingBill')(id),pb.id);await ctr.waitForTimeout(300);await ctr.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill')('CREDIT'));await ctr.waitForTimeout(300);
  assert.equal(await ctr.inputValue('#creditCustomerPhoneInput'),'9988776655','credit on an edited pending bill keeps the customer');await ctr.evaluate(()=>document.getElementById('creditSplitModal').classList.add('hidden'));
  console.log('two phones and pending edits ok')}
+/* the POS makes chitthis too: Wholesale behind the POS admin password, same data as the owner app */
+{await ctr.bringToFront();await ctr.evaluate(()=>{window.__shared=[];navigator.canShare=()=>true;navigator.share=async o=>{const f=o.files[0];const b=new Uint8Array(await f.arrayBuffer());window.__shared.push({n:f.name,s:f.size,t:f.type,x:o.text,h:String.fromCharCode(...b.slice(0,5))})}});
+ await ctr.evaluate(()=>document.getElementById('wsBtn').click());await ctr.waitForTimeout(300);await ctr.click('#awLink [data-l=ws]');await ctr.waitForTimeout(400);
+ {const t=await ctr.textContent('#ws');assert(t.includes('Wholesale')&&t.includes('Add wholesale customer')&&!await ctr.$('#ws .bn'),'wholesale only on the POS: '+t.slice(0,200))}
+ await ctr.click('#ws [data-a=wsnew]');await ctr.waitForTimeout(200);await ctr.fill('#wswk','Meera');await ctr.waitForTimeout(150);assert((await ctr.textContent('#wswkl')).includes('9988776655'),'picks from counter customers');
+ await ctr.fill('#wswk','');await ctr.fill('#wswn','Ravi Traders');await ctr.fill('#wswp','90000 11122');await ctr.click('#ws [data-a=wsnp][data-v="5"]');await ctr.fill('#wswn','Ravi Traders');await ctr.fill('#wswp','90000 11122');await ctr.click('#ws [data-a=wsadd]');await ctr.waitForTimeout(800);
+ d=await sdb();assert(d['wholesale/9000011122']&&d['wholesale/9000011122'].pct===5,'added from the POS');assert(d['rates/9000011122']&&d['rates/9000011122'].pct===5,'their rates published');
+ await ctr.selectOption('#ws [data-sl=wsk]','KIWI::KV-GREEN');await ctr.fill('#wswr','100');await ctr.fill('#wswq2','3');await ctr.click('#ws [data-a=wsline]');await ctr.waitForTimeout(150);await ctr.fill('#wspn','50');await ctr.click('#ws [data-a=wssave]');await ctr.waitForTimeout(1500);
+ {const t=await ctr.textContent('#ws');assert(t.includes('₹250 on their account'),'chitthi on credit at the POS: '+t.slice(0,500))}
+ {const cl=(await CG('creditLedger')).filter(c=>c.customerPhone==='9000011122');assert(cl.length===1&&cl[0].remainingAmount===250&&cl[0].totalBillAmount===300,'in the billing credit book: '+JSON.stringify(cl))}
+ await ctr.click('#ws [data-a=wscpdf]');await ctr.waitForTimeout(800);{const x=await ctr.evaluate(()=>window.__shared);assert(x.length===1&&x[0].t==='application/pdf'&&x[0].h==='%PDF-'&&x[0].s>2000&&x[0].x.includes('On your account ₹250'),'chitthi PDF from the POS: '+JSON.stringify(x))}
+ assert(!await ctr.$('#ws [data-a=wsrm]:not([hidden])'),'only the owner removes wholesale customers');
+ await ctr.click('#ws [data-a=close]');assert(!await ctr.$('#ws'),'closes');
+ /* the counter customer row offers a chitthi for a wholesale customer */
+ await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq','90000');await ctr.waitForTimeout(200);await ctr.click('#awCl [data-pick="9000011122"]');await ctr.click('#awCS .p');assert((await ctr.textContent('#awCust')).includes('wholesale'));await ctr.click('#awCust [data-cc=ws]');await ctr.waitForTimeout(300);assert((await ctr.textContent('#ws')).includes('Ravi Traders')&&await ctr.$('#ws [data-sl=wsk]'),'opens their chitthi');await ctr.click('#ws [data-a=close]');await ctr.click('#awCust [data-cc=x]');
+ /* the owner app sees the POS's wholesale customer and chitthi */
+ await pos.bringToFront();await pos.waitForTimeout(2500);await pos.click('[data-a=back]').catch(()=>{});await pos.click('[data-t=ws]');await pos.waitForTimeout(400);await pos.click('[data-a=wsback]').catch(()=>{});await pos.waitForTimeout(200);{const t=await pos.textContent('#ws');assert(t.includes('Ravi Traders')&&t.includes('₹250'),'owner sees it: '+t.slice(0,600))}
+ /* any single bill: PDF to WhatsApp right after the bill, and from the bill history */
+ await ctr.bringToFront();await ctr.evaluate(()=>{window.__shared=[]});await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq','99887');await ctr.waitForTimeout(200);await ctr.click('#awCl [data-pick="9988776655"]');await ctr.click('#awCS .p');
+ await line(180);await ctr.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill')('GPAY'));await ctr.waitForTimeout(1500);
+ const bt='₹'+(await CG('syncedBills'))[0].totalAmount.toLocaleString('en-IN');{const t=await ctr.textContent('#awSend');assert(t.includes('Meera Patel')&&t.includes(bt),'send bar: '+t);assert((await ctr.getAttribute('#awSend a','href')).startsWith('https://wa.me/919988776655?text='),'WhatsApp text to their number')}
+ await ctr.click('#awSend [data-s=pdf]');await ctr.waitForTimeout(800);{const x=await ctr.evaluate(()=>window.__shared);assert(x.length===1&&x[0].h==='%PDF-'&&/bill/.test(x[0].n)&&x[0].x.includes('Total '+bt),'bill PDF: '+JSON.stringify(x))}
+ const bid=(await CG('syncedBills'))[0].rcptNo;await ctr.evaluate(()=>window.__AE_POS.get('switchTab')('historical'));await ctr.waitForTimeout(1600);assert(await ctr.$('#awBillPdf'),'PDF button in the bill history');
+ await ctr.click('#awBillPdf');await ctr.waitForTimeout(800);{const x=await ctr.evaluate(()=>window.__shared);assert(x.length===2&&x[1].h==='%PDF-'&&x[1].x.includes(bid),'history PDF of the selected bill: '+JSON.stringify(x[1]))}
+ /* inside the Android apps: the phone's own share sheet (Capacitor Filesystem + Share) */
+ await ctr.evaluate(()=>{window.Capacitor={isNativePlatform:()=>true,Plugins:{Filesystem:{writeFile:async o=>{window.__fw=o;return{uri:'file:///data/cache/'+o.path}}},Share:{share:async o=>{window.__sh=o}}}}});await ctr.click('#awBillPdf');await ctr.waitForTimeout(800);
+ {const r=await ctr.evaluate(()=>({h:atob(window.__fw.data).slice(0,5),d:window.__fw.directory,p:window.__fw.path,f:window.__sh&&window.__sh.files,n:window.__shared.length}));assert(r.h==='%PDF-'&&r.d==='CACHE'&&/\.pdf$/.test(r.p)&&r.f[0]==='file:///data/cache/'+r.p&&r.n===2,'native share: '+JSON.stringify(r))}
+ /* no share sheet at all (a computer): the PDF downloads */
+ await ctr.evaluate(()=>{delete window.Capacitor;navigator.canShare=()=>false});const dl=ctr.waitForEvent('download',{timeout:5000});await ctr.click('#awBillPdf');{const f=await dl;assert(/\.pdf$/.test(f.suggestedFilename()),'saved: '+f.suggestedFilename())}
+ /* the share sheet refuses (too long after the tap): saved instead of nothing */
+ await ctr.evaluate(()=>{navigator.canShare=()=>true;navigator.share=async()=>{const e=new Error('no');e.name='NotAllowedError';throw e}});const dl2=ctr.waitForEvent('download',{timeout:5000});await ctr.click('#awBillPdf');await dl2;
+ await ctr.evaluate(()=>window.__AE_POS.get('switchTab')('pos'));console.log('POS wholesale, chitthi and bill PDFs ok')}
 console.log('errors',errs,'ALL OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
