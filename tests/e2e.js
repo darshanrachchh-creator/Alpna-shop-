@@ -265,4 +265,20 @@ console.log('app customer at the counter ok');
  /* the share sheet refuses (too long after the tap): saved instead of nothing */
  await ctr.evaluate(()=>{navigator.canShare=()=>true;navigator.share=async()=>{const e=new Error('no');e.name='NotAllowedError';throw e}});const dl2=ctr.waitForEvent('download',{timeout:5000});await ctr.click('#awBillPdf');await dl2;
  await ctr.evaluate(()=>window.__AE_POS.get('switchTab')('pos'));console.log('POS wholesale, chitthi and bill PDFs ok')}
+/* 📒 CHITTHI next to the payment buttons: the bill at the counter goes on a wholesale customer's account */
+{await ctr.bringToFront();await ctr.evaluate(()=>{window.__AE_POS.set('activeCart',[]);window.__AE_POS.get('renderActiveReceipt')()});assert(await ctr.$('#posBottomActionBar #awChitBtn'),'CHITTHI button in the payment bar');
+ await line(100);await line(60);const due0=(await CG('creditLedger')).filter(c=>c.customerPhone==='9000011122').reduce((s,c)=>s+c.remainingAmount,0);
+ await ctr.click('#awChitBtn');await ctr.waitForTimeout(400);{const t=await ctr.textContent('#ws');assert(t.includes('Chitthi for the bill at the counter')&&t.includes('2 fruits')&&t.includes('₹160'),'asks whose chitthi: '+t.slice(0,200))}
+ await ctr.click('#ws [data-a=wsone][data-v="9000011122"]');await ctr.waitForTimeout(300);{const t=await ctr.textContent('#ws');assert(t.includes('From the bill at the counter')&&t.includes('₹160'),'bill lines on the chitthi: '+t.slice(0,600))}
+ await ctr.click('#ws [data-a=wsuse]');await ctr.waitForTimeout(200);const tot=await ctr.evaluate(()=>[...document.querySelectorAll('#ws [data-wl=r]')].map(x=>+x.value));assert(tot.length===2,'two lines');
+ await ctr.fill('#wspn','0');await ctr.click('#ws [data-a=wssave]');await ctr.waitForTimeout(1500);
+ const due1=(await CG('creditLedger')).filter(c=>c.customerPhone==='9000011122').reduce((s,c)=>s+c.remainingAmount,0);const want=tot.reduce((s,r)=>s+r*1,0);assert.equal(Math.round(due1-due0),Math.round(want),'on their account at their rates');
+ assert.equal((await CG('activeCart')).length,0,'bill at the counter cleared');await ctr.click('#ws [data-a=close]');
+ /* a new wholesale customer straight from the bill */
+ await line(90);await ctr.click('#awChitBtn');await ctr.waitForTimeout(300);await ctr.click('#ws [data-a=wsnew]');await ctr.fill('#wswn','Hotel Sagar');await ctr.fill('#wswp','9000022233');await ctr.click('#ws [data-a=wsadd]');await ctr.waitForTimeout(900);
+ {const t=await ctr.textContent('#ws');assert(t.includes('Hotel Sagar')&&t.includes('From the bill at the counter')&&t.includes('₹90'),'new customer gets the bill lines: '+t.slice(0,500))}
+ await ctr.fill('#wspn','0');await ctr.click('#ws [data-a=wssave]');await ctr.waitForTimeout(1500);assert((await CG('creditLedger')).some(c=>c.customerPhone==='9000022233'&&c.remainingAmount===90),'Hotel Sagar owes 90');assert.equal((await CG('activeCart')).length,0);await ctr.click('#ws [data-a=close]');
+ /* nothing on the bill: just opens Wholesale */
+ await ctr.click('#awChitBtn');await ctr.waitForTimeout(300);assert(!(await ctr.textContent('#ws')).includes('Chitthi for the bill'),'empty bill: plain Wholesale');await ctr.click('#ws [data-a=close]');
+ console.log('CHITTHI button from the bill ok')}
 console.log('errors',errs,'ALL OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
