@@ -14,9 +14,12 @@ Nothing in this repo changes the live app.
    stock to `shop/stock` and moves accepted orders along. No backend inside, except **Wholesale**: the link sheet's
    "📒 Wholesale and chitthi" (or a wholesale customer's "📒 Chitthi" in the Add customer row, or the strip's past-due chip)
    opens `openWs()`: the backend panel locked to the Wholesale tab (`PWS`, no bottom bar), behind the POS admin password.
-   Main way in: **📒 CHITTHI** in the payment bar next to CREDIT (`chitBtn()`/`chitGo()`): the fruit on the bill (`cartLines()`)
-   becomes `WS.cart`; pick or add the wholesale customer, lines arrive at the counter rates ("Use their wholesale rates"
-   swaps them), and saving the chitthi clears the bill (`cartClear()`).
+   Main way in: **📒 CHITTHI** in the payment bar next to CREDIT (`chitBtn()`/`chitGo()`). Customer first: with no
+   customer chosen it opens the Add customer sheet ("Whose chitthi?", `CC.chit`) and carries on after the pick. A customer
+   not on the wholesale list is added once (sheet with optional firm; pct 0, days 0). A wholesale customer's bill then
+   saves in ONE tap (`chitSave()`: all on account through `wsBill`), the bill clears (`cartClear()`), and `chitBar()` offers
+   the chitthi PDF / WhatsApp text. While billing, the rate hints show "<Name>'s rate" first for a chosen wholesale customer.
+   An empty bill opens the Wholesale screen instead.
    The counter login may read/add/update `wholesale` and `rates` and get `private/wsrates`; only the owner removes one.
 3. **Owner app** ("Alpna Owner"): the same POS file with `window.ALPNA_APP='owner'` set first. The block then hides the
    billing screens (`html.owner`) and shows only the backend, locked until the admin password; "Connect billing" pairs it
