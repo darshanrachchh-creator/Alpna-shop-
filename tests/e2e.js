@@ -184,7 +184,7 @@ await line(200);await ctr.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill'
  const L=await ctr.evaluate(()=>JSON.parse(localStorage.FDB_billproj)),k=Object.keys(L).find(x=>x.endsWith('fruit_customers/9988776655'));assert(k&&L[k].n==='Meera Patel'&&VS(L[k]).length===1&&VS(L[k])[0].t===200&&VS(L[k])[0].i[0].k==='KIWI::KV-GREEN','shared customer list: '+JSON.stringify(k&&L[k]));
  const cb=Object.keys(L).find(x=>x.includes('fruit_bills/')&&L[x].rcptNo===b.rcptNo);assert(cb&&L[cb].customerPhone==='9988776655','bill in the cloud has the customer')}
 assert((await ctr.textContent('#awCust')).includes('Add customer'),'cleared after the bill');
-await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq','99887');await ctr.waitForTimeout(100);assert((await ctr.textContent('#awCl')).includes('1 visit'),'found again');await ctr.click('#awCl [data-pick="9988776655"]');assert.equal(await ctr.inputValue('#awCn'),'Meera Patel');await ctr.click('#awCS .p');
+await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq','99887');await ctr.waitForTimeout(100);assert((await ctr.textContent('#awCl')).includes('1 visit'),'found again');await ctr.click('#awCl [data-pick="9988776655"]');assert(!(await ctr.$('#awCS')),'one tap picks them');
 await line(150);await ctr.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill')('CREDIT'));await ctr.waitForTimeout(300);assert.equal(await ctr.inputValue('#creditCustomerPhoneInput'),'9988776655','credit filled in');assert.equal(await ctr.inputValue('#creditCustomerNameInput'),'Meera Patel');
 await ctr.evaluate(()=>document.getElementById('creditSplitModal').classList.add('hidden'));
 await pos.bringToFront();await pos.waitForTimeout(1500);await pos.click('[data-t=cust]');await pos.click('[data-a=reload]').catch(()=>{});await pos.waitForTimeout(800);await pos.fill('#wscq','99887');await pos.waitForTimeout(200);assert((await pos.textContent('#wscl')).includes('Meera Patel'),'walk-in in the owner app Customers');
@@ -193,7 +193,7 @@ console.log('counter customers ok');
 /* a customer who already has the app: found at the POS by number, billed at the counter, one customer in the owner app */
 {d=await sdb();const an=d['customers/9876543210'].name;await ctr.bringToFront();assert.equal(d['dir/9876543210'].n,an,'name list from the app');assert.deepEqual(Object.keys(d['dir/9876543210']).sort(),['at','n'],'only name');await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq','onerror');await ctr.waitForTimeout(150);{const t=await ctr.textContent('#awCl');assert(t.includes('App')&&t.includes('98765 43210'),'app customer found by name: '+t)}await ctr.fill('#awCq','9876543210');await ctr.waitForFunction(()=>/App/.test(document.getElementById('awCl').textContent),null,{timeout:5000}).catch(()=>{});
  {const t=await ctr.textContent('#awCl');assert(t.includes('App')&&t.includes(an),'app customer found at the counter: '+t)}
- await ctr.click('#awCl [data-pick="9876543210"]');assert.equal(await ctr.inputValue('#awCn'),an);await ctr.click('#awCS .p');assert((await ctr.textContent('#awCust')).includes('has the app'),'shows they have the app');
+ await ctr.click('#awCl [data-pick="9876543210"]');assert(!(await ctr.$('#awCS')),'one tap picks them');assert((await ctr.textContent('#awCust')).includes('has the app'),'shows they have the app');
  await line(300);await ctr.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill')('CASH'));await ctr.waitForTimeout(1500);assert.equal((await CG('syncedBills'))[0].customerPhone,'9876543210');
  await pos.bringToFront();await pos.waitForTimeout(1500);await pos.click('[data-a=back]').catch(()=>{});await pos.click('[data-a=reload]').catch(()=>{});await pos.waitForTimeout(800);await pos.fill('#wscq','9876543210');await pos.waitForTimeout(200);
  assert.equal((await pos.$$('#wscl [data-a=who][data-v="9876543210"]')).length,1,'one customer, not two');await pos.click('[data-a=who][data-v="9876543210"]');await pos.waitForTimeout(200);
@@ -218,7 +218,7 @@ console.log('app customer at the counter ok');
  await pos.click('[data-a=back]');await pos.fill('#wscq','99887');await pos.waitForTimeout(200);assert(!(await pos.textContent('#wscl')).includes('₹200'),'deleted walk-in bill not counted');
  console.log('counter totals follow deletions, independent total',want,'ok')}
 /* two phones, one customer: another phone's visit saved just before this one is kept, not overwritten */
-{await ctr.bringToFront();const pick=async p=>{await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq',p);await ctr.waitForTimeout(300);await ctr.click('#awCl [data-pick="'+p+'"]');await ctr.click('#awCS .p')};
+{await ctr.bringToFront();const pick=async p=>{await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq',p);await ctr.waitForTimeout(300);await ctr.click('#awCl [data-pick="'+p+'"]')};
  const FC=async p=>{const L=await ctr.evaluate(()=>JSON.parse(localStorage.FDB_billproj));return L[Object.keys(L).find(x=>x.endsWith('fruit_customers/'+p))]};
  await pick('9876543210');await ctr.evaluate(()=>{const L=JSON.parse(localStorage.FDB_billproj),k=Object.keys(L).find(x=>x.endsWith('fruit_customers/9876543210'));L[k].v['02-099999']={r:'02-099999',ms:Date.now()-5000,t:75,m:'CASH',i:[{k:'KIWI::KV-GREEN',q:1,u:'Kg',a:75}]};localStorage.FDB_billproj=JSON.stringify(L)});
  await line(120);await ctr.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill')('CASH'));await ctr.waitForTimeout(1200);
@@ -247,11 +247,11 @@ console.log('app customer at the counter ok');
  assert(!await ctr.$('#ws [data-a=wsrm]:not([hidden])'),'only the owner removes wholesale customers');
  await ctr.click('#ws [data-a=close]');assert(!await ctr.$('#ws'),'closes');
  /* the counter customer row offers a chitthi for a wholesale customer */
- await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq','90000');await ctr.waitForTimeout(200);await ctr.click('#awCl [data-pick="9000011122"]');await ctr.click('#awCS .p');assert((await ctr.textContent('#awCust')).includes('wholesale'));await ctr.click('#awCust [data-cc=ws]');await ctr.waitForTimeout(300);assert((await ctr.textContent('#ws')).includes('Ravi Traders')&&await ctr.$('#ws [data-sl=wsk]'),'opens their chitthi');await ctr.click('#ws [data-a=close]');await ctr.click('#awCust [data-cc=x]');
+ await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq','90000');await ctr.waitForTimeout(200);await ctr.click('#awCl [data-pick="9000011122"]');assert((await ctr.textContent('#awCust')).includes('wholesale'));await ctr.click('#awCust [data-cc=ws]');await ctr.waitForTimeout(300);assert((await ctr.textContent('#ws')).includes('Ravi Traders')&&await ctr.$('#ws [data-sl=wsk]'),'opens their chitthi');await ctr.click('#ws [data-a=close]');await ctr.click('#awCust [data-cc=x]');
  /* the owner app sees the POS's wholesale customer and chitthi */
  await pos.bringToFront();await pos.waitForTimeout(2500);await pos.click('[data-a=back]').catch(()=>{});await pos.click('[data-t=ws]');await pos.waitForTimeout(400);await pos.click('[data-a=wsback]').catch(()=>{});await pos.waitForTimeout(200);{const t=await pos.textContent('#ws');assert(t.includes('Ravi Traders')&&t.includes('₹250'),'owner sees it: '+t.slice(0,600))}
  /* any single bill: PDF to WhatsApp right after the bill, and from the bill history */
- await ctr.bringToFront();await ctr.evaluate(()=>{window.__shared=[]});await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq','99887');await ctr.waitForTimeout(200);await ctr.click('#awCl [data-pick="9988776655"]');await ctr.click('#awCS .p');
+ await ctr.bringToFront();await ctr.evaluate(()=>{window.__shared=[]});await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq','99887');await ctr.waitForTimeout(200);await ctr.click('#awCl [data-pick="9988776655"]');
  await line(180);await ctr.evaluate(()=>window.__AE_POS.get('finalizeAndSaveBill')('GPAY'));await ctr.waitForTimeout(1500);
  const bt='₹'+(await CG('syncedBills'))[0].totalAmount.toLocaleString('en-IN');{const t=await ctr.textContent('#awSend');assert(t.includes('Meera Patel')&&t.includes(bt),'send bar: '+t);assert((await ctr.getAttribute('#awSend a','href')).startsWith('https://wa.me/919988776655?text='),'WhatsApp text to their number')}
  await ctr.click('#awSend [data-s=pdf]');await ctr.waitForTimeout(800);{const x=await ctr.evaluate(()=>window.__shared);assert(x.length===1&&x[0].h==='%PDF-'&&/bill/.test(x[0].n)&&x[0].x.includes('Total '+bt),'bill PDF: '+JSON.stringify(x))}
@@ -269,7 +269,7 @@ console.log('app customer at the counter ok');
 {await ctr.bringToFront();await ctr.evaluate(()=>{window.__AE_POS.set('activeCart',[]);window.__AE_POS.get('renderActiveReceipt')()});assert(await ctr.$('#posBottomActionBar #awChitBtn'),'CHITTHI button in the payment bar');
  const due=async p=>(await CG('creditLedger')).filter(c=>c.customerPhone===p).reduce((s,c)=>s+c.remainingAmount,0);const due0=await due('9000011122');
  /* their own rate shows while billing */
- await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq','90000');await ctr.waitForTimeout(200);await ctr.click('#awCl [data-pick="9000011122"]');await ctr.click('#awCS .p');
+ await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq','90000');await ctr.waitForTimeout(200);await ctr.click('#awCl [data-pick="9000011122"]');
  await ctr.click('.fruit-cat-btn[data-fruit="KIWI"]');await ctr.waitForTimeout(200);await ctr.click('.subcol-btn[data-subcol="KV-GREEN"]');await ctr.waitForTimeout(1000);{const t=await ctr.textContent('#awRate');assert(t.includes("Ravi's rate"),'their rate hint: '+t)}
  await line(100);await line(60);await ctr.click('#awChitBtn');await ctr.waitForTimeout(1600);
  assert(!await ctr.$('#ws'),'no extra screen: saved in one tap');assert.equal(Math.round(await due('9000011122')-due0),160,'all 160 on their account');assert.equal((await CG('activeCart')).length,0,'bill cleared');
@@ -277,13 +277,13 @@ console.log('app customer at the counter ok');
  await ctr.evaluate(()=>{window.__shared=[];navigator.canShare=()=>true;navigator.share=async o=>{window.__shared.push({n:o.files[0].name,x:o.text})}});await ctr.click('#awSend [data-s=pdf]');await ctr.waitForTimeout(800);{const x=await ctr.evaluate(()=>window.__shared);assert(x.length===1&&/chitthi/.test(x[0].n)&&x[0].x.includes('Your balance now'),'chitthi PDF: '+JSON.stringify(x))}
  assert((await ctr.textContent('#awCust')).includes('Add customer'),'customer cleared after the chitthi');
  /* no customer chosen: asks whose chitthi, then saves */
- await line(70);await ctr.click('#awChitBtn');await ctr.waitForTimeout(300);assert((await ctr.textContent('#awCS h3')).includes('Whose chitthi'),'asks for the customer');await ctr.fill('#awCq','90000');await ctr.waitForTimeout(200);await ctr.click('#awCl [data-pick="9000011122"]');await ctr.click('#awCS .p');await ctr.waitForTimeout(1800);
+ await line(70);await ctr.click('#awChitBtn');await ctr.waitForTimeout(300);assert((await ctr.textContent('#awCS h3')).includes('Whose chitthi'),'asks for the customer');await ctr.fill('#awCq','90000');await ctr.waitForTimeout(200);await ctr.click('#awCl [data-pick="9000011122"]');await ctr.waitForTimeout(1800);
  assert.equal(Math.round(await due('9000011122')-due0),230,'second chitthi saved after choosing');assert.equal((await CG('activeCart')).length,0);
  /* a customer not on the wholesale list: added once, then saved */
  await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCp','9000022233');await ctr.fill('#awCn','Hotel Sagar');await ctr.click('#awCS .p');await line(90);await ctr.click('#awChitBtn');await ctr.waitForTimeout(300);
  assert((await ctr.textContent('#awCS')).includes('Add Hotel Sagar to wholesale'),'asks to add them');await ctr.fill('#awWf','Sagar Hotels');await ctr.click('#awCS .p');await ctr.waitForTimeout(2000);
  d=await sdb();assert(d['wholesale/9000022233']&&d['wholesale/9000022233'].firm==='Sagar Hotels','on the wholesale list');assert.equal(await due('9000022233'),90,'Hotel Sagar owes 90');assert.equal((await CG('activeCart')).length,0);
- await line(40);await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq','Sagar');await ctr.waitForTimeout(200);await ctr.click('#awCl [data-pick="9000022233"]');await ctr.click('#awCS .p');await ctr.click('#awChitBtn');await ctr.waitForTimeout(1600);assert.equal(await due('9000022233'),130,'next time: one tap');
+ await line(40);await ctr.click('#awCust [data-cc=add]');await ctr.fill('#awCq','Sagar');await ctr.waitForTimeout(200);await ctr.click('#awCl [data-pick="9000022233"]');await ctr.click('#awChitBtn');await ctr.waitForTimeout(1600);assert.equal(await due('9000022233'),130,'next time: one tap');
  /* nothing on the bill: opens Wholesale */
  await ctr.click('#awChitBtn');await ctr.waitForTimeout(300);assert(await ctr.$('#ws'),'empty bill: Wholesale');await ctr.click('#ws [data-a=close]');
  console.log('CHITTHI button from the bill ok')}

@@ -175,7 +175,7 @@ Typing a price switches the fruit back to typed. Changes are logged in `private/
   adds these visits as `src:'Counter'`, so walk-ins appear in Customers, Groups and Reorder.
   App customers at the counter: typing a full number looks it up with `ccApp()` (one `customers/{phone}` get; the rules let
   the counter `get` one customer, never list). They show as "App" / "has the app". Search by NAME uses `dir/{phone}` = {n, at} (name only): the customer app writes its
-  own entry (`saveMe`), the owner app fills in older customers (`dirFill()`), and both apps listen to it (`CC.app`).
+  own entry (`saveMe`), the owner app fills in older customers (`dirFill()`), and both apps listen to it (`CC.app`). Tapping a name in the list puts them on the bill at once; the form button only adds a new customer.
   Counter visits stay true to the bills: deleting a bill or line at the POS (`executeDeletionOfBillOrLine`, wrapped) fixes
   the visit (`ccFix`); the owner app checks visits against loaded bills (`ccBills`/`ccBillOf`: bill total, dropped if deleted
   on a past day that is loaded). A visit's total is the bill's `totalAmount` (discounts included).
