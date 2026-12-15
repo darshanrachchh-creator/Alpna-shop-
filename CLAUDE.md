@@ -140,7 +140,7 @@ Regular wholesale customers ("chitthi" buyers) with their own rates, on credit. 
   `www/` by both APK workflows; `pos/vendor/` here). The bill PDF works on a POS not linked to the shop (`live` may be null).
 - iPhone (`IOS`): `navigator.share` gets the PDF alone, no text: WhatsApp on iOS drops a file sent with a message
   (capacitor-plugins #1418, #1521). Android: PDF + message.
-- APK signing: both POS repo workflows use the secret `ANDROID_KEYSTORE_B64` (a fixed debug keystore) so each new APK
+- APK signing: both POS repo workflows and `customer-apk.yml` here use the secret `ANDROID_KEYSTORE_B64` (a fixed debug keystore) so each new APK
   installs over the old one; without it every build gets a random key (uninstall needed, phone data lost).
 - Any customer can be made wholesale: "Make wholesale" on their Customers page, or pick them in the Wholesale "+ Add" form.
 - Wholesale rate per fruit (Prices tab, private): `private/wsrates` {key: rate}. Order of rates: their own fixed rate,

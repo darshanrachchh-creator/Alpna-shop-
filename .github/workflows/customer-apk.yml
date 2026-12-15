@@ -26,6 +26,12 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
+      - name: Same signing key every build (so a new APK installs over the old one)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > ~/.android/debug.keystore; echo "ANDROID_USER_HOME=$HOME/.android" >> $GITHUB_ENV; echo "::notice::fixed signing key"; else echo "::warning::No ANDROID_KEYSTORE_B64 secret: this APK gets a new random key and will not install over the old one"; fi
       - name: Compile Debug APK
         working-directory: apps/customer/android
         run: |
@@ -36,3 +42,7 @@ jobs:
         with:
           name: Alpna-Fruit-Customer-APK
           path: apps/customer/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Show the signing key
+        run: |
+          AS=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          echo "::notice::$($AS verify --print-certs apps/customer/android/app/build/outputs/apk/debug/app-debug.apk | grep SHA-256 | head -1)"
