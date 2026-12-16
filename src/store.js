@@ -39,12 +39,13 @@ addEventListener('popstate', e => { depth = Math.max(0, depth - 1); const a = (e
 let tt; export const toast = m => { clearTimeout(tt); set({ toast:m }); tt = setTimeout(() => set({ toast:null }), 2400) };
 
 /* ---------- catalogue ---------- */
+const guessOf = c => { const g = window.guessFruit && window.guessFruit(c); return g && IMG[g.k] ? g : null };
 const tidy = s => { s = String(s).replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1) };
 /* a quick sale keeps the normal price in 'was' and ends by itself after 'until' */
 const priceOf = it => Number(it.was) > 0 && it.until && it.until < iso(0) ? Number(it.was) : Number(it.p) || 0;
 /* a wholesale customer's own rate (set by the shop): a fixed rate, or a discount off the shop price, never above it. No deals on top. */
 const wsRate = (key, b) => { const w = S.ws; if (!w || !(b > 0)) return 0; const f = w.r && Number(w.r[key]) > 0 ? Math.round(Number(w.r[key]) * 100) / 100 : Number(w.pct) > 0 ? Math.round(b * (1 - Math.min(50, Number(w.pct)) / 100)) : b; return Math.min(b, f) };
-function info(key, it) { const f = FRUITS[it.f] || { n:tidy(it.f), g:'', c:'daily', k:'mixfruit', s:{} }, s = f.s[it.s] || [tidy(it.s)], shop = priceOf(it), wr = wsRate(key, shop), price = wr || shop, sale = !wr && Number(it.was) > price;
+function info(key, it) { const f = FRUITS[it.f] || guessOf(it.f) || { n:tidy(it.f), g:'', c:'daily', k:'mixfruit', s:{} }, s = f.s[it.s] || (FRUITS[it.f] && guessOf(it.s) ? [tidy(it.s), guessOf(it.s).k] : [tidy(it.s)]), shop = priceOf(it), wr = wsRate(key, shop), price = wr || shop, sale = !wr && Number(it.was) > price;
   const d = !wr && it.d && Number(it.d.b) > 0 && Number(it.d.g) > 0 ? { b:Number(it.d.b), g:Number(it.d.g) } : null;
   const name = it.n || s[0]; return { key, fruit:it.f, f, sub:it.s, name, full: name.indexOf(f.n) === 0 || f.n.indexOf(name) === 0 ? name : f.n + ', ' + name, kind:s[1] || f.k, unit:it.u || 'Kg', price, was:sale ? Number(it.was) : 0, until:sale ? String(it.until || '') : '', deal:d, ws:wr > 0 && wr < shop ? shop : 0, stock:typeof it.st === 'number' ? it.st : null, ph:it.ph || 0, mn:Number(it.mn) || 0 } }
 /* the shop sets each fruit to Always, Hidden or Auto; Auto fruit shows only while the shop's stock for it is above 0 */

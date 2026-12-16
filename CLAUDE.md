@@ -80,6 +80,7 @@ npm run previews       # backend preview + linked demo
 npm run check-totals   # "independent totals match"
 npm run check-linked   # "LINKED OK"
 npm run check-all      # "ALL THREE LINKED OK": customer app + the real POS with its backend (previews/all)
+npm run check-guess    # "GUESS OK": a new POS fruit gets the right picture
 npm run check-pdf      # "PDF OK": bill PDF with no internet, POS not linked, iPhone vs Android share
 npm run check-sweep    # clicks every screen of the three linked apps at 360 px and 1280 px: "errors 0"
 npm run check-rules    # firestore.rules in Google's Firestore emulator (needs Java): 63 "ok" lines (58 shop + 5 for billing.rules), no FAIL
@@ -157,6 +158,20 @@ Regular wholesale customers ("chitthi" buyers) with their own rates, on credit. 
 - Any customer can be made wholesale: "Make wholesale" on their Customers page, or pick them in the Wholesale "+ Add" form.
 - Wholesale rate per fruit (Prices tab, private): `private/wsrates` {key: rate}. Order of rates: their own fixed rate,
   then this list (`lrate`), then their discount. `wpub` merges the list into each `rates/{phone}.r`; changing it republishes all.
+
+## Fruit pictures (POS buttons and new fruit)
+
+- 74 pictures (`assets/img`, 800 px) and shelf sprites (`assets/spr`), all drawn by `art/` (`fruits.js` holds each fruit's
+  3D recipe; `cd art && node render.js 800 KEY` and `node sprite.js 480 KEY` write PNGs to `assets/raw/`, then save them as WebP).
+  Ready before they are sold: lemon, pomelo, nectarine, totapuri, rajapuri, papaya, coconut, jamun, ber, amla, raspberry,
+  blackberry, mulberry, jackfruit.
+- `GUESS` in `src/names.js`: a word in a POS fruit's code -> name, Gujarati, shelf, picture, for fruit not in `FRUITS`
+  (longer names first: PINEAPPLE before APPLE, MANGOSTEEN before MANGO). The shop uses it in `info()` (`guessOf`);
+  `npm run check-guess` tests it.
+- POS (block, both looks): every fruit button shows its picture, plain name, Gujarati name and the POS code small
+  (`fpCats`), sub-columns a small picture and plain name (`fpSubs`), a pop when picked. Data `FPX` sits between
+  `/*FRUITPICS*/` markers, written by `tools/posfruit.py` (run by `npm run build`: 112 px pictures inlined, works offline).
+  Bills, stock and search still use the POS codes.
 
 ## Prices: Auto / Always / Hidden
 

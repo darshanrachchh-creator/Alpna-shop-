@@ -11,6 +11,7 @@
     "check-all": "node tests/linkall.js",
     "check-rules": "cd tests/rules && npm i --no-audit --no-fund --legacy-peer-deps && npx firebase emulators:exec --only firestore --project demo-alpna \"node rules.test.js\"",
     "check-pdf": "node tests/pdf.js",
+    "check-guess": "node tests/guess.js",
     "check-sweep": "python3 tests/mkall.py && node tests/sweep.js"
   },
   "devDependencies": {

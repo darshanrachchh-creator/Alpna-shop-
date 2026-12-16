@@ -129,4 +129,25 @@ F.mixfruit={map:apple('vec3(-.62,-.4,.1)','.68','.25','.1')+`{vec3 q=p-vec3(.55,
  col:`if(id<2.){float b=fbm(p*3.);c=mix(vec3(.9,.55,.2),vec3(.75,.06,.08),smoothstep(.2,.5,b));ro=.2;}else if(id<3.5){c=vec3(.3,.2,.1);ro=.8;}else if(id<4.5){c=vec3(.98,.5,.06);ro=.35;ss=.25;}else if(id<5.5){c=mix(vec3(.98,.72,.1),vec3(.85,.7,.2),fbm(p*2.));ro=.33;ss=.3;}else{c=vec3(.13,.05,.16);ro=.22;ss=.4;}`};
 F.juice={map:`{vec3 q=p-vec3(0.,-.1,0.);float rr=length(q.xz);float R=.5+.1*(q.y+.9)/1.8;float g=max(abs(rr-R)-.03,abs(q.y)-.9);g=min(g,max(rr-R,abs(q.y+.84)-.06));float j=max(rr-R+.028,max(q.y-.62,-q.y-.8));U(g*.9,q.y>.62?7.:1.);U(j*.9,2.);vec3 s=L(q-vec3(.1,.35,0.),0.,0.,-.22);U(max(abs(length(s.xz)-.045)-.012,abs(s.y)-1.02)*.8,3.);vec3 w=L(q-vec3(-.5,.86,.2),.5,1.3,.2);U(max(length(w.xz)-.36,abs(w.y)-.045)*.9,4.);}`,
  col:`if(id<1.5||(id<2.5)){c=mix(vec3(.97,.42,.04),vec3(1.,.66,.1),smoothstep(-.9,.6,p.y));ro=.06;ss=.8;}else if(id<3.5){c=vec3(.36,.07,.22);ro=.3;}else if(id<5.){vec3 q=p-vec3(0.,-.1,0.);vec3 w=L(q-vec3(-.5,.86,.2),.5,1.3,.2);float rr=length(w.xz)/.36;float a=atan(w.z,w.x);c=mix(vec3(.99,.93,.8),vec3(1.,.55,.08),smoothstep(.1,.2,abs(sin(a*4.)))*smoothstep(.84,.8,rr));c=mix(c,vec3(.97,.48,.05),smoothstep(.92,.95,rr));ro=.25;ss=.5;}else{c=vec3(.93,.95,.94);ro=.05;}`};
+
+/* more fruit, ready for when the shop adds them */
+F.lemon=citrusF('vec3(.97,.84,.12)','vec3(.99,.93,.5)',1.22);
+F.pomelo=citrusF('vec3(.72,.8,.28)','vec3(.98,.62,.56)',.94);
+F.nectarine=plumF('vec3(.78,.08,.1)','vec3(.98,.68,.18)',0,0);
+F.totapuri=mango('vec3(.62,.74,.16)','vec3(.92,.74,.18)',1.28);
+F.rajapuri=mango('vec3(.9,.78,.22)','vec3(.55,.68,.18)',.92);
+const pap='ell(q*vec3(1.+.12*q.y,1.,1.+.12*q.y),vec3(.62,1.,.62))';
+F.papaya={map:`{vec3 q=L(p-vec3(-.55,-.1,-.5),.3,.1,.5);float d=${pap};d+=.012*cos(atan(q.z,q.x)*5.);U(d*.75,1.);}{vec3 q=L(p-vec3(.6,-.25,.55),-.3,-.22,-.1)*1.2;float d=${pap};float cav=ell(q-vec3(0,.12,0),vec3(.24,.55,.3));float b=max(d,q.z);b=max(b,-cav);U(b*.6,q.z>-.012?2.:1.);if(cav<.03){vec3 v=vor(q*13.);float se=max(cav+.01,length(q-vec3(0,.12,-.06))-.6)-.0;se=max(q.z+.08-.07*sqrt(max(0.,1.-v.x*3.)),cav-.02);U(se*.6,4.);}}`,
+ col:`if(id<1.5){vec3 q=L(p-vec3(-.55,-.1,-.5),.3,.1,.5);c=mix(vec3(.3,.55,.12),vec3(.97,.66,.12),smoothstep(-.6,.7,q.y+.3*fbm(q*3.)));ro=.3;ss=.2;}else if(id<3.){vec3 q=L(p-vec3(.6,-.25,.55),-.3,-.22,-.1)*1.2;float d=${pap};c=mix(vec3(.98,.42,.1),vec3(.99,.56,.2),fbm(q*5.));c=mix(c,vec3(.97,.8,.4),smoothstep(-.06,-.02,d));c=mix(c,vec3(.4,.6,.15),smoothstep(-.015,-.004,d));ro=.3;ss=.6;}else{c=mix(vec3(.03,.025,.02),vec3(.16,.12,.08),fbm(p*20.));ro=.12;}`};
+F.coconut={map:`{vec3 q=L(p-vec3(0.,-.1,0.),.4,.25,-.2);float a=atan(q.z,q.x);float d=ell(q,vec3(.85,1.02,.85));d+=.035*pow(abs(cos(a*1.5)),3.)*smoothstep(-.4,.9,q.y);d=smin(d,length(q-vec3(0,.98,0))-.16,.35);U(d*.7,1.);}`,
+ col:`vec3 q=L(p-vec3(0.,-.1,0.),.4,.25,-.2);c=mix(vec3(.24,.5,.1),vec3(.48,.68,.2),fbm(q*3.));c=mix(c,vec3(.82,.76,.4),smoothstep(.82,1.1,q.y));c*=.92+.12*noise(q*30.);ro=.3;ss=.15;`};
+F.jamun=pileF(.4,`float d=ell(q,vec3(.29,.4,.29));U(d*.8,1.);`,`float b=fbm(p*3.);c=mix(vec3(.12,.03,.12),vec3(.3,.08,.26),b);c=mix(c,vec3(.45,.42,.55),.25*smoothstep(.45,.75,fbm(p*6.+3.)));ro=.12;ss=.3;`);
+F.ber=pileF(.4,`float d=ell(q,vec3(.34,.37,.34))+.004*noise(q*30.);U(d*.85,1.);`,`float b=fbm(p*2.5);c=mix(vec3(.66,.74,.2),vec3(.72,.36,.14),smoothstep(.45,.75,b));ro=.25;ss=.35;`);
+F.amla=pileF(.4,`float a=atan(q.z,q.x);float d=length(q)-.35+.008*abs(sin(a*3.));U(d*.85,1.);`,`float a=atan(p.z,p.x);c=mix(vec3(.62,.76,.32),vec3(.78,.86,.45),fbm(p*3.));c*=.92+.1*smoothstep(.9,1.,abs(cos(a*9.)));ro=.25;ss=.65;`);
+const drupe=(sy,a,b)=>pileF(.4,`vec3 v=vor(q*vec3(8.5,${(8.5/sy).toFixed(1)},8.5));float d=ell(q,vec3(.23,${(.23*sy).toFixed(2)},.23));d-=.075*sqrt(max(0.,1.-v.x*1.5));U(d*.5,1.);`,`vec3 vv=vor(p*8.5);c=mix(${a},${b},smoothstep(.0,.5,vv.x));ro=.3;ss=.55;`);
+F.raspberry=drupe(1.15,'vec3(.9,.18,.3)','vec3(.62,.03,.12)');
+F.blackberry=drupe(1.3,'vec3(.25,.12,.3)','vec3(.04,.02,.05)');
+F.mulberry=drupe(1.75,'vec3(.4,.08,.2)','vec3(.1,.02,.06)');
+F.jackfruit={map:`{vec3 q=L(p-vec3(0.,-.12,0.),.4,.2,1.3);float d0=ell(q,vec3(.72,1.12,.72));vec3 v=vor(q*vec3(9.,9.,9.));float d=d0-.035*smoothstep(.45,.0,v.x);U(d*.55,1.);U(cap(q,vec3(0,1.05,0),vec3(.04,1.32,0),.07),3.);}`,
+ col:`if(id<2.){vec3 q=L(p-vec3(0.,-.12,0.),.4,.2,1.3);vec3 v=vor(q*9.);c=mix(vec3(.46,.58,.16),vec3(.7,.7,.25),fbm(q*2.5));c=mix(c*.7,c,smoothstep(.05,.3,v.x));ro=.6;ss=.15;}else{c=vec3(.4,.32,.15);ro=.8;}`};
 if(typeof module!=='undefined')module.exports={F};
