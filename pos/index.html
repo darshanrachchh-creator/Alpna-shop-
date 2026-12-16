@@ -8544,6 +8544,63 @@ html.owner #ws [data-a=close]{display:none}html.owner #toastContainer{z-index:95
 #awCl b{display:block;font-weight:650}#awCl span,#awCl p{font-size:12.5px;color:#5F5C70;margin:4px 0}
 #awCS .nt{font-size:12.5px;color:#5F5C70;margin:10px 0 0}#awCS .er{color:#9B1731;font-size:13.5px;margin:6px 0 0;min-height:1em}
 #awCS .ft{display:flex;gap:8px;margin-top:10px}#awCS .ft button{flex:1;min-height:46px;border-radius:11px;font:600 15px Inter,system-ui,sans-serif;border:1px solid #DCD3BC;background:#fff;color:#12172E;cursor:pointer}#awCS .ft .p{background:#0C1845;border-color:#0C1845;color:#F1D893}
+
+/* ---- tidy billing screen: one clean line per job, nothing overlapping (style only) ---- */
+/* receipt header: number, staff, then GST / C/N / CLEAR on one line */
+html.aw #receiptCard>div:first-child{gap:8px!important;min-height:40px}
+html.aw #receiptCard>div:first-child>div:first-child{min-width:0;flex:1 1 auto;overflow:hidden}
+html.aw #receiptCard>div:first-child .text-blue-200,html.aw #receiptRoleTag{display:none!important}
+html.aw #nextReceiptNoLabel{font-size:12px;letter-spacing:.02em;color:#F3D77A}
+html.aw #nextReceiptNoLabel{flex:0 0 auto}
+html.aw body.term #receiptClerkLabel{display:none}
+html.aw #receiptClerkLabel{color:#fff!important;opacity:.8;font-size:11px;font-weight:700!important}
+html.aw #receiptCard>div:first-child>div:last-child{gap:4px!important}
+html.aw #receiptCard>div:first-child{padding-left:10px!important;padding-right:8px!important}
+html.aw #toggleGstBtn,html.aw #toggleRefundBtn,html.aw #clearCartBtn{padding:4px 6px!important;border-radius:999px!important;font-size:10.5px!important;line-height:1.2}
+/* bill table header: plain labels */
+html.aw #receiptCard .grid-cols-12 .text-indigo-600{display:none}
+html.aw #receiptCard .grid-cols-12{letter-spacing:.04em;color:#6B6F80!important}
+/* voice entry: one compact row instead of a big box */
+html.aw #voiceEntryBlock{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px}
+html.aw #voiceEntryBlock>*{margin:0!important}
+html.aw #voiceBillBtn{width:auto!important;flex:0 0 auto;padding:7px 14px!important;font-size:13px!important;border-radius:999px!important;min-height:0!important}
+html.aw #voiceBillBtn.listening{flex:1 1 100%}
+html.aw #voiceEntryBlock .ae-lang-row{flex:1 1 auto;margin:0!important;gap:4px}
+html.aw #voiceEntryBlock .ae-lang-chip{padding:4px 9px;font-size:10.5px}
+html.aw #voiceEntryBlock .ae-lang-hint{display:none!important}
+html.aw #voiceStatus{flex:1 1 100%;font-size:10.5px!important;color:#8A8E9C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0!important}
+/* the fruit -> sub-column path: one slim line */
+html.aw #builderHeaderRow{flex-wrap:nowrap!important;padding:2px 0;border-top:1px solid #EDE6D4;border-bottom:1px solid #EDE6D4}
+html.aw #builderHeaderRow>div:first-child{min-width:0;overflow:hidden;flex-wrap:nowrap}
+html.aw #builderHeaderRow>div:first-child>span:first-child{display:none}
+html.aw #builderHeaderRow>div:first-child{flex:1 1 auto}
+html.aw #builderFruitBadge,html.aw #builderSubColBadge{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;border-radius:999px!important;padding:3px 10px!important;font-size:11px}
+html.aw #builderFruitBadge{flex:0 0 auto}html.aw #builderSubColBadge{flex:0 1 auto}
+html.aw #builderHeaderRow>div:first-child>span:nth-child(3){color:#C9A227}
+html.aw #builderHeaderRow>div:last-child{flex:0 0 auto}
+html.aw #posBackBtn{padding:5px 12px!important;border-radius:999px!important;font-size:12px!important;min-height:0!important}
+html.aw #resetBuilderBtn{padding:5px 8px!important}
+/* step titles: same quiet style everywhere */
+html.aw #fruitPickerCard>div:first-child>span,html.aw #subColumnSection>div:first-child>span,html.aw #qtyRateSection label{letter-spacing:.06em!important;color:#6B6F80!important;font-size:10.5px!important}
+/* units: one row that scrolls sideways (frees two rows for the keypad) */
+html.aw #unitPillsContainer{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+html.aw #unitPillsContainer::-webkit-scrollbar{display:none}
+html.aw #unitPillsContainer .unit-pill-btn{flex:0 0 auto;border-radius:999px!important}
+/* bill totals: small figures on the left, the TOTAL big on the right */
+html.aw #receiptCard>.border-t-2.grid{grid-template-columns:1fr auto!important;row-gap:2px!important;column-gap:10px!important;padding:8px 12px!important}
+html.aw #receiptCard>.border-t-2.grid>div{text-align:left!important;font-size:11px!important;white-space:nowrap}
+html.aw #receiptCard>.border-t-2.grid>div:last-child{grid-column:2;grid-row:1/4;text-align:right!important;align-self:center}
+html.aw #receiptCard>.border-t-2.grid>div:last-child>span:first-child{display:block;font-size:10px!important;letter-spacing:.08em}
+html.aw #receiptCard>.border-t-2.grid>div:last-child .mono{font-size:26px!important;line-height:1.1}
+/* recent / pending bills: title, then a small note under it */
+html.aw #staffCounterMiniCard>div:first-child{flex-wrap:wrap!important;row-gap:0!important}
+html.aw #staffCounterMiniCard>div:first-child>span:first-child{flex:1 1 100%}
+html.aw #staffCounterMiniCard>div:first-child>span:last-child{flex:1 1 100%;text-align:left!important;font-size:10.5px!important;color:#8A8E9C!important}
+/* tablet / counter screen */
+html.aw body.term #voiceEntryBlock{padding:6px 8px!important}
+html.aw body.term #builderHeaderRow{border:1px solid #E3DCCB!important;padding:5px 8px!important}
+html.aw body.term #qtyRateSection{gap:8px!important}
+html.aw body.term #staffCounterMiniCard>div:first-child{align-items:center}
 </style>
 <script>try{if(window.ALPNA_APP==='owner'||localStorage.getItem('alpna_pos_look')!=='classic')document.documentElement.classList.add('aw')}catch(e){document.documentElement.classList.add('aw')}if(window.ALPNA_APP==='owner')document.documentElement.classList.add('owner')</script>
 <style id="webShopStyles">

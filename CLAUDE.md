@@ -175,6 +175,9 @@ Typing a price switches the fruit back to typed. Changes are logged in `private/
   on the POS, 🛍️ → "Look on this phone" stores `alpna_pos_look=classic` per phone to switch it off (the owner app is always new).
 - The new look also lays the POS out like the backend (all CSS under `html.aw`, same ids and buttons): navy top bar,
   gold-underlined tabs, white sheets, chip-style units, light keypad; on a phone the header shrinks to icons.
+- **Tidy billing screen** (end of `posLook`, style only): one-line receipt header (number, staff, GST · C/N · CLEAR; role tag
+  hidden), totals with TOTAL big on the right, voice entry as one compact row (hint hidden), the fruit → sub-column path on one
+  slim line ("ACTIVE ENTRY" hidden), units in one sideways-scrolling row so the counter keypad fits, quiet step titles.
 - **At the counter** (`cbar()`, `rhint()` in the block, new look only): a strip under the top bar (`#awBar`) replaces the
   POS alert banners: today's takings (admin), new online orders, to prepare, ready, tomorrow, running low / sold out,
   credit owed; a tap opens the POS tab (online orders: a note to use the owner app). While billing, chips under the
