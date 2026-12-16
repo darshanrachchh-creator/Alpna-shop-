@@ -16,7 +16,7 @@ it until switch day. Nothing carries over; how old credit dues move is still to 
    `.github/workflows/customer-apk.yml` (Capacitor wrapper in `apps/customer/`, appId `com.alpnafruit.shop`).
 2. **POS** (counter, billing): the live POS repo `index.html`, APK `com.alpnafruit.reworked` (old live app: `com.alpnafruit.pos`). Keeps billing plus the counter
    helpers (strip, rate hints, Add customer). Its 🛍️ button only links it to the shop: shop config + the **counter login**
-   (a second shop user, UID in `firestore.rules` as `PASTE_COUNTER_UID_HERE`) and this phone's look. All day it sends
+   (a second shop user, `counter@alpnafruit.in`, UID in `firestore.rules` `counter()`) and this phone's look. All day it sends
    stock to `shop/stock` and moves accepted orders along. No backend inside, except **Wholesale**: the link sheet's
    "📒 Wholesale and chitthi" (or a wholesale customer's "📒 Chitthi" in the Add customer row, or the strip's past-due chip)
    opens `openWs()`: the backend panel locked to the Wholesale tab (`PWS`, no bottom bar), behind the POS admin password.

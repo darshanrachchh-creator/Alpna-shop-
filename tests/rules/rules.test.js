@@ -1,5 +1,5 @@
 const fs=require('fs'),{initializeTestEnvironment,assertSucceeds:ok,assertFails:no}=require('@firebase/rules-unit-testing');
-const rules=fs.readFileSync(require('path').join(__dirname,'../../firestore.rules'),'utf8').replace('PASTE_OWNER_UID_HERE','own').replace('PASTE_COUNTER_UID_HERE','ctr');
+const rules=fs.readFileSync(require('path').join(__dirname,'../../firestore.rules'),'utf8').replace(/(function owner\(\)[^']*')[^']*'/,"$1own'").replace(/(function counter\(\)[^']*')[^']*'/,"$1ctr'");
 (async()=>{const env=await initializeTestEnvironment({projectId:'demo-alpna',firestore:{rules,host:'127.0.0.1',port:8181}});
  const P='9876543210',Q='9988776655';
  await env.withSecurityRulesDisabled(async c=>{const d=c.firestore();await d.doc('customers/'+Q).set({phone:Q,name:'Other',address:'x',claimed:2});await d.doc('orders/o1').set({phone:P,status:'ACCEPTED',total:100,uid:'u1'});await d.doc('orders/o2').set({phone:P,status:'NEW',total:100,uid:'u1'});await d.doc('orders/o3').set({phone:Q,status:'READY',total:50,uid:'u2'})});

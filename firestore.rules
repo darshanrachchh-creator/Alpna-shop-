@@ -2,10 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Paste your owner UID here (Firebase > Authentication > Users > User UID)
-    function owner() { return request.auth != null && request.auth.uid == 'PASTE_OWNER_UID_HERE'; }
+    function owner() { return request.auth != null && request.auth.uid == '2hhun2uxRebAulv2u5WALoNR0j53'; }
     // The shop's counter POS signs in with its own login (make a second user, paste its User UID here).
     // It sends stock, moves accepted orders along, looks up one customer by number and (POS admin) makes chitthis: never prices or costs.
-    function counter() { return request.auth != null && request.auth.uid == 'PASTE_COUNTER_UID_HERE'; }
+    function counter() { return request.auth != null && request.auth.uid == 'u285BbtZE2M8vAsWdPW3Q8cltly2'; }
 
     // A customer login looks like 9876543210-0@example.com : phone number, then PIN version.
     // When you reset a PIN the version changes, and the old login stops working.
