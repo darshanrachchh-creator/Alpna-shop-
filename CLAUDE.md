@@ -32,6 +32,11 @@ it until switch day. Nothing carries over; how old credit dues move is still to 
    with the billing cloud. In the POS repo `tools/make_owner.py` writes `owner.html` (commit it; GitHub Pages serves it for
    the iPhone) and `.github/workflows/build-owner-apk.yml` builds the APK `com.alpnafruit.owner`.
    Owner-only work (accept orders, auto prices, quick sales ending, wholesale, private data) runs only in the owner app.
+   **Two apps to hand out (owner's choice):** the customer app, and the POS with the backend inside. On the POS, 🛍️ →
+   "🔒 Open owner backend" (admin password needed to open the sheet) sets `sessionStorage.alpna_mode='owner'` and reloads as the
+   owner app (`window.ALPNA_SW=1`, header button "← Billing" goes back). That mode uses its own Firebase app name
+   `webshop-owner`, so the owner signs in with the OWNER login there while the counter login stays on the POS side.
+   The owner.html / owner APK still work for a phone that is only the owner's.
 - The block reads `OWN` (owner app) everywhere: `listen()` skips owner-only collections on the POS, `mirror()` writes
   `shop/stock` in both, `openPanel()` on the POS opens the link sheet (`lnkOpen()`/`lnk()`) instead.
 - The customer app takes stock from `shop/stock` over `shop/live` item `st` (`pubCat()` in `store.js`).
