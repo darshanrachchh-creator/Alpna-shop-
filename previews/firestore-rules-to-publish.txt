@@ -1,0 +1,114 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Paste your owner UID here (Firebase > Authentication > Users > User UID)
+    function owner() { return request.auth != null && request.auth.uid == '2hhun2uxRebAulv2u5WALoNR0j53'; }
+    // The shop's counter POS signs in with its own login (make a second user, paste its User UID here).
+    // It sends stock, moves accepted orders along, looks up one customer by number and (POS admin) makes chitthis: never prices or costs.
+    function counter() { return request.auth != null && request.auth.uid == 'u285BbtZE2M8vAsWdPW3Q8cltly2'; }
+
+    // A customer login looks like 9876543210-0@example.com : phone number, then PIN version.
+    // When you reset a PIN the version changes, and the old login stops working.
+    function pinPath(p) { return /databases/$(database)/documents/pins/$(p); }
+    function customer(p) {
+      return request.auth != null
+        && p is string && p.matches('[6-9][0-9]{9}')
+        && request.auth.token.email == p + '-' + (exists(pinPath(p)) ? string(get(pinPath(p)).data.v) : '0') + '@example.com';
+    }
+
+    match /shop/live   { allow read: if true; allow write: if owner(); }
+    // stock left of each fruit, from the POS: { m: { 'FRUIT::SUB': qty }, at }
+    match /shop/stock  { allow read: if true; allow write: if owner() || (counter()
+        && request.resource.data.keys().hasOnly(['m','at']) && request.resource.data.m is map); }
+    match /photos/{id} { allow read: if true; allow write: if owner(); }
+    // holds only a version number, never a PIN
+    match /pins/{phone} { allow get: if true; allow list, write: if owner(); }
+
+    // each customer sees and edits only their own details
+    // names for the counter's search: only a name per number (no address, no orders).
+    // Each customer writes their own; the shop (owner app) fills in the rest.
+    // the counter's customer list (walk-ins added at the POS, their visits). Kept here, not in the billing Firebase.
+    match /fruit_customers/{phone} {
+      allow read, write: if owner() || counter();
+    }
+    match /dir/{phone} {
+      allow read: if owner() || counter();
+      allow write: if owner() || (customer(phone) && request.resource.data.keys().hasOnly(['n','at'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 60);
+    }
+    match /customers/{phone} {
+      allow read: if owner() || customer(phone);
+      // the counter POS may look up ONE customer by their number (to put an app customer on a counter bill), never list them all
+      allow get: if counter();
+      function okData() { return request.resource.data.phone == phone
+        && request.resource.data.get('name', '').size() <= 60
+        && request.resource.data.get('address', '').size() <= 300
+        && request.resource.data.get('favs', []).size() <= 60; }
+      // 'ref' is the invite code of the friend who sent them; it can only be set when the number first joins
+      allow create: if owner() || (customer(phone) && okData()
+        && request.resource.data.keys().hasOnly(['phone','name','address','createdAtMs','lastSeenMs','favs','ref'])
+        && request.resource.data.get('ref', '').matches('(R[A-Z0-9]{5})?'));
+      // 'claimed' (rewards given), 'bonus' (petals from invites) and 'refOk' can only be changed by the owner
+      allow update: if owner() || (customer(phone) && okData()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone','name','address','createdAtMs','lastSeenMs','favs']));
+      allow delete: if owner();
+    }
+    // your costs, monthly goal, offer codes in plain words, message wording and who you messaged: never visible to customers
+    match /private/{id} { allow read, write: if owner();
+      // the POS (behind its admin password) makes chitthis: it reads the wholesale rate list, nothing else here
+      allow get: if counter() && id == 'wsrates'; }
+    // what a customer looked at and left in the crate. They can write their own, only you can read it.
+    match /activity/{id} {
+      allow read, delete: if owner();
+      allow create, update: if customer(request.resource.data.phone)
+        && id.matches(request.resource.data.phone + '_.*') && id.size() <= 40
+        && request.resource.data.keys().hasOnly(['phone','date','t','v','a','m','co','ord','cart'])
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && request.resource.data.v is map && request.resource.data.v.size() <= 40
+        && request.resource.data.a is map && request.resource.data.a.size() <= 60
+        && request.resource.data.m is list && request.resource.data.m.size() <= 10
+        && request.resource.data.cart is map && request.resource.data.cart.size() <= 150;
+    }
+    // bulk buyers (hotels, caterers, weddings): quotes, follow-up dates, notes. Only you.
+    // wholesale customers: details, payments and reminders, owner only
+    // the POS may add wholesale customers, set their rates and log chitthis and payments (behind the POS admin password);
+    // only you can remove one
+    match /wholesale/{id} { allow read, create, update: if owner() || counter(); allow delete: if owner(); }
+    // their rates, which the online shop shows to that one customer
+    match /rates/{phone} {
+      allow read: if owner() || counter() || customer(phone);
+      allow create, update: if owner() || counter();
+      allow delete: if owner();
+    }
+    match /leads/{id} { allow read, write: if owner(); }
+    // your private notes about customers
+    match /notes/{phone} { allow read, write: if owner(); }
+
+    match /orders/{id} {
+      allow read: if owner() || counter() || customer(resource.data.phone);
+      allow create: if customer(request.resource.data.phone)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'NEW'
+        && request.resource.data.keys().hasOnly(['uid','no','name','phone','mode','address','date','slot','note','fee','total','status','createdAtMs','items','cp','off','credit'])
+        // 'credit': a wholesale customer asks to pay later; the shop checks they are allowed
+        && request.resource.data.get('credit', false) is bool
+        // an offer code and its discount; the shop checks both again before accepting
+        && request.resource.data.get('cp', '') is string && request.resource.data.get('cp', '').size() <= 20
+        && request.resource.data.get('off', 0) is number && request.resource.data.get('off', 0) >= 0
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.createdAtMs is number
+        && request.resource.data.address is string && request.resource.data.address.size() <= 300
+        && request.resource.data.note is string && request.resource.data.note.size() <= 200
+        && request.resource.data.items is list && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= 60;
+      // customers can only cancel, and only before the shop accepts
+      allow update: if owner() || (customer(resource.data.phone) && resource.data.status == 'NEW'
+        && request.resource.data.status == 'CANCELLED'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']))
+        // the counter POS moves an accepted order along as it is packed, sent or cancelled
+        || (counter() && resource.data.status in ['ACCEPTED','READY']
+          && request.resource.data.status in ['ACCEPTED','READY','DONE','CANCELLED']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reason']));
+      allow delete: if owner();
+    }
+  }
+}

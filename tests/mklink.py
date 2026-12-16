@@ -23,7 +23,9 @@ h=rp(h,"persistLocalOrders:function(){}","persistLocalOrders:function(){},queueC
 open('previews/demo/backend.html','w').write(h)
 # ---- shop
 s=open('index.html').read()
-s=rp(s,'var SHOP_FIREBASE_CONFIG = null;','var SHOP_FIREBASE_CONFIG = {apiKey:"demo",projectId:"shop"};')
+import re
+s=re.sub(r'var SHOP_FIREBASE_CONFIG = [^;]*;','var SHOP_FIREBASE_CONFIG = {apiKey:"demo",projectId:"shop"};',s,count=1)
+assert 'apiKey:"demo"' in s
 s=rp(s,"<body><div id=\"app\">","<body><script>"+fk+";parent.postMessage({hello:1},'*');</script><div id=\"app\">")
 open('previews/demo/shop.html','w').write(s)
 open('previews/demo/index.html','w').write("""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alpna Shop and Backend, Linked</title>
@@ -39,3 +41,6 @@ const show=x=>{S.classList.toggle('off',x);B.classList.toggle('off',!x);$('n1').
 const T={NEW:'2. The order has reached your backend. Open it and tap Accept order.',ACCEPTED:'3. Accepted. The customer now sees Confirmed. Packing takes a few seconds in this demo.',READY:'4. Packed. The customer now sees Ready.',DONE:'5. Completed. It now counts in Insights and in the customer history.',CANCELLED:'The order was cancelled, and both sides show it.',DECLINED:'Declined. The customer can see that.'};
 addEventListener('message',e=>{const d=e.data;if(!d||(!d.ds&&!d.hello))return;if(e.source===S.contentWindow){if(d.hello){S.contentWindow.postMessage({ds:pub},'*');return}for(const k in d.ds){mine.add(k);if(k.startsWith('orders/')&&d.ds[k]){say(T[d.ds[k].status]||'');if(d.ds[k].status==='NEW'){$('bd').textContent=++n;$('bd').hidden=false}}}B.contentWindow.postMessage({ds:d.ds},'*')}
 else if(e.source===B.contentWindow&&d.ds){const o={};for(const k in d.ds){if(/^(shop|pins|photos)\\//.test(k)||k==='__users'||mine.has(k)){o[k]=d.ds[k];if(/^(shop|pins|photos)\\//.test(k)||k==='__users')pub[k]=d.ds[k];if(k.startsWith('orders/')&&d.ds[k])say(T[d.ds[k].status]||'')}}if(Object.keys(o).length)S.contentWindow.postMessage({ds:o},'*')}});}</script></body></html>""")
+# the POS's own copy of the PDF maker (used when cdnjs cannot be reached)
+import shutil
+shutil.copytree('pos/vendor', 'previews/demo/vendor', dirs_exist_ok=True)
