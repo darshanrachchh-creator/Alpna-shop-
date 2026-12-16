@@ -4,7 +4,7 @@ const { FRUITS, IMG, TINT, DEEP, BIG, SPR, WOOD } = window.ALPNA;
 export { FRUITS, IMG, BIG, SPR, WOOD };
 export const demo = !window.SHOP_FIREBASE_CONFIG;
 /* each shelf is its own place: name, chip name, chip fruit, ground colour */
-export const SHELVES = [['exotic','Exotic','Exotic','dragonred','#5E0A2C'],['daily','Everyday','Everyday','applekashmir',''],['berry','Berries & stone fruit','Berries','blueberry','#351452'],['mango','Mangoes','Mangoes','hafus','#063A2E'],['citrus','Citrus','Citrus','orange','#E5BC5F'],['date','Dates & figs','Dates','datemedjool','#3A0D14']];
+export const SHELVES = [['exotic','Exotic','Exotic','dragonred','#6B4256'],['daily','Everyday','Everyday','applekashmir',''],['berry','Berries & stone fruit','Berries','blueberry','#4D4A6B'],['mango','Mangoes','Mangoes','hafus','#3E5B49'],['citrus','Citrus','Citrus','orange','#E8D3A0'],['date','Dates & figs','Dates','datemedjool','#5B4337']];
 export const STATUS = { NEW:'Sent', ACCEPTED:'Confirmed', READY:'Ready', DONE:'Completed', CANCELLED:'Cancelled', DECLINED:'Not accepted' };
 const ORDER = ['ANAR','KIWI','APPLE','DRAGON','BLUE BERRY','HAFUS','GRAPES','AVACADO','STRAWBERRY','ORANGE','KHAREK','IMPORTED FRUITS','PEAR','KESAR','CHERRY','SITAFAL','PINEAPPLE','SANTRA','ANJIR','JAMFAI','PLUM','WATERMELON','MOSAMBI','LICHI','TETI','MALTA','PEACH','LALBAAG','CHIKU','BADAM','SHERONI','APRICOT','mix fruit','AMBLI','JUICE'];
 export const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
@@ -62,7 +62,7 @@ export const soldOut = p => maxOf(p) <= 0;
 export const unit = p => ({ Kg:'kg', Pcs:'pack', Kerat:'crate', Dabi:'small pack' })[p.unit] || String(p.unit).toLowerCase();
 export const qty = (q, p) => p.unit === 'Kg' ? (q < 1 ? Math.round(q * 1000) + ' g' : r2(q) + ' kg') : q + ' ' + unit(p) + (q > 1 && !/x$/.test(unit(p)) ? 's' : q > 1 ? 'es' : '');
 export const tint = p => TINT[p.kind] || '#DDE2D6';
-export const deep = p => DEEP[p.kind] || '#0C1845';
+export const deep = p => DEEP[p.kind] || '#26403F';
 export function groups() { const m = {}, out = []; items().forEach(p => { if (!m[p.fruit]) { m[p.fruit] = { f:p.f, fruit:p.fruit, list:[] }; out.push(m[p.fruit]) } m[p.fruit].list.push(p) });
   out.forEach(g => { g.list.sort((a, b) => (soldOut(a) - soldOut(b)) || ((a.unit !== 'Kg') - (b.unit !== 'Kg')) || a.price - b.price); g.out = g.list.every(soldOut); const same = g.list.filter(i => !soldOut(i) && i.unit === g.list[0].unit); g.low = same.length ? Math.min(...same.map(i => i.price)) : 0; g.many = g.list.filter(i => !soldOut(i)).length > 1; g.sale = g.list.some(i => i.was && !soldOut(i)); g.deal = g.list.some(i => i.deal && !soldOut(i)) });
   return out.sort((a, b) => (a.out - b.out) || ((ORDER.indexOf(a.fruit) + 1 || 99) - (ORDER.indexOf(b.fruit) + 1 || 99))) }

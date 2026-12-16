@@ -159,6 +159,13 @@ Regular wholesale customers ("chitthi" buyers) with their own rates, on credit. 
 - Wholesale rate per fruit (Prices tab, private): `private/wsrates` {key: rate}. Order of rates: their own fixed rate,
   then this list (`lrate`), then their discount. `wpub` merges the list into each `rates/{phone}.r`; changing it republishes all.
 
+## Customer app look
+
+- Soothing palette: deep sage `--jamun:#26403F`, gold lines, ivory paper; shelves dusty plum / lavender / sage / apricot / cocoa
+  (`SHELVES` in `store.js`), soft fruit tints and muted detail grounds (`tint`/`deep` in `build.py`).
+- Random each visit (`SEED`, `shuffle()` in `app.jsx`): the sign-in ring shows 8 different fruit (in stock first, one per
+  family) and the home slides 5 in-stock fruit (ones with a big picture, `BIG` in `build.py`, first).
+
 ## Fruit pictures (POS buttons and new fruit)
 
 - 74 pictures (`assets/img`, 800 px) and shelf sprites (`assets/spr`), all drawn by `art/` (`fruits.js` holds each fruit's
