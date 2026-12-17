@@ -193,6 +193,9 @@ Same check in the shop (`shows()` in `store.js`) and the block (`modeOf`, `vis`)
   group's list and taps "📋 Paste today's list" (`plCard()`, top of Prices). `plParse()` reads one fruit per line in any order:
   name, price, stock; WhatsApp "[date] Name:" prefixes, Gujarati digits, ₹/rs/@/bhav, stock/st/qty, "/kg" (price), units
   (kg, box, peti, plate…: a unit on a number marks it as stock; box/peti/plate also pick that sub-column), weights like 125g stay in the name.
+  Our cost too: a number after cost / our / kharid / purchase / landing / buy / cp / ખરીદ / પડતર ("Royal gala 220 stock 15 cost 170"); the check
+  screen shows profit a unit and on the stock (`plMg()`), and `plApply()` saves a changed cost with `saveCost` (private, dated, so
+  old sales keep their cost).
   `plMatch()` scores each POS fruit/sub-column by its code, customer name and Gujarati name (`fpOf`/`fpSub`).
 - The check screen lists every line with its match (change or "Skip"), price and stock; optional "Fruit NOT on this list:
   stock 0". `plApply()`: prices go to `shop/live.items` (typed, `lt` = list time, Auto unless Always; quick sales left alone),
