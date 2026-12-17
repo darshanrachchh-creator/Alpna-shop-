@@ -187,6 +187,19 @@ Auto (`on:true, a:true`: shows only while POS stock `st` > 0), Always (`on:true`
 "Get every fruit ready" fills missing prices from last bills and puts every priced fruit on Auto (skips POS entries `AA`, `kerat`).
 Same check in the shop (`shows()` in `store.js`) and the block (`modeOf`, `vis`).
 
+## Paste today's list (Prices tab, owner backend)
+
+- WhatsApp groups cannot be read by the app (that needs the paid WhatsApp Business API and a server), so the owner copies the
+  group's list and taps "📋 Paste today's list" (`plCard()`, top of Prices). `plParse()` reads one fruit per line in any order:
+  name, price, stock; WhatsApp "[date] Name:" prefixes, Gujarati digits, ₹/rs/@/bhav, stock/st/qty, "/kg" (price), units
+  (kg, box, peti, plate…: a unit on a number marks it as stock; box/peti/plate also pick that sub-column), weights like 125g stay in the name.
+  `plMatch()` scores each POS fruit/sub-column by its code, customer name and Gujarati name (`fpOf`/`fpSub`).
+- The check screen lists every line with its match (change or "Skip"), price and stock; optional "Fruit NOT on this list:
+  stock 0". `plApply()`: prices go to `shop/live.items` (typed, `lt` = list time, Auto unless Always; quick sales left alone),
+  stock through the POS's own `adminUpdateSubColumnStock` (so `shop/stock` follows).
+- POS: while billing, a fruit priced by today's list fills the empty rate box once (`rhint()`, `CB.afk`; not for a chosen
+  wholesale customer) and shows a "Today's list" chip.
+
 ## Prices that set themselves
 
 Item field `ps`: typed (none/`m`), `b` follows the counter (most used rate in walk-in POS bills of the last 36 hours;
