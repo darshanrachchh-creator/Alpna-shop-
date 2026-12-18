@@ -161,7 +161,10 @@ Regular wholesale customers ("chitthi" buyers) with their own rates, on credit. 
   (capacitor-plugins #1418, #1521). Android: PDF + message.
 - APK signing: both POS repo workflows and `customer-apk.yml` here use the secret `ANDROID_KEYSTORE_B64` (a fixed debug keystore) so each new APK
   installs over the old one; without it every build gets a random key (uninstall needed, phone data lost).
-- Any customer can be made wholesale: "Make wholesale" on their Customers page, or pick them in the Wholesale "+ Add" form.
+- Any customer can be made wholesale: "Make wholesale" on their Customers page, or pick them in the Wholesale "+ Add" form,
+  or on the POS tick "Wholesale customer" in the Add customer sheet (admin password, POS linked with the counter login).
+  POS adds (that tick box and CHITTHI's "Add to wholesale?") go through `wsQuick()`: it reads `wholesale/{phone}` first and never
+  overwrites someone already there, then writes the record (pct 0, days 0, `cr` true) and `rates/{phone}`.
 - Wholesale rate per fruit (Prices tab, private): `private/wsrates` {key: rate}. Order of rates: their own fixed rate,
   then this list (`lrate`), then their discount. `wpub` merges the list into each `rates/{phone}.r`; changing it republishes all.
 
@@ -259,7 +262,10 @@ Typing a price switches the fruit back to typed. Changes are logged in `private/
   `customerName`/`customerPhone` (through `queueCloudSet` and the local copy) and adds the visit; credit bills with a phone
   count too; `finalizeDispatchOrderCheckout` bills (orders) are left out. `openCreditSplitModal` and
   `openOrderCreationModal` are filled with the chosen customer. The choice clears after the bill. In the backend, `all()`
-  adds these visits as `src:'Counter'`, so walk-ins appear in Customers, Groups and Reorder.
+  adds these visits as `src:'Counter'`, so walk-ins appear in Customers, Groups and Reorder. `people()` also lists counter
+  customers with no bill yet (`ctr`, "Added at the counter …, no bill yet") and wholesale customers with no order (group Never ordered).
+  Not linked (no counter login, `ccRoot()` null): the sheet says so, the customer and their visits stay in localStorage and their
+  phone goes in `alpna_counter_unsynced` (`CC.un`); once linked, `ccListen()` keeps those entries and `ccSync()` sends them up (merge).
   App customers at the counter: typing a full number looks it up with `ccApp()` (one `customers/{phone}` get; the rules let
   the counter `get` one customer, never list). They show as "App" / "has the app". Search by NAME uses `dir/{phone}` = {n, at} (name only): the customer app writes its
   own entry (`saveMe`), the owner app fills in older customers (`dirFill()`), and both apps listen to it (`CC.app`). Tapping a name in the list puts them on the bill at once; the form button only adds a new customer.
