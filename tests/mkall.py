@@ -34,7 +34,7 @@ pos=rp(pos,'<head>\n','<head>\n'+boot+'\n')
 after="""<script>
 /* demo: admin is unlocked, the shop login is signed in, and the POS has some stock */
 (function go(n){var P=window.__AE_POS,ap=window.firebase&&firebase.apps.filter(function(a){return a.name==='webshop'})[0];if(!P||!ap){if(n<200)setTimeout(function(){go(n+1)},100);return}
-  try{P.set('adminUnlocked',true)}catch(e){}ap.auth().signInWithEmailAndPassword(window.ALPNA_APP==='owner'?'owner@demo':'counter@demo','pw');
+  try{localStorage.setItem('alpna_lock','0');P.set('adminUnlocked',true)}catch(e){}ap.auth().signInWithEmailAndPassword(window.ALPNA_APP==='owner'?'owner@demo':'counter@demo','pw');
   var up=P.get('adminUpdateSubColumnStock'),S={'KIWI::KV-GREEN':12,'KIWI::KV-GOLD':6,'ANAR::ANAR':20,'APPLE::IMP APPLE(RG)':15,'DRAGON::DG-RED':8,'GRAPES::GP-GREEN':10,'ORANGE::ORANGE':25,'BLUE BERRY::BLUEBERRY':4,'STRAWBERRY::ST-PLATE':9};
   if(up)Object.keys(S).forEach(function(k){var a=k.split('::');try{up(a[0],a[1],'Kg',String(S[k]),true)}catch(e){}});try{P.get('refreshAllViews')()}catch(e){}})(0);
 </script>"""

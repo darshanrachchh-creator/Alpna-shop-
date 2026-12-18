@@ -15,7 +15,7 @@ it until switch day. Nothing carries over; how old credit dues move is still to 
 1. **Customer app**: `index.html` (root). iPhone: Safari → Add to Home Screen. Android: APK from
    `.github/workflows/customer-apk.yml` (Capacitor wrapper in `apps/customer/`, appId `com.alpnafruit.shop`).
 2. **POS** (counter, billing): the live POS repo `index.html`, APK `com.alpnafruit.reworked` (old live app: `com.alpnafruit.pos`). Keeps billing plus the counter
-   helpers (strip, rate hints, Add customer). Its 🛍️ button only links it to the shop: shop config + the **counter login**
+   helpers (strip, rate hints, Add customer). Its 🔑 Owner button (`#wsBtn`, was 🛍️) opens the owner app and links it to the shop: shop config + the **counter login**
    (a second shop user, `counter@alpnafruit.in`, UID in `firestore.rules` `counter()`) and this phone's look. All day it sends
    stock to `shop/stock` and moves accepted orders along. No backend inside, except **Wholesale**: the link sheet's
    "📒 Wholesale and chitthi" (or a wholesale customer's "📒 Chitthi" in the Add customer row, or the strip's past-due chip)
@@ -32,9 +32,10 @@ it until switch day. Nothing carries over; how old credit dues move is still to 
    with the billing cloud. In the POS repo `tools/make_owner.py` writes `owner.html` (commit it; GitHub Pages serves it for
    the iPhone) and `.github/workflows/build-owner-apk.yml` builds the APK `com.alpnafruit.owner`.
    Owner-only work (accept orders, auto prices, quick sales ending, wholesale, private data) runs only in the owner app.
-   **Two apps to hand out (owner's choice):** the customer app, and the POS with the backend inside. On the POS, 🛍️ →
-   "🔒 Open owner backend" (admin password needed to open the sheet) sets `sessionStorage.alpna_mode='owner'` and reloads as the
-   owner app (`window.ALPNA_SW=1`, header button "← Billing" goes back). That mode uses its own Firebase app name
+   **Two apps to hand out (owner's choice):** the customer app, and the POS with the backend inside. On the POS, "🔑 Owner"
+   (admin password needed to open the sheet, `lnkOpen()`) → "🔑 Open owner app" (`toOwner()`) sets `sessionStorage.alpna_mode='owner'`
+   and reloads as the owner app (`window.ALPNA_SW=1`, header button "🧾 Billing" = `toBill()` goes back). One password covers
+   both: see Locks below. That mode uses its own Firebase app name
    `webshop-owner`, so the owner signs in with the OWNER login there while the counter login stays on the POS side.
    The owner.html / owner APK still work for a phone that is only the owner's.
 - The block reads `OWN` (owner app) everywhere: `listen()` skips owner-only collections on the POS, `mirror()` writes
@@ -54,7 +55,7 @@ it until switch day. Nothing carries over; how old credit dues move is still to 
 - `assets/`: fruit pictures (WebP), shelf sprites, crate. `art/`: scripts that rendered them (not needed to build).
 - `tests/`: `fake.js` (simulated Firebase), `e2e.js` (POS + shop together), `chk.js` (recomputes analytics
   totals), `link.js`, `mkprev.py`, `mklink.py` (previews in `previews/`).
-  `mkall.py` builds `previews/all/`: the customer app and the REAL POS (billing + 🛍️ Shop) joined on sample data;
+  `mkall.py` builds `previews/all/`: the customer app and the REAL POS (billing + 🔑 Owner) joined on sample data;
   `linkall.js` tests it (order, accept in the owner app, dispatch and bill at the separate POS, customer sees Completed).
   `e2e.js` runs the owner app (`pos` page, `ALPNA_APP='owner'`) and a separate counter POS (`ctr` page) on one fake cloud.
 
@@ -110,6 +111,11 @@ FUTURE or TODAYS) and keeps the history in `wl`. Calls due show as a badge on th
 
 - Six places in a bottom bar (a side bar on a computer): Orders, Customers, Sell, Wholesale, Insights, Prices. Settings sit behind
   the gear in the header. Sell has sub-tabs: Reorder, Bulk, Left carts, Groups, Offers, Invites (`subNav()`, `SL.v`).
+- Settings has sub-tabs (`vSet()`, `SET.v`): **Automations** (`vAuto()`: lists that fill themselves, fruit on Auto, prices that set
+  themselves `apCard()`, today's list rate `settings.plRate`, quick sales, together, admin auto-lock, staff access), **This phone**
+  (`vPhone()`: text size `alpna_ts` → CSS `--z` zoom, opening screen `alpna_home`, bottom bar items `alpna_nav`; Orders and Prices
+  always stay), **Shop** (`vShopSet()`: the old settings) and **Check** (`testBox()`). Switches: `auSw()`; one-tap rows `.arow`.
+- Readability: `#ws` base 16 px, darker `--mute`; chip rows wrap on Prices and Settings (`.pf`, `.px`, `.vs~.c`).
 - `card(title, help, body)` hides long help text behind a "?" button. Keep new screens to cards, tiles (`.k`) and lists.
 
 ## Bought together, left carts, invites
@@ -186,6 +192,10 @@ Every POS fruit already has its picture and sprite (`names.js`, `assets/`). Each
 Auto (`on:true, a:true`: shows only while POS stock `st` > 0), Always (`on:true`), Hidden (`on:false`). New prices start on Auto.
 "Get every fruit ready" fills missing prices from last bills and puts every priced fruit on Auto (skips POS entries `AA`, `kerat`).
 Same check in the shop (`shows()` in `store.js`) and the block (`modeOf`, `vis`).
+Prices tab (`vItems()`): filter chips `PF` (all / on = showing / wait = Auto waiting for stock / none = no price / off = hidden, `pSt()`),
+search (English, Gujarati, sub-column, own name), one group per fruit (`details.pg`, "x of y" showing). Each row (`prow()`, `.pr`):
+picture, plain name (`.pna`), code and unit, a status pill, big Price and Stock boxes, a cost / profit / source line; "More"
+(`PX[key]`, `pmore()`) holds mode, price source, name customers see, wholesale rate, cost, smallest weight, photo, quick sale, deal.
 
 ## Paste today's list (Prices tab, owner backend)
 
@@ -197,11 +207,28 @@ Same check in the shop (`shows()` in `store.js`) and the block (`modeOf`, `vis`)
   screen shows profit a unit and on the stock (`plMg()`), and `plApply()` saves a changed cost with `saveCost` (private, dated, so
   old sales keep their cost).
   `plMatch()` scores each POS fruit/sub-column by its code, customer name and Gujarati name (`fpOf`/`fpSub`).
-- The check screen lists every line with its match (change or "Skip"), price and stock; optional "Fruit NOT on this list:
+- The check screen lists every line with its match (change or "Skip") and three equal boxes, Price / Stock / Our cost, with
+  "now …" under each (`.pi3`, `.nw`); optional "Fruit NOT on this list:
   stock 0". `plApply()`: prices go to `shop/live.items` (typed, `lt` = list time, Auto unless Always; quick sales left alone),
   stock through the POS's own `adminUpdateSubColumnStock` (so `shop/stock` follows).
 - POS: while billing, a fruit priced by today's list fills the empty rate box once (`rhint()`, `CB.afk`; not for a chosen
-  wholesale customer) and shows a "Today's list" chip.
+  wholesale customer; off when `settings.plRate===false`) and shows a "Today's list" chip.
+
+## Locks (staff phones) and one password
+
+- The POS's own add-on (`aeUnlockReportTabs`, original code) opens Past bills, PLU and Fruit history to staff. The block wraps
+  `switchTab` again (`lockWrap()`, marked `__awLock`): those tabs (`LOCKT`) need the admin password unless the owner allows one under
+  Settings → Automations → "Staff phones can open" (`settings.staff` {historical, plu, history}, `staffMay()`). Admin-only tabs
+  (`ADMT`: future, credit, historical, plu, history) are hidden on staff phones (`tabVis()`, class `awHide`).
+- Admin locks itself (`lockTick()` every second, `lockOn()`): after `localStorage.alpna_lock` minutes without using an admin screen
+  (`admScreen()`; default 10 in the owner app, 2 on the POS; '0' = never; chips in Automations), and when the app was put away for
+  over a minute. `lockNow()` leaves admin tabs and closes the owner sheet.
+- Hand-over (`handOff()` / `takeHand()`): sessionStorage `alpna_unl` (valid 20 s, used once) and optional `alpna_tab` carry the unlock
+  across the reload between the POS and the owner app, so the owner types the password once. After the password the sheet or owner
+  app that asked for it opens by itself (`IDLE.go`, within 60 s).
+- POS "🔑 Owner" sheet (`lnkOpen()`/`lnk()`): Owner app button, "Records on this POS" (`recBtns()`: Past bills, PLU report, Credit book,
+  Future orders, Fruit history), then the shop link (counter login, Sign in `#lkGo`) and the look. The owner app shows the same
+  records in Insights and This phone (`vIns()`, when `ALPNA_SW`).
 
 ## Prices that set themselves
 
@@ -215,7 +242,7 @@ Typing a price switches the fruit back to typed. Changes are logged in `private/
 
 - New look for the whole POS: `<style id="posLook">` at the top of the block, every rule under `html.aw` and colours
   only (navy, ivory, gold, the shop's green and red). Payment buttons keep their own colours. On by default;
-  on the POS, 🛍️ → "Look on this phone" stores `alpna_pos_look=classic` per phone to switch it off (the owner app is always new).
+  on the POS, 🔑 Owner → "Look on this phone" stores `alpna_pos_look=classic` per phone to switch it off (the owner app is always new).
 - The new look also lays the POS out like the backend (all CSS under `html.aw`, same ids and buttons): navy top bar,
   gold-underlined tabs, white sheets, chip-style units, light keypad; on a phone the header shrinks to icons.
 - **Tidy billing screen** (end of `posLook`, style only): one-line receipt header (number, staff, GST · C/N · CLEAR; role tag
