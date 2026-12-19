@@ -98,3 +98,9 @@ s{opacity:.7;margin-right:2px}.fr{color:#3F6656;font-weight:600}
 /* bought together, invite a friend */
 .gw{margin-top:26px;padding-top:18px;border-top:1px dashed #C9B88E}.gw h2{font-size:24px}.gw .sub{margin:4px 0 6px}
 .inv{margin-top:18px;padding:18px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}.inv h2{font-size:24px}.inv p{margin-top:6px}.inv .cta{margin-top:14px;display:flex;align-items:center;justify-content:center;text-decoration:none}.inv .m{color:var(--mute);font-size:14px}
+
+/* iPhone in Safari: how to put the shop on the Home Screen (AddHome in app.jsx) */
+.a2hs{display:flex;gap:10px;align-items:flex-start;margin:14px 0;padding:12px 12px 12px 14px;border:1px solid #E2C27A;border-radius:14px;background:#FBF6EA;color:var(--ink)}
+.a2hs div{flex:1}.a2hs b{display:block;font-weight:600;margin-bottom:2px}.a2hs p{margin:0;font-size:14px;line-height:1.45;color:var(--mute)}.a2hs p b{display:inline;color:var(--ink)}
+.a2hs .sh{display:inline-grid;place-items:center;vertical-align:-4px;color:#2F6FD6}.a2hs .rd{flex:none;width:32px;height:32px;position:static}
+.gate .a2hs{margin:18px 0 0}.gate .a2hs p{color:var(--mute)}

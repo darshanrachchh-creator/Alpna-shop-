@@ -1,0 +1,28 @@
+{
+ "name": "Alpna Fruit",
+ "short_name": "Alpna Fruit",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#26403F",
+ "theme_color": "#26403F",
+ "description": "Order fresh fruit from Alpna for delivery or pickup.",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -8798,6 +8798,10 @@ html.aw body.term #staffCounterMiniCard>div:first-child{align-items:center}
 #awAfN{margin-top:12px;padding:10px 12px;border-radius:14px;background:#FBF0D5;color:#3A2C00;font-size:13px;font-weight:600;line-height:1.4}
 #awAfN button{margin-top:8px;width:100%;padding:10px;border-radius:12px;border:0;background:#0B5A48;color:#fff;font-weight:800;font-size:14px}
 /* settings: automations, switches, lists */
+/* iPhone web app (iosApp): room for the home bar, the Add to Home Screen tip */
+html.ios #posBottomActionBar{padding-bottom:calc(.5rem + env(safe-area-inset-bottom))}html.ios body{padding-bottom:env(safe-area-inset-bottom)}
+#awA2{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:90;display:flex;gap:10px;align-items:flex-start;padding:12px 10px 12px 14px;border-radius:14px;background:#FBF6EA;border:1px solid #E2C27A;color:#12172E;box-shadow:0 8px 30px rgba(12,24,69,.25);font:14px/1.45 system-ui,-apple-system,sans-serif}
+#awA2 div{flex:1}#awA2 b{font-weight:700}#awA2 div>b{display:block;margin-bottom:2px}#awA2 span{color:#5F5C70}#awA2 svg{vertical-align:-3px;color:#2F6FD6}#awA2 button{flex:none;width:36px;height:36px;border-radius:99px;border:1px solid #E2C27A;background:#fff;color:#12172E;font-size:15px}
 #ws .au .ct2{align-items:center}
 #ws .sw{flex:none;width:54px;height:32px;border-radius:99px;border:0;background:#CFC8B4;position:relative;padding:0}
 #ws .sw i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
@@ -10158,7 +10162,15 @@ function uiClick(a,d){if(a==='setv'){SET.v=d.v;draw();root.scrollTop=0}
   else if(a==='home'){try{localStorage.setItem('alpna_home',d.v)}catch(e){}toast('This phone opens on '+TTL[d.v]);draw()}
   else if(a==='navh'){var h=navHid();h[d.v]=!h[d.v];try{localStorage.setItem('alpna_nav',JSON.stringify(h))}catch(e){}draw()}
   else return false;return true}
-function init(){try{fpInit()}catch(e){}try{afPosNote()}catch(e){}var s=document.getElementById('textSizeBtn');if(!s||document.getElementById('wsBtn'))return;var b=document.createElement('button');b.id='wsBtn';b.type='button';b.addEventListener('click',openPanel);s.parentNode.insertBefore(b,s);badge();lockOn();takeHand();setInterval(mirror,4000);setTimeout(boot,2500);if(OWN){try{var hs=localStorage.getItem('alpna_home');if(hs&&TTL[hs]&&hs!=='set')tab=hs}catch(e){}var lastA=null;afFromSS();openPanel();setInterval(function(){var a=admin();if(a!==lastA){lastA=a;draw()}},700)}var ab=document.getElementById('adminAccessBtn');if(ab)ab.title='Admin';setInterval(cbar,3000);setInterval(ccTick,1500);ccTick();setInterval(rhint,700);document.addEventListener('click',function(){setTimeout(rhint,60);setTimeout(cbar,400)},true);cbar()}
+/* ---- iPhone web app: Safari, Share, Add to Home Screen opens the POS (or the owner app) full screen with its own icon.
+   html.ios keeps the payment bar above the home bar; a one-time tip says how to add it. site/ (tools/site.py) hosts it. ---- */
+var HOMEAPP=navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+function iosApp(){if(!IOS)return;var h=document.documentElement;h.classList.add('ios');if(HOMEAPP)h.classList.add('iosapp');
+  var off=false;try{off=localStorage.getItem('alpna_a2hs_pos')==='1'||window.top!==window}catch(e){off=true}
+  if(HOMEAPP||off||document.getElementById('awA2'))return;var d=document.createElement('div');d.id='awA2';d.className='no-print';d.setAttribute('role','note');
+  d.innerHTML='<div><b>Put '+(OWN&&!window.ALPNA_SW?'the owner app':'the POS')+' on your Home Screen</b><span>In Safari tap Share <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>, then <b>Add to Home Screen</b>. It opens full screen, like an app.</span></div><button type="button" aria-label="Close">✕</button>';
+  d.querySelector('button').onclick=function(){try{localStorage.setItem('alpna_a2hs_pos','1')}catch(e){}d.remove()};document.body.appendChild(d)}
+function init(){try{fpInit()}catch(e){}try{iosApp()}catch(e){}try{afPosNote()}catch(e){}var s=document.getElementById('textSizeBtn');if(!s||document.getElementById('wsBtn'))return;var b=document.createElement('button');b.id='wsBtn';b.type='button';b.addEventListener('click',openPanel);s.parentNode.insertBefore(b,s);badge();lockOn();takeHand();setInterval(mirror,4000);setTimeout(boot,2500);if(OWN){try{var hs=localStorage.getItem('alpna_home');if(hs&&TTL[hs]&&hs!=='set')tab=hs}catch(e){}var lastA=null;afFromSS();openPanel();setInterval(function(){var a=admin();if(a!==lastA){lastA=a;draw()}},700)}var ab=document.getElementById('adminAccessBtn');if(ab)ab.title='Admin';setInterval(cbar,3000);setInterval(ccTick,1500);ccTick();setInterval(rhint,700);document.addEventListener('click',function(){setTimeout(rhint,60);setTimeout(cbar,400)},true);cbar()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,0)});else setTimeout(init,0);
 })();
 </script>

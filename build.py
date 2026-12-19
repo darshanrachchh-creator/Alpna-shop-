@@ -28,3 +28,4 @@ html=head+cfg+'''
 '''+open('src/names.js').read()+'window.ALPNA={FRUITS:FRUITS,IMG:'+json.dumps(img)+',TINT:'+json.dumps(tint)+',DEEP:'+json.dumps(deep)+',BIG:'+json.dumps(big)+',SPR:'+json.dumps(spr)+',WOOD:'+json.dumps(wood)+'};</script>\n<script>'+js+'</script></body></html>'
 open('index.html','w').write(html);print(len(html)//1024,'KB, js',len(js)//1024)
 subprocess.run(['python3','tools/posfruit.py'],check=True)
+subprocess.run(['python3','tools/site.py'],check=True)

@@ -85,11 +85,21 @@ npm run check-guess    # "GUESS OK": a new POS fruit gets the right picture (52 
 npm run check-pdf      # "PDF OK": bill PDF with no internet, POS not linked, iPhone vs Android share
 npm run check-sweep    # clicks every screen of the three linked apps at 360 px and 1280 px: "errors 0"
 npm run check-rules    # firestore.rules in Google's Firestore emulator (needs Java): 63 "ok" lines (58 shop + 5 for billing.rules), no FAIL
+npm run check-ios      # "IOS OK": the three web apps in site/ on an iPhone (name, icon, Add to Home Screen tip)
 ```
 
 Run `npm run build` and `npm test` after every change.
 
-## Sell tab (backend)
+## iPhone web apps (site/)
+
+- `npm run build` also runs `tools/site.py`, which writes `site/`: the customer app at the root, `site/pos/` (the POS) and
+  `site/owner/` (owner app), each with its own Home Screen name, icon (`tools/icons.py`: green shop, navy POS, gold owner
+  with a key) and manifest; `pos/` and `owner/` carry `vendor/` so bill PDFs work offline. Their head gets status bar
+  `default` and `viewport-fit=cover` (only in the hosted copy; billing code in `pos/index.html` is unchanged).
+- Hosting: the files of `site/` go to the root of a PUBLIC repo with GitHub Pages on (free); the shop repo is private.
+- iPhone: Safari → Share → Add to Home Screen. The block's `iosApp()` (html.ios / html.iosapp) keeps the payment bar above
+  the home bar and shows a one-time tip in Safari (`#awA2`, closed = `alpna_a2hs_pos`); the customer app has `AddHome`.
+
 
 - **Due to reorder**: people with orders on 2+ days whose usual gap has ended. WhatsApp message lists their usual
   fruit (in stock, today's price) and, if `shopUrl` is set, a link `#add=KEY*QTY,...&code=CODE` that fills the crate.
