@@ -25,9 +25,16 @@ def head(s,title):  # Home Screen app: its own name and icon, a status bar that 
   s=rp(s,'<meta name="apple-mobile-web-app-title" content="Alpna Fruit POS">','<meta name="apple-mobile-web-app-title" content="'+title+'">')
   s=rp(s,'<link id="dynamicManifestLink" rel="manifest" href="">','<link rel="manifest" href="manifest.webmanifest">')
   return rp(s,'<link id="appleTouchIconLink" rel="apple-touch-icon" href="">','<link rel="apple-touch-icon" href="apple-touch-icon.png">')
+# the shop cloud (src/template.html) is filled in on the hosted POS and owner app, so no phone has to paste it (not secret)
+import re,subprocess
+m=re.search(r'^var SHOP_FIREBASE_CONFIG = (\{.*?\});',open('src/template.html',encoding='utf-8').read(),re.M)
+SHOPCFG=subprocess.run(['node','-e','process.stdout.write(JSON.stringify('+m.group(1)+'))'],capture_output=True,text=True,check=True).stdout if m else ''
+def shopcfg(s):
+  if not SHOPCFG:return s
+  return rp(s,'<head>\n','<head>\n    <script>try{if(!localStorage.getItem("alpna_webshop_cfg"))localStorage.setItem("alpna_webshop_cfg",'+json.dumps(SHOPCFG)+')}catch(e){}</script>\n')
 for d,kind,title,desc in (('docs/pos','pos','Alpna POS','Billing at the Alpna Fruit counter.'),('docs/owner','owner','Alpna Owner','Orders, prices, customers and wholesale for the Alpna Fruit owner.')):
   out(d,kind,title,title,desc,'#0C1845')
-  s=head(pos,title)
+  s=shopcfg(head(pos,title))
   if kind=='owner':s=rp(rp(s,'<head>\n',"<head>\n    <script>window.ALPNA_APP='owner'</script>\n"),'<title>Alpna Fruit POS — 8-Device Mobile Billing App</title>','<title>Alpna Owner</title>')
   else:s=rp(s,'<title>Alpna Fruit POS — 8-Device Mobile Billing App</title>','<title>Alpna POS</title>')
   open(d+'/index.html','w',encoding='utf-8').write(s)
