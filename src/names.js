@@ -1,11 +1,11 @@
-/* POS fruit -> customer name, Gujarati name, shelf, default picture; subs: POS sub-column -> [customer name, picture] */
+/* POS fruit -> customer name, Gujarati name, shelf, default picture; subs: POS sub-column -> [customer name, picture, smallest order in kg (a whole pack)] */
 var FRUITS = {
 "HAFUS":{n:"Alphonso Mango",g:"હાફુસ કેરી",c:"mango",k:"hafus",s:{"HAFUS":["Alphonso"],"PETI-HAFUS":["Alphonso, full peti"],"HAFUS-PLATE":["Alphonso, plate"],"Bhavani":["Bhavani"]}},
 "KESAR":{n:"Kesar Mango",g:"કેસર કેરી",c:"mango",k:"kesar",s:{"KESAR":["Kesar"],"BOX-KESAR(5kg)":["Kesar, 5 kg box"],"BOX-KESAR(10kg)":["Kesar, 10 kg box"]}},
 "LALBAAG":{n:"Lalbaug Mango",g:"લાલબાગ કેરી",c:"mango",k:"lalbaug",s:{"Lalbag":["Lalbaug"],"KERAT-LALBAG":["Lalbaug, crate"],"BOX-LALBAAG":["Lalbaug, box"]}},
 "BADAM":{n:"Badam Mango",g:"બદામ કેરી",c:"mango",k:"badam",s:{"BADAM":["Badam"],"BADAM-KERAT":["Badam, crate"]}},
 "ANAR":{n:"Pomegranate",g:"દાડમ",c:"daily",k:"anar",s:{"ANAR":["Pomegranate"],"BOX-ANAR":["Pomegranate, box"],"ANAR-KERAT":["Pomegranate, crate"]}},
-"APPLE":{n:"Apple",g:"સફરજન",c:"daily",k:"applered",s:{"AP-DILLISAN":["Delicious","applekashmir"],"AP-DILLISAN (2)":["Delicious, second size","applekashmir"],"AP-DILLISAN PETI":["Delicious, full peti","applekashmir"],"IMP APPLE(RG)":["Royal Gala, imported","applegala"],"BOX-IMP-APPLE(RG)":["Royal Gala, box","applegala"],"BOX-IMP-APPLE(RD)":["Red Delicious, box","applered"],"IMP-APPLE-PLATE":["Imported, plate","applegala"],"IND-APPLE-PLATE":["Indian, plate","applekashmir"],"AP-IRAN KERAT":["Iranian, crate","applered"],"BOX-IMP-APPLE(GREEN)":["Green, box","applegreen"],"AP-ROCKET":["Rockit, small & sweet","applerockit"],"AP-Kandision":["Kandision","applekashmir"]}},
+"APPLE":{n:"Apple",g:"સફરજન",c:"daily",k:"applered",s:{"AP-DILLISAN":["Dilisan","applekashmir"],"AP-DILLISAN (2)":["Dilisan, second size","applekashmir"],"AP-DILLISAN PETI":["Dilisan, full peti","applekashmir"],"IMP APPLE(RG)":["Royal Gala, imported","applegala"],"BOX-IMP-APPLE(RG)":["Royal Gala, box","applegala"],"BOX-IMP-APPLE(RD)":["Red Delicious, box","applered"],"IMP-APPLE-PLATE":["Imported, plate","applegala"],"IND-APPLE-PLATE":["Indian, plate","applekashmir"],"AP-IRAN KERAT":["Iranian, crate","applered"],"BOX-IMP-APPLE(GREEN)":["Green, box","applegreen"],"AP-ROCKET":["Rockit, small & sweet","applerockit"],"AP-Kandision":["Kandision","applekashmir"]}},
 "KIWI":{n:"Kiwi",g:"કીવી",c:"exotic",k:"kiwigreen",s:{"KV-GREEN":["Green","kiwigreen"],"KV-GOLD":["Gold","kiwigold"],"BOX-GREEN KV":["Green, box","kiwigreen"],"BOX-GOLD KV":["Gold, box","kiwigold"]}},
 "DRAGON":{n:"Dragon Fruit",g:"કમલમ",c:"exotic",k:"dragonred",s:{"DG-RED":["Red flesh","dragonred"],"DG-WHITE":["White flesh","dragonwhite"],"DG-RED-BOX":["Red flesh, box","dragonred"],"DG-WHITE-BOX":["White flesh, box","dragonwhite"],"DG-INDIAN":["Indian","dragonred"],"DG-INDIAN - BOX":["Indian, box","dragonred"]}},
 "BLUE BERRY":{n:"Blueberry",g:"બ્લુબેરી",c:"berry",k:"blueberry",s:{"BLUEBERRY":["Blueberry"],"BB-BOX":["Blueberry, box"],"Blueberry - SPL":["Special"],"BB - BOX (SPL)":["Special, box"]}},
@@ -17,7 +17,7 @@ var FRUITS = {
 "ORANGE":{n:"Orange",g:"ઓરેન્જ",c:"citrus",k:"orange",s:{"ORANGE":["Orange","orange"],"MINI-ORANGE":["Mini orange","miniorange"],"ORANGE-BOX":["Orange, box","orange"],"BOX-MINI-ORANGE":["Mini orange, box","miniorange"]}},
 "SANTRA":{n:"Santra",g:"સંતરા",c:"citrus",k:"santra",s:{"SANTRA":["Santra"],"SANTRA-KERAT":["Santra, crate"],"SANTRA-BOX":["Santra, box"]}},
 "MALTA":{n:"Malta",g:"માલ્ટા",c:"citrus",k:"malta",s:{"MALTA":["Malta"],"MALTA-KERAT":["Malta, crate"],"MALTA-BOX":["Malta, box"]}},
-"MOSAMBI":{n:"Mosambi",g:"મોસંબી",c:"citrus",k:"mosambi",s:{"NAVOBAR":["New crop"],"JUNOBAR":["Old crop"]}},
+"MOSAMBI":{n:"Mosambi",g:"મોસંબી",c:"citrus",k:"mosambi",s:{"NAVOBAR":["Whole pack, 10 kg","mosambi",10],"JUNOBAR":["Loose"]}},
 "PINEAPPLE":{n:"Pineapple",g:"અનાનસ",c:"daily",k:"pineapple",s:{"Pineapple (6pcs)":["Pack of 6"],"Pineapple (20pcs)":["Pack of 20"],"PINEAPPLE-LOOSE":["Loose"]}},
 "WATERMELON":{n:"Watermelon",g:"તરબૂચ",c:"daily",k:"watermelon",s:{"WATERMELON":["Watermelon"],"BACHKU-WATERMELON":["Watermelon, sack"],"WATERMELON - PLATE":["Watermelon, plate"]}},
 "TETI":{n:"Muskmelon",g:"ટેટી",c:"daily",k:"teti",s:{"TETI":["Muskmelon"],"BOX-TETI":["Muskmelon, box"],"TETI-KERAT":["Muskmelon, crate"]}},
