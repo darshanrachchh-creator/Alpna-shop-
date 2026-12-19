@@ -10,3 +10,4 @@ tests/rules/package-lock.json
 tests/rules/*.log
 !site/*.png
 !site/*/*.png
+__pycache__/
