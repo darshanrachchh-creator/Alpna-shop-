@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');const fs=require('fs');const {F}=require('./fruits.js');
-const PICK={orange:0,santra:0,malta:0,mosambi:0,grapefruit:1,miniorange:3,applerockit:3,kiwigreen:1,kiwigold:1,dragonred:0,dragonwhite:1,blueberry:13,lichi:13,longan:13,goldenberry:13,anar:0,rambutan:3,mangosteen:0,starfruit:1,passion:1,watermelon:0,strawberry:0,avocado:1,chiku:0,ambli:2,guavawhite:1,guavapink:1,guavared:1,datemedjool:7,datekimia:7,datekalmi:7,dateajwa:7,datechoco:7,kharek:7,anjir:0,plum:0,peach:0,apricot:0};
+const PICK={orange:0,santra:0,malta:0,mosambi:0,grapefruit:1,miniorange:3,applerockit:3,kiwigreen:1,kiwigold:1,dragonred:0,dragonwhite:1,blueberry:13,lichi:13,longan:13,goldenberry:13,anar:0,rambutan:3,mangosteen:0,starfruit:1,passion:1,watermelon:0,strawberry:0,avocado:1,chiku:0,ambli:2,guavawhite:1,guavapink:1,guavared:1,datemedjool:7,datekimia:7,datekalmi:7,dateajwa:7,datechoco:7,kharek:7,anjir:0,plum:0,peach:0,apricot:0,rayan:13,phalsa:13,karamda:13,kothu:0,bili:0,soursop:0};
 function top(s){let o=[],d=0,st=-1;for(let i=0;i<s.length;i++){if(s[i]=='{'){if(!d)st=i;d++}if(s[i]=='}'){d--;if(!d)o.push(s.slice(st,i+1))}}return o}
 for(const k in PICK){let b=top(F[k].map);if(/orange|apple|santra|malta|mosambi/.test(k)===false||1)F[k].map=b[PICK[k]]||F[k].map}
 const head=`precision highp float;uniform vec2 R;vec2 res;

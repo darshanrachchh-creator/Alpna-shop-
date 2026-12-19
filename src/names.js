@@ -40,6 +40,15 @@ var FRUITS = {
 /* A fruit added in the POS later, not listed above: a word in its POS name picks the picture, name and shelf.
    First match wins, so the more exact words come first. Used by the shop (store.js) and the POS block. */
 var GUESS = [
+["TADGOLA|TAD ?GOLA|TARGOLA|TADFALI|ICE ?APPLE|PALM ?FRUIT|NUNGU","Ice Apple","તાડગોળા","exotic","tadgola"],
+["KOTHU|KOTHA\\b|KAITH|KAVATH|KAWATH|WOOD ?APPLE","Wood Apple","કોઠું","daily","kothu"],
+["BAEL|BILI\\b|BILU\\b|BILVA|BELPHAL|BEL ?FRUIT","Bael","બીલું","daily","bili"],
+["SOURSOP|LAXMAN|LAKSHMAN|LAXMANPHAL|HANUMAN ?PHAL|GUANABANA|GRAVIOLA","Soursop","લક્ષ્મણ ફળ","exotic","soursop"],
+["SHERDI|SHERADI|SUGAR ?CANE|GANNA|GANDERI","Sugarcane","શેરડી","daily","sherdi"],
+["SINGODA|SINGHODA|SHINGODA|SINGADA|SINGHADA|WATER ?CHESTNUT","Water Chestnut","શિંગોડા","daily","singoda"],
+["RAYAN|RAYNA|RAAYAN|KHIRNI","Rayan","રાયણ","berry","rayan"],
+["PHALSA|FALSA|PHALSE","Phalsa","ફાલસા","berry","phalsa"],
+["KARAMDA|KARMDA|KARONDA|KARAUNDA|CARISSA","Karamda","કરમદાં","berry","karamda"],
 ["MANGOSTEEN","Mangosteen","મેંગોસ્ટીન","exotic","mangosteen"],
 ["PINE|ANANAS","Pineapple","અનાનસ","daily","pineapple"],
 ["SITAFAL|CUSTARD","Custard Apple","સીતાફળ","daily","sitafal"],

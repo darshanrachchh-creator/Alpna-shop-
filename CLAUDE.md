@@ -81,7 +81,7 @@ npm run previews       # backend preview + linked demo
 npm run check-totals   # "independent totals match"
 npm run check-linked   # "LINKED OK"
 npm run check-all      # "ALL THREE LINKED OK": customer app + the real POS with its backend (previews/all)
-npm run check-guess    # "GUESS OK": a new POS fruit gets the right picture
+npm run check-guess    # "GUESS OK": a new POS fruit gets the right picture (52 names, 83 pictures)
 npm run check-pdf      # "PDF OK": bill PDF with no internet, POS not linked, iPhone vs Android share
 npm run check-sweep    # clicks every screen of the three linked apps at 360 px and 1280 px: "errors 0"
 npm run check-rules    # firestore.rules in Google's Firestore emulator (needs Java): 63 "ok" lines (58 shop + 5 for billing.rules), no FAIL
@@ -177,10 +177,13 @@ Regular wholesale customers ("chitthi" buyers) with their own rates, on credit. 
 
 ## Fruit pictures (POS buttons and new fruit)
 
-- 74 pictures (`assets/img`, 800 px) and shelf sprites (`assets/spr`), all drawn by `art/` (`fruits.js` holds each fruit's
-  3D recipe; `cd art && node render.js 800 KEY` and `node sprite.js 480 KEY` write PNGs to `assets/raw/`, then save them as WebP).
+- 83 pictures (`assets/img`, 800 px) and shelf sprites (`assets/spr`), all drawn by `art/` (`fruits.js` holds each fruit's
+  3D recipe; `cd art && node render.js 800 KEY` and `node sprite.js 480 KEY` write PNGs to `assets/raw/`, then save them as WebP:
+  pictures quality 80 / alpha 90, sprites cropped to the fruit). Small berries use one berry as the sprite (`PICK` in `sprite.js`)
+  and a size in `SIZE` (`app.jsx`), so the crate fills with several.
   Ready before they are sold: lemon, pomelo, nectarine, totapuri, rajapuri, papaya, coconut, jamun, ber, amla, raspberry,
-  blackberry, mulberry, jackfruit.
+  blackberry, mulberry, jackfruit, and Gujarat fruit: rayan, phalsa, karamda, kothu (wood apple), bili (bael), soursop
+  (lakshman phal), tadgola (ice apple), sherdi (sugarcane), singoda (water chestnut).
 - `GUESS` in `src/names.js`: a word in a POS fruit's code -> name, Gujarati, shelf, picture, for fruit not in `FRUITS`
   (longer names first: PINEAPPLE before APPLE, MANGOSTEEN before MANGO). The shop uses it in `info()` (`guessOf`);
   `npm run check-guess` tests it.
@@ -188,6 +191,27 @@ Regular wholesale customers ("chitthi" buyers) with their own rates, on credit. 
   (`fpCats`), sub-columns a small picture and plain name (`fpSubs`), a pop when picked. Data `FPX` sits between
   `/*FRUITPICS*/` markers, written by `tools/posfruit.py` (run by `npm run build`: 112 px pictures inlined, works offline).
   Bills, stock and search still use the POS codes.
+
+## Add new fruit (Prices tab, owner app): one list for every phone
+
+- The POS keeps its fruit list only on its own phone (`fruit_pos_custom_catalog_v5`); its own Add fruit button adds one fruit on
+  that phone only. So the owner adds fruit in the owner app instead: Prices → "Add new fruit" (`afCard()`/`afOpen()`), several at
+  once, one per line, "Rayan: loose, box" (`afRead()`/`afLine()`; English or Gujarati; no sub-columns = one named like the fruit;
+  box / kerat / peti / plate / dabi / pcs make RAYAN-BOX, RAYAN (PCS)… so `detectDefaultUnit` picks the unit). "Pictures ready,
+  not on your POS yet" chips add a line in one tap (`afReady()`).
+- Check screen: one card per fruit with its picture (tap → picture chooser `afPicker()`, searchable in English and Gujarati,
+  `picL()`), name customers see, Gujarati name, POS code, shelf; per sub-column: POS name, shop name, own picture (or the fruit's),
+  optional price and stock. A fruit the POS already has adds only new sub-columns (its names stay). `afCheck()` stops codes that are
+  not plain English letters, and a sub-column name another fruit already uses (the POS numbers PLU by sub-column name).
+- Saved in `shop/live.fruits` {CODE: {n, g, c, k, s: {SUB: [name, pic]}, l: [SUB order], at, x}} (owner writes `shop/live`, no rules
+  change). A price makes `items` on Auto; stock goes through `adminUpdateSubColumnStock`.
+- Every phone: the `shop/live` listener runs `catSync()`: new fruit and sub-columns go into this POS's own list (in `at` order, so
+  PLU numbers match across phones), `persistFruitCatalog` + re-render; cached in `alpna_fruits`. Only what a phone got from this
+  list is ever taken off it again (`alpna_fruits_got`), never the POS's own fruit. `fpOf`/`fpSub` read the list first (names,
+  Gujarati, pictures on the POS buttons). The customer app's `fruitOf()` (`store.js`) merges it over `FRUITS`/`GUESS`.
+- "Fruit you added": Change (names, pictures, shelf, add or take off a sub-column; POS names stay) and Take off (two taps; `x:true`,
+  its items hidden, past bills stay). "On this phone only" lists fruit added with the POS's own button (`afLocal()`) and shares
+  them. The POS's own Add fruit sheet gets a note and "➕ Add on every phone" (`afPosNote()`, opens the owner app there, `alpna_af`).
 
 ## Prices: Auto / Always / Hidden
 

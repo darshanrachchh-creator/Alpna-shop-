@@ -45,9 +45,14 @@ const tidy = s => { s = String(s).replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').tr
 const priceOf = it => Number(it.was) > 0 && it.until && it.until < iso(0) ? Number(it.was) : Number(it.p) || 0;
 /* a wholesale customer's own rate (set by the shop): a fixed rate, or a discount off the shop price, never above it. No deals on top. */
 const wsRate = (key, b) => { const w = S.ws; if (!w || !(b > 0)) return 0; const f = w.r && Number(w.r[key]) > 0 ? Math.round(Number(w.r[key]) * 100) / 100 : Number(w.pct) > 0 ? Math.round(b * (1 - Math.min(50, Number(w.pct)) / 100)) : b; return Math.min(b, f) };
-function info(key, it) { const f = FRUITS[it.f] || guessOf(it.f) || { n:tidy(it.f), g:'', c:'daily', k:'mixfruit', s:{} }, s = f.s[it.s] || (FRUITS[it.f] && guessOf(it.s) ? [tidy(it.s), guessOf(it.s).k] : [tidy(it.s)]), shop = priceOf(it), wr = wsRate(key, shop), price = wr || shop, sale = !wr && Number(it.was) > price;
+/* fruit the owner added (shop/live.fruits): their names, shelf and pictures, over the built-in list */
+const SHELF = ['exotic','daily','berry','mango','citrus','date'];
+function fruitOf(c) { const b = FRUITS[c] || guessOf(c) || { n:tidy(c), g:'', c:'daily', k:'mixfruit', s:{} }, x = S.cat && S.cat.fruits && S.cat.fruits[c];
+  if (!x || typeof x !== 'object' || x.x) return b;
+  return { n:x.n || b.n, g:x.g || b.g, c:SHELF.includes(x.c) ? x.c : b.c, k:IMG[x.k] ? x.k : b.k, s:Object.assign({}, b.s, x.s && typeof x.s === 'object' ? x.s : {}) } }
+function info(key, it) { const f = fruitOf(it.f), s = f.s[it.s] || (FRUITS[it.f] && guessOf(it.s) ? [tidy(it.s), guessOf(it.s).k] : [tidy(it.s)]), shop = priceOf(it), wr = wsRate(key, shop), price = wr || shop, sale = !wr && Number(it.was) > price;
   const d = !wr && it.d && Number(it.d.b) > 0 && Number(it.d.g) > 0 ? { b:Number(it.d.b), g:Number(it.d.g) } : null;
-  const name = it.n || s[0]; return { key, fruit:it.f, f, sub:it.s, name, full: name.indexOf(f.n) === 0 || f.n.indexOf(name) === 0 ? name : f.n + ', ' + name, kind:s[1] || f.k, unit:it.u || 'Kg', price, was:sale ? Number(it.was) : 0, until:sale ? String(it.until || '') : '', deal:d, ws:wr > 0 && wr < shop ? shop : 0, stock:typeof it.st === 'number' ? it.st : null, ph:it.ph || 0, mn:Number(it.mn) || 0 } }
+  const name = it.n || s[0] || tidy(it.s); return { key, fruit:it.f, f, sub:it.s, name, full: name.indexOf(f.n) === 0 || f.n.indexOf(name) === 0 ? name : f.n + ', ' + name, kind:s[1] && IMG[s[1]] ? s[1] : f.k, unit:it.u || 'Kg', price, was:sale ? Number(it.was) : 0, until:sale ? String(it.until || '') : '', deal:d, ws:wr > 0 && wr < shop ? shop : 0, stock:typeof it.st === 'number' ? it.st : null, ph:it.ph || 0, mn:Number(it.mn) || 0 } }
 /* the shop sets each fruit to Always, Hidden or Auto; Auto fruit shows only while the shop's stock for it is above 0 */
 const shows = i => !!i && i.on && Number(i.p) > 0 && (!i.a || (typeof i.st === 'number' && i.st > 0));
 export const items = () => !S.cat || !S.cat.items ? [] : Object.keys(S.cat.items).map(k => { const i = S.cat.items[k]; return shows(i) && i.f && i.s ? info(k, i) : null }).filter(Boolean);

@@ -8,9 +8,9 @@ def enc(f):
     im=Image.open(f).convert('RGBA');im=im.crop(im.getchannel('A').point(lambda v:255 if v>40 else 0).getbbox());im.thumbnail((112,112),Image.LANCZOS)
     b=io.BytesIO();im.save(b,'WEBP',quality=72,alpha_quality=80,method=6);return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
 img={os.path.splitext(os.path.basename(f))[0]:enc(f) for f in sorted(glob.glob(os.path.join(R,'assets/img/*.webp')))}
-n={k:[v['n'],v.get('g',''),v['k']] for k,v in d['FRUITS'].items()}
+n={k:[v['n'],v.get('g',''),v['k'],v.get('c','daily')] for k,v in d['FRUITS'].items()}
 s={k:{a:(b+[None])[:2] for a,b in v['s'].items()} for k,v in d['FRUITS'].items()}
-g=[[x[0],x[1],x[2],x[4]] for x in d['GUESS']]
+g=[[x[0],x[1],x[2],x[4],x[3]] for x in d['GUESS']]  # regex, name, Gujarati, picture, shelf
 for k in [v[2] for v in n.values()]+[x[3] for x in g]+[b[1] for v in s.values() for b in v.values() if b[1]]:
     assert k in img,'no picture for '+k
 FP=json.dumps({'n':n,'s':s,'g':g,'i':img},ensure_ascii=False,separators=(',',':'))

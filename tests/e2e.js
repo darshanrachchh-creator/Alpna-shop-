@@ -306,4 +306,42 @@ console.log('app customer at the counter ok');
  /* nothing on the bill: opens Wholesale */
  await ctr.click('#awChitBtn');await ctr.waitForTimeout(300);assert(await ctr.$('#ws'),'empty bill: Wholesale');await ctr.click('#ws [data-a=close]');
  console.log('CHITTHI button from the bill ok')}
+/* new fruit with sub-columns: added once in the owner app (several at once, with pictures), then on every POS and in the customer app */
+{await pos.bringToFront();if(await pos.$('[data-a=back]'))await pos.click('[data-a=back]');await pos.click('[data-t=items]');await pos.waitForTimeout(300);
+ await pos.click('[data-a=af]');assert(await pos.$('[data-a=afq][data-v="Rayan"]'),'ready pictures offered');await pos.click('[data-a=afq][data-v="Rayan"]');assert.equal((await pos.inputValue('#afT')).trim(),'Rayan','tap adds its line');
+ await pos.fill('#afT','Rayan: loose, box\nફાલસા\nApple: Fuji\nGrapes: GP-BLACK\nTest berry: BB-BOX');await pos.click('[data-a=afread]');await pos.waitForTimeout(200);
+ {const t=await pos.textContent('#afC');assert(t.includes('Already on the POS as APPLE')&&t.includes('GP-BLACK: already on the POS'),'fruit already on the POS: '+t.slice(0,300))}
+ assert.equal(await pos.inputValue('[data-af="1:code"]'),'PHALSA','a Gujarati name gives the English code');assert.equal(await pos.inputValue('[data-af="1:n"]'),'Phalsa');
+ assert.equal(await pos.inputValue('[data-afs="0:1:x"]'),'RAYAN-BOX','box makes the POS name');assert.equal(await pos.inputValue('[data-afs="0:1:n"]'),'Rayan, box');assert.equal(await pos.inputValue('[data-afs="2:0:x"]'),'APPLE-FUJI');
+ await pos.click('[data-a=afgo]');await pos.waitForTimeout(300);assert((await pos.textContent('#afC')).includes('already a sub-column of BLUE BERRY'),'a sub-column name another fruit uses is caught');
+ await pos.click('[data-a=afdrop][data-v="4"]');await pos.fill('[data-afs="0:0:p"]','180');await pos.press('[data-afs="0:0:p"]','Tab');await pos.fill('[data-afs="0:0:st"]','12');await pos.press('[data-afs="0:0:st"]','Tab');
+ await pos.click('[data-a=afpick][data-v="1"]');await pos.fill('#afQ','ફાલ');await pos.waitForTimeout(100);assert.equal(await pos.locator('#afPg [data-a=afpk]').count(),1,'pictures found in Gujarati');await pos.click('[data-a=afpk][data-v=phalsa]');
+ await pos.click('[data-a=afpick][data-v="0:1"]');await pos.click('#afPg [data-a=afpk][data-v=""]');
+ await pos.click('[data-a=afgo]');await pos.waitForTimeout(900);
+ d=await sdb();{const L=d['shop/live'],R=L.fruits.RAYAN;assert(R&&R.n==='Rayan'&&R.g==='રાયણ'&&R.k==='rayan'&&R.c==='berry'&&R.l.join()==='RAYAN,RAYAN-BOX'&&R.s['RAYAN-BOX'][0]==='Rayan, box','shared list: '+JSON.stringify(R));
+  assert(L.fruits.PHALSA&&L.fruits.PHALSA.k==='phalsa'&&L.fruits.PHALSA.g==='ફાલસા','phalsa: '+JSON.stringify(L.fruits.PHALSA));assert(L.fruits.APPLE&&L.fruits.APPLE.l.join()==='APPLE-FUJI'&&!L.fruits.APPLE.n,'new sub-column of a POS fruit, its names stay: '+JSON.stringify(L.fruits.APPLE));
+  assert(!L.fruits.GRAPES&&!L.fruits['TEST BERRY'],'nothing for grapes or the line left out');const it=L.items['RAYAN::RAYAN'];assert(it&&it.p===180&&it.on&&it.a&&it.u==='Kg','priced, on Auto: '+JSON.stringify(it));assert(!L.items['RAYAN::RAYAN-BOX'],'no price, no shop item yet')}
+ await pos.fill('#wsq','rayan');await pos.waitForTimeout(200);assert((await pos.textContent('#wsl')).includes('Rayan'),'in the Prices list');await pos.fill('#wsq','');
+ /* the counter POS gets the buttons, pictures, Gujarati names and PLU numbers */
+ await ctr.bringToFront();await ctr.evaluate(()=>window.__AE_POS.get('switchTab')('pos'));await ctr.waitForFunction(()=>window.__AE_POS.get('fruitCatalog').some(c=>c.fruit==='RAYAN'),null,{timeout:15000});await ctr.waitForTimeout(400);
+ {const cat=await CG('fruitCatalog'),R=cat.find(c=>c.fruit==='RAYAN'),A=cat.find(c=>c.fruit==='APPLE');assert(R.subColumns.join()==='RAYAN,RAYAN-BOX'&&A.subColumns.includes('APPLE-FUJI')&&A.subColumns.includes('AP-DILLISAN'),'on the counter POS: '+JSON.stringify([R,A&&A.subColumns]));
+  assert(await ctr.$('.fruit-cat-btn[data-fruit="RAYAN"] img.awFp'),'POS button has its picture');assert((await ctr.textContent('.fruit-cat-btn[data-fruit="PHALSA"]')).includes('ફાલસા'),'and its Gujarati name');const plu=await CG('PLU_CODE_BY_SUBCOL');assert(plu['RAYAN-BOX']>0,'PLU number')}
+ await ctr.click('.fruit-cat-btn[data-fruit="RAYAN"]');await ctr.waitForTimeout(200);assert((await ctr.textContent('#subColumnsGrid')).includes('Rayan, box'),'sub-column buttons show the shop name');await ctr.click('#resetBuilderBtn').catch(()=>{});
+ /* the customer app shows it, with its picture, while in stock */
+ await sh.bringToFront();await sh.waitForFunction(()=>/Rayan/.test(document.body.innerText),null,{timeout:20000});assert(await sh.evaluate(()=>[...document.querySelectorAll('[aria-label="See Rayan"]')].length>0),'shop shows Rayan');
+ /* change: a new name, one sub-column taken off every POS; take off a whole fruit; the POS's own fruit never goes */
+ await pos.bringToFront();await pos.evaluate(()=>{const x=document.querySelector('#ws .afd');if(x){x.open=true;x.dispatchEvent(new Event('toggle'))}});await pos.click('[data-a=afed][data-v=RAYAN]');assert.equal(await pos.getAttribute('[data-af="0:code"]','readonly'),'','the code stays');
+ await pos.click('[data-a=afsd][data-v="0:1"]');assert((await pos.textContent('#afC')).includes('comes off every POS'),'marked');await pos.fill('[data-af="0:n"]','Rayan (Khirni)');await pos.press('[data-af="0:n"]','Tab');await pos.click('[data-a=afgo]');await pos.waitForTimeout(900);
+ d=await sdb();assert(d['shop/live'].fruits.RAYAN.l.join()==='RAYAN'&&d['shop/live'].fruits.RAYAN.n==='Rayan (Khirni)','changed: '+JSON.stringify(d['shop/live'].fruits.RAYAN));
+ await pos.click('[data-a=afrm][data-v=PHALSA]');assert((await pos.textContent('#ws .af')).includes('Tap again'),'asks again');await pos.click('[data-a=afrm][data-v=PHALSA]');await pos.waitForTimeout(900);d=await sdb();assert(d['shop/live'].fruits.PHALSA.x===true,'taken off the list');
+ await ctr.bringToFront();await ctr.waitForFunction(()=>{const c=window.__AE_POS.get('fruitCatalog');const r=c.find(x=>x.fruit==='RAYAN');return r&&r.subColumns.join()==='RAYAN'&&!c.some(x=>x.fruit==='PHALSA')},null,{timeout:15000});
+ assert((await CG('fruitCatalog')).find(c=>c.fruit==='APPLE').subColumns.includes('AP-DILLISAN'),'own fruit stays');assert((await ctr.textContent('.fruit-cat-btn[data-fruit="RAYAN"]')).includes('Rayan (Khirni)'),'new name on the POS button');
+ /* a fruit added with the POS's own button on this phone only: noticed, shared in one go */
+ assert(await ctr.$('#addFruitModal #awAfN'),'the POS Add fruit sheet points to the owner app');
+ await pos.bringToFront();await pos.evaluate(()=>{const P=window.__AE_POS,c=P.get('fruitCatalog');c.push({fruit:'KAMRAKH',color:'bg-slate-800 text-white',subColumns:['KAMRAKH','KAMRAKH BOX']});P.get('persistFruitCatalog')()});
+ await pos.click('[data-t=orders]');await pos.click('[data-t=items]');await pos.waitForTimeout(200);assert((await pos.textContent('#ws .af')).includes('On this phone only'),'local fruit noticed');await pos.click('[data-a=afloc]');
+ assert.equal(await pos.inputValue('[data-af="0:n"]'),'Star Fruit','picture and name found by its code');await pos.click('[data-a=afgo]');await pos.waitForTimeout(900);d=await sdb();
+ {const K=d['shop/live'].fruits.KAMRAKH;assert(K&&K.k==='starfruit'&&K.l.join()==='KAMRAKH,KAMRAKH BOX','shared: '+JSON.stringify(K))}assert(!(await pos.textContent('#ws .af')).includes('On this phone only'),'nothing left on this phone only');
+ await ctr.bringToFront();await ctr.waitForFunction(()=>window.__AE_POS.get('fruitCatalog').some(c=>c.fruit==='KAMRAKH'),null,{timeout:15000});
+ console.log('new fruit on every POS and in the shop ok')}
 console.log('errors',errs,'ALL OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
