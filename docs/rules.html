@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Alpna Firebase rules</title><style>body{font:17px/1.5 -apple-system,system-ui,sans-serif;margin:0;padding:18px;background:#F6F2E8;color:#12172E}h1{font-size:24px;margin:0 0 6px}h2{font-size:20px;margin:0}section{background:#fff;border:1px solid #EDE6D4;border-radius:16px;padding:16px;margin:16px 0}p{margin:4px 0 12px;color:#5F5C70}button{width:100%;min-height:54px;border:0;border-radius:14px;background:#0C1845;color:#F1D893;font-size:19px;font-weight:700}textarea{width:100%;box-sizing:border-box;margin-top:12px;font:12px/1.4 ui-monospace,Menlo,monospace;border:1px solid #EDE6D4;border-radius:10px;padding:8px}</style></head><body><h1>Firebase rules</h1><p>Tap Copy, then in the Firebase console: Firestore Database, Rules, select all the old text, paste, Publish.</p><section><h2>Shop project (alpnapos)</h2><p>For the shop cloud the customer app uses.</p><button onclick="cp(this)">Copy</button><textarea readonly rows="8">rules_version = &#x27;2&#x27;;
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Paste your owner UID here (Firebase &gt; Authentication &gt; Users &gt; User UID)
+    function owner() { return request.auth != null &amp;&amp; request.auth.uid == &#x27;2hhun2uxRebAulv2u5WALoNR0j53&#x27;; }
+    // The shop&#x27;s counter POS signs in with its own login (make a second user, paste its User UID here).
+    // It sends stock, moves accepted orders along, looks up one customer by number and (POS admin) makes chitthis: never prices or costs.
+    function counter() { return request.auth != null &amp;&amp; request.auth.uid == &#x27;u285BbtZE2M8vAsWdPW3Q8cltly2&#x27;; }
+
+    // A customer login looks like 9876543210-0@example.com : phone number, then PIN version.
+    // When you reset a PIN the version changes, and the old login stops working.
+    function pinPath(p) { return /databases/$(database)/documents/pins/$(p); }
+    function customer(p) {
+      return request.auth != null
+        &amp;&amp; p is string &amp;&amp; p.matches(&#x27;[6-9][0-9]{9}&#x27;)
+        &amp;&amp; request.auth.token.email == p + &#x27;-&#x27; + (exists(pinPath(p)) ? string(get(pinPath(p)).data.v) : &#x27;0&#x27;) + &#x27;@example.com&#x27;;
+    }
+
+    match /shop/live   { allow read: if true; allow write: if owner(); }
+    // stock left of each fruit, from the POS: { m: { &#x27;FRUIT::SUB&#x27;: qty }, at }
+    match /shop/stock  { allow read: if true; allow write: if owner() || (counter()
+        &amp;&amp; request.resource.data.keys().hasOnly([&#x27;m&#x27;,&#x27;at&#x27;]) &amp;&amp; request.resource.data.m is map); }
+    match /photos/{id} { allow read: if true; allow write: if owner(); }
+    // holds only a version number, never a PIN
+    match /pins/{phone} { allow get: if true; allow list, write: if owner(); }
+
+    // each customer sees and edits only their own details
+    // names for the counter&#x27;s search: only a name per number (no address, no orders).
+    // Each customer writes their own; the shop (owner app) fills in the rest.
+    // the counter&#x27;s customer list (walk-ins added at the POS, their visits). Kept here, not in the billing Firebase.
+    match /fruit_customers/{phone} {
+      allow read, write: if owner() || counter();
+    }
+    match /dir/{phone} {
+      allow read: if owner() || counter();
+      allow write: if owner() || (customer(phone) &amp;&amp; request.resource.data.keys().hasOnly([&#x27;n&#x27;,&#x27;at&#x27;])
+        &amp;&amp; request.resource.data.n is string &amp;&amp; request.resource.data.n.size() &lt;= 60);
+    }
+    match /customers/{phone} {
+      allow read: if owner() || customer(phone);
+      // the counter POS may look up ONE customer by their number (to put an app customer on a counter bill), never list them all
+      allow get: if counter();
+      function okData() { return request.resource.data.phone == phone
+        &amp;&amp; request.resource.data.get(&#x27;name&#x27;, &#x27;&#x27;).size() &lt;= 60
+        &amp;&amp; request.resource.data.get(&#x27;address&#x27;, &#x27;&#x27;).size() &lt;= 300
+        &amp;&amp; request.resource.data.get(&#x27;favs&#x27;, []).size() &lt;= 60; }
+      // &#x27;ref&#x27; is the invite code of the friend who sent them; it can only be set when the number first joins
+      allow create: if owner() || (customer(phone) &amp;&amp; okData()
+        &amp;&amp; request.resource.data.keys().hasOnly([&#x27;phone&#x27;,&#x27;name&#x27;,&#x27;address&#x27;,&#x27;createdAtMs&#x27;,&#x27;lastSeenMs&#x27;,&#x27;favs&#x27;,&#x27;ref&#x27;])
+        &amp;&amp; request.resource.data.get(&#x27;ref&#x27;, &#x27;&#x27;).matches(&#x27;(R[A-Z0-9]{5})?&#x27;));
+      // &#x27;claimed&#x27; (rewards given), &#x27;bonus&#x27; (petals from invites) and &#x27;refOk&#x27; can only be changed by the owner
+      allow update: if owner() || (customer(phone) &amp;&amp; okData()
+        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([&#x27;phone&#x27;,&#x27;name&#x27;,&#x27;address&#x27;,&#x27;createdAtMs&#x27;,&#x27;lastSeenMs&#x27;,&#x27;favs&#x27;]));
+      allow delete: if owner();
+    }
+    // your costs, monthly goal, offer codes in plain words, message wording and who you messaged: never visible to customers
+    match /private/{id} { allow read, write: if owner();
+      // the POS (behind its admin password) makes chitthis: it reads the wholesale rate list, nothing else here
+      allow get: if counter() &amp;&amp; id == &#x27;wsrates&#x27;; }
+    // what a customer looked at and left in the crate. They can write their own, only you can read it.
+    match /activity/{id} {
+      allow read, delete: if owner();
+      allow create, update: if customer(request.resource.data.phone)
+        &amp;&amp; id.matches(request.resource.data.phone + &#x27;_.*&#x27;) &amp;&amp; id.size() &lt;= 40
+        &amp;&amp; request.resource.data.keys().hasOnly([&#x27;phone&#x27;,&#x27;date&#x27;,&#x27;t&#x27;,&#x27;v&#x27;,&#x27;a&#x27;,&#x27;m&#x27;,&#x27;co&#x27;,&#x27;ord&#x27;,&#x27;cart&#x27;])
+        &amp;&amp; request.resource.data.date is string &amp;&amp; request.resource.data.date.size() == 10
+        &amp;&amp; request.resource.data.v is map &amp;&amp; request.resource.data.v.size() &lt;= 40
+        &amp;&amp; request.resource.data.a is map &amp;&amp; request.resource.data.a.size() &lt;= 60
+        &amp;&amp; request.resource.data.m is list &amp;&amp; request.resource.data.m.size() &lt;= 10
+        &amp;&amp; request.resource.data.cart is map &amp;&amp; request.resource.data.cart.size() &lt;= 150;
+    }
+    // bulk buyers (hotels, caterers, weddings): quotes, follow-up dates, notes. Only you.
+    // wholesale customers: details, payments and reminders, owner only
+    // the POS may add wholesale customers, set their rates and log chitthis and payments (behind the POS admin password);
+    // only you can remove one
+    match /wholesale/{id} { allow read, create, update: if owner() || counter(); allow delete: if owner(); }
+    // their rates, which the online shop shows to that one customer
+    match /rates/{phone} {
+      allow read: if owner() || counter() || customer(phone);
+      allow create, update: if owner() || counter();
+      allow delete: if owner();
+    }
+    match /leads/{id} { allow read, write: if owner(); }
+    // your private notes about customers
+    match /notes/{phone} { allow read, write: if owner(); }
+
+    match /orders/{id} {
+      allow read: if owner() || counter() || customer(resource.data.phone);
+      allow create: if customer(request.resource.data.phone)
+        &amp;&amp; request.resource.data.uid == request.auth.uid
+        &amp;&amp; request.resource.data.status == &#x27;NEW&#x27;
+        &amp;&amp; request.resource.data.keys().hasOnly([&#x27;uid&#x27;,&#x27;no&#x27;,&#x27;name&#x27;,&#x27;phone&#x27;,&#x27;mode&#x27;,&#x27;address&#x27;,&#x27;date&#x27;,&#x27;slot&#x27;,&#x27;note&#x27;,&#x27;fee&#x27;,&#x27;total&#x27;,&#x27;status&#x27;,&#x27;createdAtMs&#x27;,&#x27;items&#x27;,&#x27;cp&#x27;,&#x27;off&#x27;,&#x27;credit&#x27;])
+        // &#x27;credit&#x27;: a wholesale customer asks to pay later; the shop checks they are allowed
+        &amp;&amp; request.resource.data.get(&#x27;credit&#x27;, false) is bool
+        // an offer code and its discount; the shop checks both again before accepting
+        &amp;&amp; request.resource.data.get(&#x27;cp&#x27;, &#x27;&#x27;) is string &amp;&amp; request.resource.data.get(&#x27;cp&#x27;, &#x27;&#x27;).size() &lt;= 20
+        &amp;&amp; request.resource.data.get(&#x27;off&#x27;, 0) is number &amp;&amp; request.resource.data.get(&#x27;off&#x27;, 0) &gt;= 0
+        &amp;&amp; request.resource.data.name is string &amp;&amp; request.resource.data.name.size() &lt;= 60
+        &amp;&amp; request.resource.data.createdAtMs is number
+        &amp;&amp; request.resource.data.address is string &amp;&amp; request.resource.data.address.size() &lt;= 300
+        &amp;&amp; request.resource.data.note is string &amp;&amp; request.resource.data.note.size() &lt;= 200
+        &amp;&amp; request.resource.data.items is list &amp;&amp; request.resource.data.items.size() &gt; 0 &amp;&amp; request.resource.data.items.size() &lt;= 60;
+      // customers can only cancel, and only before the shop accepts
+      allow update: if owner() || (customer(resource.data.phone) &amp;&amp; resource.data.status == &#x27;NEW&#x27;
+        &amp;&amp; request.resource.data.status == &#x27;CANCELLED&#x27;
+        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([&#x27;status&#x27;]))
+        // the counter POS moves an accepted order along as it is packed, sent or cancelled
+        || (counter() &amp;&amp; resource.data.status in [&#x27;ACCEPTED&#x27;,&#x27;READY&#x27;]
+          &amp;&amp; request.resource.data.status in [&#x27;ACCEPTED&#x27;,&#x27;READY&#x27;,&#x27;DONE&#x27;,&#x27;CANCELLED&#x27;]
+          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([&#x27;status&#x27;,&#x27;reason&#x27;]));
+      allow delete: if owner();
+    }
+  }
+}
+</textarea></section><section><h2>Billing project (new)</h2><p>For the new billing cloud of the reworked POS.</p><button onclick="cp(this)">Copy</button><textarea readonly rows="8">rules_version = &#x27;2&#x27;;
+// Rules for the NEW billing Firebase project of &quot;Alpna POS Reworked&quot; (not the old billing project, which stays as it is).
+// The POS signs every phone in anonymously and keeps all its data under artifacts/alpna-fruit-pos/public/data.
+// Paste into Firebase console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/alpna-fruit-pos/public/data/{rest=**} {
+      allow read, write: if request.auth != null;
+    }
+    // anything else: closed
+  }
+}
+</textarea></section><script>function cp(b){var t=b.nextElementSibling;t.focus();t.select();t.setSelectionRange(0,t.value.length);var ok=function(){b.textContent="Copied. Now paste it in Firebase."},no=function(){try{document.execCommand("copy");ok()}catch(e){b.textContent="Select the text below and copy it"}};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(ok,no);else no()}</script></body></html>

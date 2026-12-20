@@ -40,4 +40,16 @@ for d,kind,title,desc in (('docs/pos','pos','Alpna POS','Billing at the Alpna Fr
   open(d+'/index.html','w',encoding='utf-8').write(s)
   if os.path.isdir(d+'/vendor'):shutil.rmtree(d+'/vendor')
   shutil.copytree('pos/vendor',d+'/vendor')
+# docs/rules.html: the Firebase rules with a Copy button, easy to copy on a phone (rules hold no secrets)
+import html as H
+def rb(t,f,note):
+  return '<section><h2>'+t+'</h2><p>'+note+'</p><button onclick="cp(this)">Copy</button><textarea readonly rows="8">'+H.escape(open(f,encoding='utf-8').read())+'</textarea></section>'
+open('docs/rules.html','w',encoding='utf-8').write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Alpna Firebase rules</title>'
+ '<style>body{font:17px/1.5 -apple-system,system-ui,sans-serif;margin:0;padding:18px;background:#F6F2E8;color:#12172E}h1{font-size:24px;margin:0 0 6px}h2{font-size:20px;margin:0}section{background:#fff;border:1px solid #EDE6D4;border-radius:16px;padding:16px;margin:16px 0}p{margin:4px 0 12px;color:#5F5C70}'
+ 'button{width:100%;min-height:54px;border:0;border-radius:14px;background:#0C1845;color:#F1D893;font-size:19px;font-weight:700}textarea{width:100%;box-sizing:border-box;margin-top:12px;font:12px/1.4 ui-monospace,Menlo,monospace;border:1px solid #EDE6D4;border-radius:10px;padding:8px}</style></head><body>'
+ '<h1>Firebase rules</h1><p>Tap Copy, then in the Firebase console: Firestore Database, Rules, select all the old text, paste, Publish.</p>'
+ +rb('Shop project (alpnapos)','firestore.rules','For the shop cloud the customer app uses.')
+ +rb('Billing project (new)','billing.rules','For the new billing cloud of the reworked POS.')
+ +'<script>function cp(b){var t=b.nextElementSibling;t.focus();t.select();t.setSelectionRange(0,t.value.length);var ok=function(){b.textContent="Copied. Now paste it in Firebase."},no=function(){try{document.execCommand("copy");ok()}catch(e){b.textContent="Select the text below and copy it"}};'
+ 'if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(ok,no);else no()}</script></body></html>')
 print('docs/ ready: customer app, pos/, owner/')
