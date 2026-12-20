@@ -84,7 +84,7 @@ npm run check-all      # "ALL THREE LINKED OK": customer app + the real POS with
 npm run check-guess    # "GUESS OK": a new POS fruit gets the right picture (52 names, 83 pictures)
 npm run check-pdf      # "PDF OK": bill PDF with no internet, POS not linked, iPhone vs Android share
 npm run check-sweep    # clicks every screen of the three linked apps at 360 px and 1280 px: "errors 0"
-npm run check-rules    # firestore.rules in Google's Firestore emulator (needs Java): 63 "ok" lines (58 shop + 5 for billing.rules), no FAIL
+npm run check-rules    # firestore.rules in Google's Firestore emulator (needs Java): 83 "ok" lines (58 shop + 25 for billing.rules), no FAIL
 npm run check-ios      # "IOS OK": the three web apps in docs/ on an iPhone (name, icon, Add to Home Screen tip)
 ```
 
@@ -104,6 +104,15 @@ Run `npm run build` and `npm test` after every change.
 - APKs: the POS repo's workflows run `tools/seed_clouds.py www/index.html` (configs in its `tools/clouds.json`), same once-per-phone filling.
 - iPhone: Safari → Share → Add to Home Screen. The block's `iosApp()` (html.ios / html.iosapp) keeps the payment bar above
   the home bar and shows a one-time tip in Safari (`#awA2`, closed = `alpna_a2hs_pos`); the customer app has `AddHome`.
+
+## Billing lock (shop code)
+
+- Owner app → Settings → Shop → "Billing lock" (`lockCard()`): set a shop code (6+ characters). Batch write in the BILLING cloud:
+  `aw_lock/code` {v}, `aw_lock/set` {at}, `aw_devices/{uid}` (this phone). `billing.rules`: once `aw_lock/set` exists only phones
+  listed in `aw_devices` read or write POS data; a phone lets itself in with the right code (`pairGo()`, rule compares with
+  `aw_lock/code`, which no app can read). Before a code is set, every signed-in phone gets in (so publishing the rules is safe).
+- Every POS / owner app checks once after billing sign-in (`pairCheck()`); not in → full-screen "Shop code" (`#awPair`), then reload.
+  The card lists phones that are in (Remove: two taps) and changes the code (phones already in stay in).
 
 ## Sell tab (backend)
 

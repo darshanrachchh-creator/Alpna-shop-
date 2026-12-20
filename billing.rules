@@ -1,11 +1,40 @@
 rules_version = '2';
 // Rules for the NEW billing Firebase project of "Alpna POS Reworked" (not the old billing project, which stays as it is).
 // The POS signs every phone in anonymously and keeps all its data under artifacts/alpna-fruit-pos/public/data.
+// Billing lock: once the owner sets a shop code (owner app, Settings, Shop), only phones that typed it once get in.
 // Paste into Firebase console → Firestore Database → Rules → Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /artifacts/alpna-fruit-pos/public/data/{rest=**} {
-      allow read, write: if request.auth != null;
+    function D() { return /databases/$(database)/documents/artifacts/alpna-fruit-pos/public/data; }
+    function locked() { return exists(/databases/$(database)/documents/artifacts/alpna-fruit-pos/public/data/aw_lock/set); }
+    // a phone that typed the shop code (before a code is set, every signed-in phone)
+    function paired() { return request.auth != null
+      && (!locked() || exists(/databases/$(database)/documents/artifacts/alpna-fruit-pos/public/data/aw_devices/$(request.auth.uid))); }
+    function goodCode(v) { return v is string && v.size() >= 6 && v.size() <= 40; }
+
+    match /artifacts/alpna-fruit-pos/public/data { allow read, write: if paired(); }
+    // bills, orders, credit, stock and the rest of the POS
+    match /artifacts/alpna-fruit-pos/public/data/{coll}/{rest=**} {
+      allow read, write: if coll != 'aw_lock' && coll != 'aw_devices' && paired();
+    }
+    // is a shop code set? Any signed-in phone may ask. The code itself is never readable.
+    match /artifacts/alpna-fruit-pos/public/data/aw_lock/set { allow get: if request.auth != null; }
+    match /artifacts/alpna-fruit-pos/public/data/aw_lock/{d} {
+      // the first code: the code and its marker together, only while there is none
+      allow create: if request.auth != null && !locked() && d in ['code', 'set']
+        && existsAfter(/databases/$(database)/documents/artifacts/alpna-fruit-pos/public/data/aw_lock/set)
+        && goodCode(getAfter(/databases/$(database)/documents/artifacts/alpna-fruit-pos/public/data/aw_lock/code).data.v);
+      // a phone already in may change it (in the app: the owner app, behind the admin password)
+      allow update: if locked() && paired() && (d == 'set' || (d == 'code' && goodCode(request.resource.data.v)));
+    }
+    // the phones that may open billing
+    match /artifacts/alpna-fruit-pos/public/data/aw_devices/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || paired());
+      allow list, delete: if locked() && paired();
+      // a phone lets itself in with the right code
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code', 'at', 'name'])
+        && request.resource.data.code == getAfter(/databases/$(database)/documents/artifacts/alpna-fruit-pos/public/data/aw_lock/code).data.v;
     }
     // anything else: closed
   }

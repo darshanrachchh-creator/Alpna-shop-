@@ -66,4 +66,26 @@ const rules=fs.readFileSync(require('path').join(__dirname,'../../firestore.rule
  await t('billing: stranger cannot read bills',no(st.collection(D+'/fruit_bills').get()));
  await t('billing: stranger cannot write',no(st.doc(D+'/fruit_bills/b2').set({x:1})));
  await t('billing: nothing outside the POS folder',no(pos.doc('other/x').set({x:1})));
+ // billing lock (shop code)
+ const ph2=e2.authenticatedContext('anon-phone-2').firestore(),ph3=e2.authenticatedContext('anon-phone-3').firestore();
+ await t('billing lock: a short code is refused',no((()=>{const b=pos.batch();b.set(pos.doc(D+'/aw_lock/code'),{v:'123'});b.set(pos.doc(D+'/aw_lock/set'),{at:1});return b.commit()})()));
+ await t('billing lock: the code alone is refused',no(pos.doc(D+'/aw_lock/code').set({v:'mango123'})));
+ await t('billing lock: owner sets the shop code and is in',ok((()=>{const b=pos.batch();b.set(pos.doc(D+'/aw_lock/code'),{v:'mango123'});b.set(pos.doc(D+'/aw_lock/set'),{at:1});b.set(pos.doc(D+'/aw_devices/anon-phone-1'),{code:'mango123',at:1,name:'Owner app'});return b.commit()})()));
+ await t('billing lock: a second first code is refused',no((()=>{const b=ph3.batch();b.set(ph3.doc(D+'/aw_lock/code'),{v:'hacked99'});b.set(ph3.doc(D+'/aw_lock/set'),{at:2});return b.commit()})()));
+ await t('billing lock: phone in reads bills',ok(pos.collection(D+'/fruit_bills').get()));
+ await t('billing lock: new phone cannot read bills',no(ph2.collection(D+'/fruit_bills').get()));
+ await t('billing lock: new phone cannot write a bill',no(ph2.doc(D+'/fruit_bills/b9').set({x:1})));
+ await t('billing lock: new phone sees a code is set',ok(ph2.doc(D+'/aw_lock/set').get()));
+ await t('billing lock: nobody reads the code',no(ph2.doc(D+'/aw_lock/code').get()));
+ await t('billing lock: phone in cannot read the code either',no(pos.doc(D+'/aw_lock/code').get()));
+ await t('billing lock: wrong code is refused',no(ph2.doc(D+'/aw_devices/anon-phone-2').set({code:'apple123',at:2,name:'POS'})));
+ await t('billing lock: cannot let another phone in',no(ph2.doc(D+'/aw_devices/anon-phone-3').set({code:'mango123',at:2,name:'POS'})));
+ await t('billing lock: right code lets the phone in',ok(ph2.doc(D+'/aw_devices/anon-phone-2').set({code:'mango123',at:2,name:'POS'})));
+ await t('billing lock: then it reads bills',ok(ph2.collection(D+'/fruit_bills').get()));
+ await t('billing lock: stranger cannot list phones',no(ph3.collection(D+'/aw_devices').get()));
+ await t('billing lock: phone in lists phones',ok(pos.collection(D+'/aw_devices').get()));
+ await t('billing lock: stranger cannot remove the lock',no(ph3.doc(D+'/aw_lock/set').delete()));
+ await t('billing lock: owner changes the code',ok(pos.doc(D+'/aw_lock/code').set({v:'kiwi4567'})));
+ await t('billing lock: owner removes a phone',ok(pos.doc(D+'/aw_devices/anon-phone-2').delete()));
+ await t('billing lock: removed phone is out',no(ph2.collection(D+'/fruit_bills').get()));
  console.log(R.join('\n'));await e2.cleanup()})().catch(e=>{console.error(e);process.exit(1)});

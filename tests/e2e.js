@@ -344,4 +344,18 @@ console.log('app customer at the counter ok');
  {const K=d['shop/live'].fruits.KAMRAKH;assert(K&&K.k==='starfruit'&&K.l.join()==='KAMRAKH,KAMRAKH BOX','shared: '+JSON.stringify(K))}assert(!(await pos.textContent('#ws .af')).includes('On this phone only'),'nothing left on this phone only');
  await ctr.bringToFront();await ctr.waitForFunction(()=>window.__AE_POS.get('fruitCatalog').some(c=>c.fruit==='KAMRAKH'),null,{timeout:15000});
  console.log('new fruit on every POS and in the shop ok')}
+/* billing lock: the owner sets a shop code; a phone that has not typed it gets the code screen, then is let in */
+await pos.bringToFront();await pos.click('[data-t=set]');await pos.click('[data-a=setv][data-v=shop]');
+await pos.waitForFunction(()=>document.querySelector('#ws').textContent.includes('No shop code yet'),null,{timeout:10000});
+await pos.fill('#awLkC','abc');await pos.click('[data-a=lkset]');await pos.waitForFunction(()=>document.querySelector('#ws').textContent.includes('at least 6'));
+await pos.fill('#awLkC','mango123');await pos.click('[data-a=lkset]');
+await pos.waitForFunction(()=>/On\.\s*1 phone can open billing/.test(document.querySelector('#ws').textContent),null,{timeout:10000});
+assert.equal(await pos.$('#awPair'),null,'the owner phone is in');
+await ctr.bringToFront();await ctr.reload();await ctr.waitForSelector('#awPair',{timeout:15000});
+assert((await ctr.textContent('#awPair')).includes('Shop code'),'code screen');
+await ctr.click('#awPairGo');assert((await ctr.textContent('#awPairM')).includes('Type the shop code'));
+await ctr.fill('#awPairC','mango123');await ctr.click('#awPairGo');await ctr.waitForTimeout(1500);await ctr.waitForFunction(()=>window.__AE_POS&&document.readyState==='complete',null,{timeout:15000});await ctr.waitForTimeout(5000);
+assert.equal(await ctr.$('#awPair'),null,'let in after the code');
+const devs=await ctr.evaluate(()=>Object.keys(JSON.parse(localStorage.FDB_billproj||'{}')).filter(k=>k.includes('/aw_devices/')).length);assert.equal(devs,2,'two phones in: '+devs);
+console.log('billing lock ok');
 console.log('errors',errs,'ALL OK');await b.close()})().catch(e=>{console.error(e);process.exit(1)});
