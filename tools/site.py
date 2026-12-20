@@ -29,9 +29,15 @@ def head(s,title):  # Home Screen app: its own name and icon, a status bar that 
 import re,subprocess
 m=re.search(r'^var SHOP_FIREBASE_CONFIG = (\{.*?\});',open('src/template.html',encoding='utf-8').read(),re.M)
 SHOPCFG=subprocess.run(['node','-e','process.stdout.write(JSON.stringify('+m.group(1)+'))'],capture_output=True,text=True,check=True).stdout if m else ''
+BILLCFG=open('src/billing-config.json',encoding='utf-8').read().strip() if os.path.exists('src/billing-config.json') else ''
 def shopcfg(s):
-  if not SHOPCFG:return s
-  return rp(s,'<head>\n','<head>\n    <script>try{if(!localStorage.getItem("alpna_webshop_cfg"))localStorage.setItem("alpna_webshop_cfg",'+json.dumps(SHOPCFG)+')}catch(e){}</script>\n')
+  # filled in once per phone (alpna_cfg_seeded), so "Use Local Only" or unlinking on that phone stays as the owner chose
+  js=''
+  if SHOPCFG:js+='localStorage.setItem("alpna_webshop_cfg",'+json.dumps(SHOPCFG)+');'
+  if BILLCFG:js+='if(!localStorage.getItem("fruit_pos_firebase_cfg_v5"))localStorage.setItem("fruit_pos_firebase_cfg_v5",'+json.dumps(BILLCFG)+');'
+  if not js:return s
+  js='if(!localStorage.getItem("alpna_cfg_seeded")){'+js.replace('localStorage.setItem("alpna_webshop_cfg"','if(!localStorage.getItem("alpna_webshop_cfg"))localStorage.setItem("alpna_webshop_cfg"',1)+'localStorage.setItem("alpna_cfg_seeded","1")}'
+  return rp(s,'<head>\n','<head>\n    <script>try{'+js+'}catch(e){}</script>\n')
 for d,kind,title,desc in (('docs/pos','pos','Alpna POS','Billing at the Alpna Fruit counter.'),('docs/owner','owner','Alpna Owner','Orders, prices, customers and wholesale for the Alpna Fruit owner.')):
   out(d,kind,title,title,desc,'#0C1845')
   s=shopcfg(head(pos,title))

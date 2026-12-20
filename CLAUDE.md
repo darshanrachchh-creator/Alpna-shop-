@@ -97,7 +97,10 @@ Run `npm run build` and `npm test` after every change.
   with a key) and manifest; `pos/` and `owner/` carry `vendor/` so bill PDFs work offline. Their head gets status bar
   `default` and `viewport-fit=cover` (only in the hosted copy; billing code in `pos/index.html` is unchanged).
 - Hosting: this repo is public; GitHub Pages serves `docs/` (Settings → Pages → Deploy from a branch → the branch, `/docs`),
-  at `https://darshanrachchh-creator.github.io/Alpna-shop-/` (+ `pos/`, `owner/`). Set the backend's shop link (`shopUrl`) to it.
+  at `https://darshanrachchh-creator.github.io/Alpna-shop-/docs/` (+ `pos/`, `owner/`; Pages currently serves the repo root, so `docs/` is in the
+  address). Set the backend's shop link (`shopUrl`) to it. The hosted POS and owner app fill in both clouds once per phone
+  (`alpna_cfg_seeded`): the shop config from `src/template.html`, the billing project `billing-89af2` from `src/billing-config.json`.
+  `docs/rules.html` shows both rules files with a Copy button.
 - iPhone: Safari → Share → Add to Home Screen. The block's `iosApp()` (html.ios / html.iosapp) keeps the payment bar above
   the home bar and shows a one-time tip in Safari (`#awA2`, closed = `alpna_a2hs_pos`); the customer app has `AddHome`.
 

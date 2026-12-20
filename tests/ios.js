@@ -12,6 +12,7 @@ const S=f=>'file://'+path.resolve(__dirname,'../docs',f);
    if(home)await c.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true})});
    const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto(S(f));await p.waitForFunction(()=>document.documentElement.classList.contains('ios'),null,{timeout:8000});
    assert.equal(await p.title(),title);
+   const cf=await p.evaluate(()=>[JSON.parse(localStorage.fruit_pos_firebase_cfg_v5||'{}').projectId,JSON.parse(localStorage.alpna_webshop_cfg||'{}').projectId,window.__AE_POS.get('readFirebaseCfg')().projectId]);assert.deepEqual(cf,['billing-89af2','alpnapos','billing-89af2'],'clouds filled in: '+cf);
    if(home){assert(await p.evaluate(()=>document.documentElement.classList.contains('iosapp')),'Home Screen app');assert.equal(await p.$('#awA2'),null,'no tip in the Home Screen app')}
    else{await p.waitForSelector('#awA2');const t=await p.textContent('#awA2');assert(t.includes('Put '+who+' on your Home Screen')&&t.includes('Add to Home Screen'),t);
     await p.click('#awA2 button');assert.equal(await p.$('#awA2'),null);await p.reload();await p.waitForTimeout(1500);assert.equal(await p.$('#awA2'),null,'closed tip stays closed')}
