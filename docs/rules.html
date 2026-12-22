@@ -2,7 +2,7 @@
 service cloud.firestore {
   match /databases/{database}/documents {
     // Paste your owner UID here (Firebase &gt; Authentication &gt; Users &gt; User UID)
-    function owner() { return request.auth != null &amp;&amp; request.auth.uid == &#x27;2hhun2uxRebAulv2u5WALoNR0j53&#x27;; }
+    function owner() { return request.auth != null &amp;&amp; request.auth.uid == &#x27;GA3AXQn4OWgIkMk9ujI7aZWIzlr2&#x27;; }
     // The shop&#x27;s counter POS signs in with its own login (make a second user, paste its User UID here).
     // It sends stock, moves accepted orders along, looks up one customer by number and (POS admin) makes chitthis: never prices or costs.
     function counter() { return request.auth != null &amp;&amp; request.auth.uid == &#x27;u285BbtZE2M8vAsWdPW3Q8cltly2&#x27;; }
