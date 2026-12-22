@@ -101,6 +101,9 @@ Run `npm run build` and `npm test` after every change.
   address). Set the backend's shop link (`shopUrl`) to it. The hosted POS and owner app fill in both clouds once per phone
   (`alpna_cfg_seeded`): the shop config from `src/template.html`, the billing project `billing-89af2` from `src/billing-config.json`.
   `docs/rules.html` shows both rules files with a Copy button.
+- Cloudflare (also hosts `docs/`): Workers app `alpna-fruit` linked to this repo (Workers Builds), production branch
+  `claude/happy-curie-halm6i`, no build command, deploy command
+  `npx wrangler deploy --assets ./docs --name alpna-fruit --compatibility-date 2026-12-01`; every push redeploys.
 - APKs: the POS repo's workflows run `tools/seed_clouds.py www/index.html` (configs in its `tools/clouds.json`), same once-per-phone filling.
 - iPhone: Safari → Share → Add to Home Screen. The block's `iosApp()` (html.ios / html.iosapp) keeps the payment bar above
   the home bar and shows a one-time tip in Safari (`#awA2`, closed = `alpna_a2hs_pos`); the customer app has `AddHome`.
