@@ -2,6 +2,10 @@
 Run from the shop folder: python3 build.py"""
 import os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
+import sys
+if os.environ.get('WORKERS_CI') or os.environ.get('CF_PAGES'):
+    # Cloudflare's build machine: the apps in docs/ are already built and committed, so there is nothing to do
+    print('Cloudflare build: docs/ is ready, skipping the build'); sys.exit(0)
 import glob,os,io,base64,json,colorsys,subprocess
 from PIL import Image
 import numpy as np
