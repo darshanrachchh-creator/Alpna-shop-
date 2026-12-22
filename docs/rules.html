@@ -43,14 +43,16 @@ service cloud.firestore {
       function okData() { return request.resource.data.phone == phone
         &amp;&amp; request.resource.data.get(&#x27;name&#x27;, &#x27;&#x27;).size() &lt;= 60
         &amp;&amp; request.resource.data.get(&#x27;address&#x27;, &#x27;&#x27;).size() &lt;= 300
-        &amp;&amp; request.resource.data.get(&#x27;favs&#x27;, []).size() &lt;= 60; }
+        &amp;&amp; request.resource.data.get(&#x27;favs&#x27;, []).size() &lt;= 60
+        // saved delivery addresses with their pins, at most 5
+        &amp;&amp; request.resource.data.get(&#x27;addr&#x27;, []) is list &amp;&amp; request.resource.data.get(&#x27;addr&#x27;, []).size() &lt;= 5; }
       // &#x27;ref&#x27; is the invite code of the friend who sent them; it can only be set when the number first joins
       allow create: if owner() || (customer(phone) &amp;&amp; okData()
-        &amp;&amp; request.resource.data.keys().hasOnly([&#x27;phone&#x27;,&#x27;name&#x27;,&#x27;address&#x27;,&#x27;createdAtMs&#x27;,&#x27;lastSeenMs&#x27;,&#x27;favs&#x27;,&#x27;ref&#x27;])
+        &amp;&amp; request.resource.data.keys().hasOnly([&#x27;phone&#x27;,&#x27;name&#x27;,&#x27;address&#x27;,&#x27;addr&#x27;,&#x27;createdAtMs&#x27;,&#x27;lastSeenMs&#x27;,&#x27;favs&#x27;,&#x27;ref&#x27;])
         &amp;&amp; request.resource.data.get(&#x27;ref&#x27;, &#x27;&#x27;).matches(&#x27;(R[A-Z0-9]{5})?&#x27;));
       // &#x27;claimed&#x27; (rewards given), &#x27;bonus&#x27; (petals from invites) and &#x27;refOk&#x27; can only be changed by the owner
       allow update: if owner() || (customer(phone) &amp;&amp; okData()
-        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([&#x27;phone&#x27;,&#x27;name&#x27;,&#x27;address&#x27;,&#x27;createdAtMs&#x27;,&#x27;lastSeenMs&#x27;,&#x27;favs&#x27;]));
+        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([&#x27;phone&#x27;,&#x27;name&#x27;,&#x27;address&#x27;,&#x27;addr&#x27;,&#x27;createdAtMs&#x27;,&#x27;lastSeenMs&#x27;,&#x27;favs&#x27;]));
       allow delete: if owner();
     }
     // your costs, monthly goal, offer codes in plain words, message wording and who you messaged: never visible to customers
@@ -89,7 +91,12 @@ service cloud.firestore {
       allow create: if customer(request.resource.data.phone)
         &amp;&amp; request.resource.data.uid == request.auth.uid
         &amp;&amp; request.resource.data.status == &#x27;NEW&#x27;
-        &amp;&amp; request.resource.data.keys().hasOnly([&#x27;uid&#x27;,&#x27;no&#x27;,&#x27;name&#x27;,&#x27;phone&#x27;,&#x27;mode&#x27;,&#x27;address&#x27;,&#x27;date&#x27;,&#x27;slot&#x27;,&#x27;note&#x27;,&#x27;fee&#x27;,&#x27;total&#x27;,&#x27;status&#x27;,&#x27;createdAtMs&#x27;,&#x27;items&#x27;,&#x27;cp&#x27;,&#x27;off&#x27;,&#x27;credit&#x27;])
+        &amp;&amp; request.resource.data.keys().hasOnly([&#x27;uid&#x27;,&#x27;no&#x27;,&#x27;name&#x27;,&#x27;phone&#x27;,&#x27;mode&#x27;,&#x27;address&#x27;,&#x27;date&#x27;,&#x27;slot&#x27;,&#x27;sid&#x27;,&#x27;lm&#x27;,&#x27;pin&#x27;,&#x27;note&#x27;,&#x27;fee&#x27;,&#x27;total&#x27;,&#x27;status&#x27;,&#x27;createdAtMs&#x27;,&#x27;items&#x27;,&#x27;cp&#x27;,&#x27;off&#x27;,&#x27;credit&#x27;])
+        // delivery: the slot picked, a landmark and the pin at their door (a copy on the order; delivered / not delivered is set by the shop only)
+        &amp;&amp; request.resource.data.get(&#x27;sid&#x27;, &#x27;&#x27;) is string &amp;&amp; request.resource.data.get(&#x27;sid&#x27;, &#x27;&#x27;).size() &lt;= 8
+        &amp;&amp; request.resource.data.get(&#x27;lm&#x27;, &#x27;&#x27;) is string &amp;&amp; request.resource.data.get(&#x27;lm&#x27;, &#x27;&#x27;).size() &lt;= 50
+        &amp;&amp; (!(&#x27;pin&#x27; in request.resource.data) || (request.resource.data.pin is map &amp;&amp; request.resource.data.pin.keys().hasOnly([&#x27;lat&#x27;,&#x27;lng&#x27;])
+          &amp;&amp; request.resource.data.pin.lat is number &amp;&amp; request.resource.data.pin.lng is number))
         // &#x27;credit&#x27;: a wholesale customer asks to pay later; the shop checks they are allowed
         &amp;&amp; request.resource.data.get(&#x27;credit&#x27;, false) is bool
         // an offer code and its discount; the shop checks both again before accepting

@@ -46,6 +46,9 @@ for d,kind,title,desc in (('docs/pos','pos','Alpna POS','Billing at the Alpna Fr
   open(d+'/index.html','w',encoding='utf-8').write(s)
   if os.path.isdir(d+'/vendor'):shutil.rmtree(d+'/vendor')
   shutil.copytree('pos/vendor',d+'/vendor')
+# the customer app's pin map loads Leaflet from here first (same site, no CDN needed)
+if os.path.isdir('docs/vendor'):shutil.rmtree('docs/vendor')
+shutil.copytree('pos/vendor/leaflet','docs/vendor/leaflet')
 # docs/rules.html: the Firebase rules with a Copy button, easy to copy on a phone (rules hold no secrets)
 import html as H
 def rb(t,f,note):

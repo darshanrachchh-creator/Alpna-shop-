@@ -43,14 +43,16 @@ service cloud.firestore {
       function okData() { return request.resource.data.phone == phone
         && request.resource.data.get('name', '').size() <= 60
         && request.resource.data.get('address', '').size() <= 300
-        && request.resource.data.get('favs', []).size() <= 60; }
+        && request.resource.data.get('favs', []).size() <= 60
+        // saved delivery addresses with their pins, at most 5
+        && request.resource.data.get('addr', []) is list && request.resource.data.get('addr', []).size() <= 5; }
       // 'ref' is the invite code of the friend who sent them; it can only be set when the number first joins
       allow create: if owner() || (customer(phone) && okData()
-        && request.resource.data.keys().hasOnly(['phone','name','address','createdAtMs','lastSeenMs','favs','ref'])
+        && request.resource.data.keys().hasOnly(['phone','name','address','addr','createdAtMs','lastSeenMs','favs','ref'])
         && request.resource.data.get('ref', '').matches('(R[A-Z0-9]{5})?'));
       // 'claimed' (rewards given), 'bonus' (petals from invites) and 'refOk' can only be changed by the owner
       allow update: if owner() || (customer(phone) && okData()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone','name','address','createdAtMs','lastSeenMs','favs']));
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone','name','address','addr','createdAtMs','lastSeenMs','favs']));
       allow delete: if owner();
     }
     // your costs, monthly goal, offer codes in plain words, message wording and who you messaged: never visible to customers
@@ -89,7 +91,12 @@ service cloud.firestore {
       allow create: if customer(request.resource.data.phone)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'NEW'
-        && request.resource.data.keys().hasOnly(['uid','no','name','phone','mode','address','date','slot','note','fee','total','status','createdAtMs','items','cp','off','credit'])
+        && request.resource.data.keys().hasOnly(['uid','no','name','phone','mode','address','date','slot','sid','lm','pin','note','fee','total','status','createdAtMs','items','cp','off','credit'])
+        // delivery: the slot picked, a landmark and the pin at their door (a copy on the order; delivered / not delivered is set by the shop only)
+        && request.resource.data.get('sid', '') is string && request.resource.data.get('sid', '').size() <= 8
+        && request.resource.data.get('lm', '') is string && request.resource.data.get('lm', '').size() <= 50
+        && (!('pin' in request.resource.data) || (request.resource.data.pin is map && request.resource.data.pin.keys().hasOnly(['lat','lng'])
+          && request.resource.data.pin.lat is number && request.resource.data.pin.lng is number))
         // 'credit': a wholesale customer asks to pay later; the shop checks they are allowed
         && request.resource.data.get('credit', false) is bool
         // an offer code and its discount; the shop checks both again before accepting

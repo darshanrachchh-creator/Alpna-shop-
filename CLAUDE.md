@@ -76,7 +76,7 @@ it until switch day. Nothing carries over; how old credit dues move is still to 
 npm install
 npx playwright install chromium   # first time only
 npm run build          # writes index.html
-npm test               # must end with "ALL OK"
+npm test               # delivery.js ("DELIVERY OK") then e2e.js, must end with "ALL OK"
 npm run previews       # backend preview + linked demo
 npm run check-totals   # "independent totals match"
 npm run check-linked   # "LINKED OK"
@@ -84,7 +84,7 @@ npm run check-all      # "ALL THREE LINKED OK": customer app + the real POS with
 npm run check-guess    # "GUESS OK": a new POS fruit gets the right picture (52 names, 83 pictures)
 npm run check-pdf      # "PDF OK": bill PDF with no internet, POS not linked, iPhone vs Android share
 npm run check-sweep    # clicks every screen of the three linked apps at 360 px and 1280 px: "errors 0"
-npm run check-rules    # firestore.rules in Google's Firestore emulator (needs Java): 83 "ok" lines (58 shop + 25 for billing.rules), no FAIL
+npm run check-rules    # firestore.rules in Google's Firestore emulator (needs Java): 97 "ok" lines (72 shop + 25 for billing.rules), no FAIL
 npm run check-ios      # "IOS OK": the three web apps in docs/ on an iPhone (name, icon, Add to Home Screen tip)
 ```
 
@@ -113,6 +113,35 @@ Run `npm run build` and `npm test` after every change.
   `aw_lock/code`, which no app can read). Before a code is set, every signed-in phone gets in (so publishing the rules is safe).
 - Every POS / owner app checks once after billing sign-in (`pairCheck()`); not in → full-screen "Shop code" (`#awPair`), then reload.
   The card lists phones that are in (Remove: two taps) and changes the code (phones already in stay in).
+
+## Delivery: slots, pins, saved addresses, driver list
+
+- **Slots** (`shop/live.settings.dl` = {slots:[{id,n,s,e,on,max}], ahead, cut, pin, maxKm}; default Morning 9–11, Afternoon 12–2,
+  Evening 5–7, 2 days ahead, cut-off 30 min). Customer app (`dlSet`/`slotsOn`/`dlDays` in `store.js`): hides slots that started
+  (less the cut-off), are off or are full (`shop/live.dlc` {date|sid: count}, written by the owner app `dlCount()`, counts only).
+  Pickup needs no slot or address. Order fields: `sid`, `slot` (label), `date`, `lm`, `pin` {lat,lng}, `address` (text + landmark).
+- **Pins**: Leaflet + OpenStreetMap tiles, loaded only when needed (`leaflet()`/`lfLoad()`: `vendor/leaflet/` first, then unpkg;
+  `pos/vendor/leaflet` is copied to `docs/vendor/leaflet`, `docs/pos|owner/vendor/leaflet`). "Use my location" (geolocation, https only).
+  Map fails → `mapState.ok=false`: typed address is enough, the order is never blocked. Distance from the shop pin; `maxKm` says
+  "Too far for delivery, choose pickup".
+- **Saved addresses**: `customers/{phone}.addr` (≤5, {id, lb, t, lm, lat, lng, used}), local `alpna_addr`; the last used is picked
+  at checkout (`addrNow()`); Edit / Change pin / Delete (`Addrs`); saved after each delivery order (`addrPut`). Order again, `#add=`
+  links reuse the address and the usual slot (`usualSid`). Every order keeps its own copy.
+- **Owner app 🛵 Delivery** (`vDl()`, NAV `dl`, hideable): groups by date|slot (+ "All today"); `stopsAll()` = accepted online
+  delivery orders (live listener `dlv`, date ≥ yesterday) + POS phone orders with `DELIVERY` in the note for a counter customer with
+  an address (`fruit_customers.a`, set in the Add customer sheet `#awCa` or on the customer page). Route `routeOf()`: nearest first,
+  farthest last, then 2-opt + move-one-stop until no gain; moved stops keep their place (`alpna_dlfix`). Stop cards: Call, Maps,
+  WhatsApp "on the way", Rapido (copies the drop), DELIVERED (two taps → Cash / GPay / Already paid + note), Could not deliver
+  (`dlNext()`: next slot, `dx`), Undo.
+- **Delivered counts in every total**: `dlDone()` bills the order at the POS with the billing app's own
+  `finalizeDispatchOrderCheckout` (CASH, or GPAY for GPay / Already paid) if the counter has not billed it, so it is in today's takings,
+  Insights bills and Stock & credit; then `orders.dv` {at, m, a, n, ps} and status DONE (`all()` treats `dv` as DONE).
+- **Send to driver**: drivers in `private/config.drivers`; `drvMsg()` (header, numbered stops, amount or PAID, pin links, Google Maps
+  route links of 10 stops each = Part 1 / Part 2, reply line). What was sent: `private/dlsent` {date|sid: {d, at, ids, n}, ho:{date}};
+  changes after sending → "Updated: x new, y removed" and `drvUpd()` sends only the changes and a fresh route.
+- Late stops (slot ended) red, badge on the tab, Insights alert; day summary (cash / GPay / already paid, driver hands over).
+- Rules: customers write `addr` on their own doc and `sid`/`lm`/`pin` only on their own new order; `dv`/`dx` owner only.
+  `npm run check-rules`: 97 ok. Test: `tests/delivery.js` (in `npm test`, "DELIVERY OK").
 
 ## Sell tab (backend)
 

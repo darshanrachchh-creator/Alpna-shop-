@@ -21,6 +21,22 @@ const rules=fs.readFileSync(require('path').join(__dirname,'../../firestore.rule
  await t('customer reads own orders',ok(cu.collection('orders').where('phone','==',P).get()));
  await t('customer cancels NEW',ok(cu.doc('orders/o2').update({status:'CANCELLED'})));
  await t('customer cannot cancel ACCEPTED',no(cu.doc('orders/o1').update({status:'CANCELLED'})));
+ // delivery: slot, landmark and pin on the order, saved addresses on the customer; delivered is the shop's
+ const dord={...ord,sid:'m',slot:'Morning 9–11',lm:'Near temple',pin:{lat:22.3,lng:70.8}};
+ await t('delivery: customer orders with slot and pin',ok(cu.doc('orders/d1').set(dord)));
+ await t('delivery: pin must be numbers',no(cu.doc('orders/d2').set({...dord,pin:{lat:'x',lng:70.8}})));
+ await t('delivery: pin holds only lat and lng',no(cu.doc('orders/d3').set({...dord,pin:{lat:22.3,lng:70.8,who:Q}})));
+ await t('delivery: customer cannot mark delivered',no(cu.doc('orders/d1').update({dv:{at:1,m:'cash',a:0}})));
+ await t('delivery: customer cannot change slot or address later',no(cu.doc('orders/d1').update({sid:'e',address:'elsewhere'})));
+ await t('delivery: customer cannot order as delivered',no(cu.doc('orders/d4').set({...dord,dv:{at:1}})));
+ await t('delivery: customer saves addresses',ok(cu.doc('customers/'+P).set({addr:[{id:'a1',lb:'Home',t:'12 Station Road',lat:22.3,lng:70.8}]},{merge:true})));
+ await t('delivery: at most 5 addresses',no(cu.doc('customers/'+P).set({addr:[1,2,3,4,5,6].map(i=>({id:'a'+i,t:'x'}))},{merge:true})));
+ await t('delivery: customer cannot write others addresses',no(cu.doc('customers/'+Q).set({addr:[]},{merge:true})));
+ await t('delivery: owner marks delivered',ok(ow.doc('orders/d1').update({dv:{at:1,m:'cash',a:220},status:'DONE'})));
+ await t('delivery: owner fixes a pin',ok(ow.doc('customers/'+P).update({addr:[{id:'a1',lb:'Home',t:'12 Station Road',lat:22.31,lng:70.81}]})));
+ await t('delivery: counter cannot mark delivered',no(ct.doc('orders/o3').update({dv:{at:1}})));
+ await t('delivery: counter saves a counter address',ok(ct.doc('fruit_customers/'+P).set({a:{t:'5 Market Road',lm:''}},{merge:true})));
+ await t('delivery: stranger cannot read addresses',no(an.doc('customers/'+P).get()));
  const dd=new Date().toISOString().slice(0,10);
  await t('customer writes activity',ok(cu.doc('activity/'+P+'_'+dd+'_abc').set({phone:P,date:dd,t:Date.now(),v:{KIWI:1},a:{},m:[],co:false,ord:0,cart:{}})));
  await t('customer cannot read activity',no(cu.collection('activity').get()));
