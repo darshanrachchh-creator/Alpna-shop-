@@ -65,6 +65,10 @@ const rules=fs.readFileSync(require('path').join(__dirname,'../../firestore.rule
  await t('customer cannot read wholesale',no(cu.doc('wholesale/'+P).get()));await t('customer cannot write own rates',no(cu.doc('rates/'+P).set({pct:50})));
  await t('counter cannot read activity',no(ct.collection('activity').get()));
  // owner
+ await t('owner writes a daily summary',ok(ow.doc('daily/2026-01-05').set({v:1,d:'2026-01-05',t:1200,n:9,f:{'KIWI::KV-GOLD':[2,640,500,2,'Kg']}})));
+ await t('owner reads daily summaries',ok(ow.collection('daily').get()));
+ await t('counter cannot read daily summaries',no(ct.collection('daily').get()));await t('counter cannot write a daily summary',no(ct.doc('daily/2026-01-06').set({t:1})));
+ await t('customer cannot read daily summaries',no(cu.doc('daily/2026-01-05').get()));await t('stranger cannot read daily summaries',no(an.collection('daily').get()));
  await t('owner fills name list',ok(ow.doc('dir/'+Q).set({n:'Other',at:Date.now()})));
  await t('owner reads customers',ok(ow.collection('customers').get()));
  await t('stranger cannot read orders',no(an.collection('orders').get()));

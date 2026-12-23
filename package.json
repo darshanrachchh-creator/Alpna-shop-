@@ -4,7 +4,7 @@
   "description": "Customer ordering app for Alpna Fruit. Kept separate from the root package.json, which the APK build installs.",
   "scripts": {
     "build": "python3 build.py",
-    "test": "node tests/delivery.js && node tests/e2e.js",
+    "test": "node tests/delivery.js && node tests/forecast.js && node tests/e2e.js",
     "previews": "python3 tests/mkprev.py && python3 tests/mklink.py && python3 tests/mkall.py",
     "check-totals": "node tests/chk.js",
     "check-linked": "node tests/link.js",

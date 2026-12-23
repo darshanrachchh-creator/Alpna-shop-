@@ -83,6 +83,8 @@ service cloud.firestore {
       allow delete: if owner();
     }
     match /leads/{id} { allow read, write: if owner(); }
+    // one summary per day of all shop bills (money, fruit, cost, profit): the owner app writes them and forecasts read them
+    match /daily/{d} { allow read, write: if owner(); }
     // your private notes about customers
     match /notes/{phone} { allow read, write: if owner(); }
 

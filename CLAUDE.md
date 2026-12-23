@@ -53,7 +53,7 @@ it until switch day. Nothing carries over; how old credit dues move is still to 
   `ALPNA ONLINE SHOP CONTROL` and `END ONLINE SHOP CONTROL`, just before `</body>`.
 - `firestore.rules`: security rules for the shop Firebase project.
 - `assets/`: fruit pictures (WebP), shelf sprites, crate. `art/`: scripts that rendered them (not needed to build).
-- `tests/`: `fake.js` (simulated Firebase), `e2e.js` (POS + shop together), `chk.js` (recomputes analytics
+- `tests/`: `fake.js` (simulated Firebase), `e2e.js` (POS + shop together), `forecast.js` (daily summaries + forecasts), `chk.js` (recomputes analytics
   totals), `link.js`, `mkprev.py`, `mklink.py` (previews in `previews/`).
   `mkall.py` builds `previews/all/`: the customer app and the REAL POS (billing + 🔑 Owner) joined on sample data;
   `linkall.js` tests it (order, accept in the owner app, dispatch and bill at the separate POS, customer sees Completed).
@@ -76,7 +76,7 @@ it until switch day. Nothing carries over; how old credit dues move is still to 
 npm install
 npx playwright install chromium   # first time only
 npm run build          # writes index.html
-npm test               # delivery.js ("DELIVERY OK") then e2e.js, must end with "ALL OK"
+npm test               # delivery.js ("DELIVERY OK"), forecast.js ("FORECAST OK"), then e2e.js, must end with "ALL OK"
 npm run previews       # backend preview + linked demo
 npm run check-totals   # "independent totals match"
 npm run check-linked   # "LINKED OK"
@@ -84,7 +84,7 @@ npm run check-all      # "ALL THREE LINKED OK": customer app + the real POS with
 npm run check-guess    # "GUESS OK": a new POS fruit gets the right picture (52 names, 83 pictures)
 npm run check-pdf      # "PDF OK": bill PDF with no internet, POS not linked, iPhone vs Android share
 npm run check-sweep    # clicks every screen of the three linked apps at 360 px and 1280 px: "errors 0"
-npm run check-rules    # firestore.rules in Google's Firestore emulator (needs Java): 97 "ok" lines (72 shop + 25 for billing.rules), no FAIL
+npm run check-rules    # firestore.rules in Google's Firestore emulator (needs Java): 103 "ok" lines (78 shop + 25 for billing.rules), no FAIL
 npm run check-ios      # "IOS OK": the three web apps in docs/ on an iPhone (name, icon, Add to Home Screen tip)
 ```
 
@@ -145,7 +145,31 @@ Run `npm run build` and `npm test` after every change.
   changes after sending → "Updated: x new, y removed" and `drvUpd()` sends only the changes and a fresh route.
 - Late stops (slot ended) red, badge on the tab, Insights alert; day summary (cash / GPay / already paid, driver hands over).
 - Rules: customers write `addr` on their own doc and `sid`/`lm`/`pin` only on their own new order; `dv`/`dx` owner only.
-  `npm run check-rules`: 97 ok. Test: `tests/delivery.js` (in `npm test`, "DELIVERY OK").
+  `npm run check-rules`: 103 ok. Test: `tests/delivery.js` (in `npm test`, "DELIVERY OK").
+
+## Forecasts and daily summaries
+
+- **Daily summaries** (`daily/{YYYY-MM-DD}` in the SHOP cloud, owner only; block `dSum()`): `v` (version `DV`), `wd`, `n` bills, `t` takings,
+  `cash`/`gpay`/`oth`, `cr` credit given, `pd`/`pn` pending, `ct` counter vs `od`/`ob` order bills (a line id `ordline-`; `web` = online orders,
+  known from `shopOrders` `web-` ids), `c`/`ca` cost and the sales it covers (profit = `ca - c`, dated private costs via `costAt`), `hr` money per hour,
+  `f` {fruitKey: [qty, money, cost or -1, bills, unit]}, `oc`/`om` online orders placed that day (from the loaded order history), `sg` customer
+  groups (today only, every 10 min), `h` hash of the day's bills.
+- The owner app writes them (`dTick()` from `mirror()`, once a minute): today and yesterday from the POS's own `syncedBills` (no reads, rewritten
+  when the hash changes), then up to 2 missing past days (`dMissing()`: newest first; missing, older version, deleted-on-this-phone `alpna_ddirty`,
+  "read again" `alpna_drb`, and days 2-7 back once a day `alpna_dver`). A past day = one `where('date','==',d)` query on `fruit_bills`
+  (`dRead`, one read per bill). First bill: one `orderBy('date').limit(1)` read (`alpna_dfirst`). Budget `DBUD` 12,000 bill reads a day
+  (`alpna_drd`). Settings → Check → "Daily summaries" (`dCard()`): Build history (`dbuild`, one day every 250 ms with progress), Stop,
+  Read every day again (two taps).
+- **Forecast** (Insights → Forecast, owner app only; `fcAll()` / `vFc()` / `fcAdvice()`): continuous day list `fcDays` (gap = not read yet,
+  n 0 = closed). Weekday factors `fcWk` (each open day over its ±3 open days, last 12 weeks; a weekday shut 3 of 5 = shut), level `fcLvl`
+  (deseasonalised, half-life 7 days, 6 weeks), trend `fcTr` (±1%/day max), same week last year `fcLY` (±3 days a year back, scaled by the last
+  4 weeks vs the same weeks last year; weight .3, .6 near festivals `festOn`). Confidence from a 14-day backtest (`fcErr`).
+  Fruit: own weekday factors shrunk to the shop's, buy = tomorrow + what still sells today − POS stock (`rupq`: kg to ½ kg), runs out at today's
+  pace (hourly share `fcShare`), a fruit idle 10+ days uses last year (season coming back). Festivals `FEST` (Diwali, Navratri, Holi dates
+  2023-2030) plus Uttarayan (Jan 12-15) and mango season (Apr 15-Jun 30); lift = window vs 2 weeks before.
+- Days needed: tomorrow/week 14 (rough), 56 (sure); busy days 56; each fruit 40 days of its sales; trend 60; same week last year and festivals 365;
+  online orders by weekday 56.
+- Test: `tests/forecast.js` (120 days of bills: summaries equal the bills, budget, each day read once, changed day, weekday pattern, buy).
 
 ## Sell tab (backend)
 
