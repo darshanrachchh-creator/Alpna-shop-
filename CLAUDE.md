@@ -102,9 +102,9 @@ Run `npm run build` and `npm test` after every change.
   (`alpna_cfg_seeded`): the shop config from `src/template.html`, the billing project `billing-89af2` from `src/billing-config.json`.
   `docs/rules.html` shows both rules files with a Copy button. The hosted pages also set `window.ALPNA_SHOP_CFG`, so after an
   unlink the owner app's "Connect your shop" and the POS link sheet offer "Connect Alpna shop" in one tap (`bcfg()`, `cfgb`).
-- Cloudflare (also hosts `docs/`): Workers app `alpna-fruit` linked to this repo (Workers Builds), production branch
-  `claude/happy-curie-halm6i`, no build command, deploy command
-  `npx wrangler deploy --assets ./docs --name alpna-fruit --compatibility-date 2026-12-01`; every push redeploys.
+- Cloudflare (also hosts `docs/`): Workers app `alpna-fruit` linked to this repo (Workers Builds), builds from `main`
+  (owner's choice: `main` is kept equal to `claude/happy-curie-halm6i`; push both after every change). `wrangler.jsonc` serves
+  `docs/`; `build.py` exits at once on Cloudflare (`WORKERS_CI`), since `docs/` is committed ready-built.
 - APKs: the POS repo's workflows run `tools/seed_clouds.py www/index.html` (configs in its `tools/clouds.json`), same once-per-phone filling.
 - iPhone: Safari → Share → Add to Home Screen. The block's `iosApp()` (html.ios / html.iosapp) keeps the payment bar above
   the home bar and shows a one-time tip in Safari (`#awA2`, closed = `alpna_a2hs_pos`); the customer app has `AddHome`.
