@@ -37,7 +37,9 @@ def shopcfg(s):
   if BILLCFG:js+='if(!localStorage.getItem("fruit_pos_firebase_cfg_v5"))localStorage.setItem("fruit_pos_firebase_cfg_v5",'+json.dumps(BILLCFG)+');'
   if not js:return s
   js='if(!localStorage.getItem("alpna_cfg_seeded")){'+js.replace('localStorage.setItem("alpna_webshop_cfg"','if(!localStorage.getItem("alpna_webshop_cfg"))localStorage.setItem("alpna_webshop_cfg"',1)+'localStorage.setItem("alpna_cfg_seeded","1")}'
-  return rp(s,'<head>\n','<head>\n    <script>try{'+js+'}catch(e){}</script>\n')
+  # the shop config stays known to the page, so after an unlink "Connect Alpna shop" links it again in one tap
+  known='window.ALPNA_SHOP_CFG='+SHOPCFG+';' if SHOPCFG else ''
+  return rp(s,'<head>\n','<head>\n    <script>try{'+known+js+'}catch(e){}</script>\n')
 for d,kind,title,desc in (('docs/pos','pos','Alpna POS','Billing at the Alpna Fruit counter.'),('docs/owner','owner','Alpna Owner','Orders, prices, customers and wholesale for the Alpna Fruit owner.')):
   out(d,kind,title,title,desc,'#0C1845')
   s=shopcfg(head(pos,title))

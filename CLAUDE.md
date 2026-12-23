@@ -100,7 +100,8 @@ Run `npm run build` and `npm test` after every change.
   at `https://darshanrachchh-creator.github.io/Alpna-shop-/docs/` (+ `pos/`, `owner/`; Pages currently serves the repo root, so `docs/` is in the
   address). Set the backend's shop link (`shopUrl`) to it. The hosted POS and owner app fill in both clouds once per phone
   (`alpna_cfg_seeded`): the shop config from `src/template.html`, the billing project `billing-89af2` from `src/billing-config.json`.
-  `docs/rules.html` shows both rules files with a Copy button.
+  `docs/rules.html` shows both rules files with a Copy button. The hosted pages also set `window.ALPNA_SHOP_CFG`, so after an
+  unlink the owner app's "Connect your shop" and the POS link sheet offer "Connect Alpna shop" in one tap (`bcfg()`, `cfgb`).
 - Cloudflare (also hosts `docs/`): Workers app `alpna-fruit` linked to this repo (Workers Builds), production branch
   `claude/happy-curie-halm6i`, no build command, deploy command
   `npx wrangler deploy --assets ./docs --name alpna-fruit --compatibility-date 2026-12-01`; every push redeploys.
