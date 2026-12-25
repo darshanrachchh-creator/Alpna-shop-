@@ -8894,7 +8894,7 @@ var NOSHOP=/^(AA|kerat)$/i;
 
 /* Every few seconds: send POS stock to the shop, and POS order progress to the customer. */
 function mirror(){boot();if(!user||!live)return;if(OWN)endSales();if(!posReady()){connectedAt=0;return}if(!connectedAt){connectedAt=Date.now();return}
-  if(Date.now()-connectedAt<8000||navigator.onLine===false||busy.m)return;if(OWN){autoPrices();try{dTick()}catch(e){console.warn('[shop] daily',e)}}
+  if(Date.now()-connectedAt<8000||navigator.onLine===false||busy.m)return;if(OWN){autoPrices();try{dTick();urlFix()}catch(e){console.warn('[shop] daily',e)}}
   if(stk&&!busy.k){var sm={},sn=0;Object.keys(live.items).forEach(function(k){var i=live.items[k];if(!i||!i.f)return;var q=stockOf(k);if(q!==(k in stk?stk[k]:null)){sm[k]=q;sn++}});if(sn){busy.k=1;timed(db.collection('shop').doc('stock').set({m:sm,at:Date.now()},{merge:true})).then(function(){Object.keys(sm).forEach(function(k){stk[k]=sm[k]})}).catch(function(e){console.warn('[shop] stock',e)}).then(function(){busy.k=0})}}
   if(!OWN)return mirrorOrders();
   var up={},n=0;Object.keys(live.items).forEach(function(k){var i=live.items[k];if(!i||!i.f)return;var st=stockOf(k),was=typeof i.st==='number'?i.st:null;if(st!==was){up[k]={st:st};n++}});
@@ -10331,7 +10331,7 @@ var SET={v:'auto'};
 function tsz(){var v='1';try{v=localStorage.getItem('alpna_ts')||'1'}catch(e){}return/^(1|1\.12|1\.25)$/.test(v)?v:'1'}
 function navHid(){try{return JSON.parse(localStorage.getItem('alpna_nav')||'{}')||{}}catch(e){return{}}}
 function navOn(n,sec){return n[0]==='orders'||n[0]==='items'||n[0]===sec||!navHid()[n[0]]}
-function vSet(){return'<div class="vt vs" role="tablist" aria-label="Settings">'+[['auto','Automations'],['phone','This phone'],['shop','Shop'],['check','Check']].map(function(v){return'<button data-a="setv" data-v="'+v[0]+'" aria-pressed="'+(SET.v===v[0])+'">'+v[1]+'</button>'}).join('')+'</div>'+(SET.v==='auto'?vAuto():SET.v==='phone'?vPhone():SET.v==='check'?testBox()+dCard():vShopSet())}
+function vSet(){return'<div class="vt vs" role="tablist" aria-label="Settings">'+[['auto','Automations'],['phone','This phone'],['shop','Shop'],['check','Check']].map(function(v){return'<button data-a="setv" data-v="'+v[0]+'" aria-pressed="'+(SET.v===v[0])+'">'+v[1]+'</button>'}).join('')+'</div>'+(SET.v==='auto'?vAuto():SET.v==='phone'?vPhone():SET.v==='check'?launchCard()+testBox()+dCard():vShopSet())}
 function auSw(k,on,l){return'<button class="sw" data-a="ausw" data-v="'+k+'" role="switch" aria-checked="'+on+'" aria-label="'+esc(l)+'"><i></i></button>'}
 function auCard(t,body,ctl){return'<div class="c au"><div class="ct2"><h3>'+t+'</h3>'+(ctl||'')+'</div>'+body+'</div>'}
 function vAuto(){var it=live.items||{},ks=Object.keys(it),s=live.settings||{},td=todayIso(),auto=ks.filter(function(k){return modeOf(it[k])==='auto'}),wait=auto.filter(function(k){return!vis(it[k],k)}).length,plk=ks.filter(function(k){return it[k]&&it[k].lt&&isoOf(it[k].lt)===td}).length,
@@ -10365,7 +10365,7 @@ function uiClick(a,d){if(a==='setv'){SET.v=d.v;draw();root.scrollTop=0}
   else return false;return true}
 /* ---- Billing lock: once the owner sets a shop code (Settings, Shop), every phone types it once before it can open billing.
    aw_lock/{code,set} and aw_devices/{uid} sit in the billing cloud's data; billing.rules let only listed phones in. ---- */
-var PAIR={st:'',busy:0},PL={st:'',ld:0,list:null,msg:'',rm:''};
+var PAIR={st:'',busy:0},PLK={st:'',ld:0,list:null,msg:'',rm:''};
 function bRoot(){try{return F('getRootRef')()}catch(e){return null}}
 function bUid(){try{var f=window.firebase;if(!f||!f.apps||!f.apps.some(function(a){return a.name==='[DEFAULT]'}))return'';var u=f.auth().currentUser;return u?u.uid:''}catch(e){return''}}
 function devName(){return(OWN&&!window.ALPNA_SW?'Owner app':'POS')+' · '+(IOS?'iPhone':/Android/.test(navigator.userAgent)?'Android':'Computer')}
@@ -10383,18 +10383,18 @@ function pairGo(){var c=(document.getElementById('awPairC').value||'').trim(),m=
   .catch(function(){m.textContent='That code is not right.'})}
 function lockCard(){var r=bRoot(),me=bUid(),help='Once a shop code is set, every phone has to type it once before it can open billing (bills, credit, stock). Someone with only the web address or the app gets nothing. Then publish the new billing rules.';
   if(!r||!me)return card('Billing lock',help,'<p class="m">Connect billing on this phone first.</p>');
-  if(!PL.ld){PL.ld=1;r.collection('aw_lock').doc('set').get().then(function(x){PL.st=x.exists?'set':'none';if(x.exists)return r.collection('aw_devices').get().then(function(q){var a=[];q.forEach(function(d){var v=d.data()||{};a.push({id:d.id,n:v.name||'Phone',at:v.at||0})});a.sort(function(p,q2){return q2.at-p.at});PL.list=a})})
-    .catch(function(e){PL.st='err';PL.msg='Could not read the lock ('+(e&&e.code||e)+').'}).then(function(){if(!typing())draw()})}
-  if(!PL.st)return card('Billing lock',help,'<p class="m">Checking…</p>');if(PL.st==='err')return card('Billing lock',help,'<p class="w">'+esc(PL.msg)+'</p>');
-  var form='<label class="l">'+(PL.st==='set'?'New shop code':'Shop code')+'<input id="awLkC" type="text" autocomplete="off" autocapitalize="off" placeholder="At least 6 letters or numbers"></label><p class="w">'+esc(PL.msg)+'</p><div class="fx"><button class="b p" data-a="lkset">'+(PL.st==='set'?'Change shop code':'Set shop code')+'</button></div>';
-  if(PL.st==='none')return card('Billing lock',help,'<p class="m"><b>No shop code yet.</b> Anyone with the app could open billing.</p>'+form);
-  var L=(PL.list||[]).map(function(x){return'<div class="arow"><span><b>'+esc(x.n)+(x.id===me?' (this phone)':'')+'</b><br><small>since '+(x.at?esc(new Date(x.at).toLocaleDateString()):'?')+'</small></span>'+(x.id===me?'':'<button class="b" data-a="lkrm" data-v="'+esc(x.id)+'">'+(PL.rm===x.id?'Tap again to remove':'Remove')+'</button>')+'</div>'}).join('');
-  return card('Billing lock',help,'<p class="m"><b>On.</b> '+pl((PL.list||[]).length,'phone')+' can open billing.</p>'+L+'<details class="lkx"><summary>Change the shop code</summary>'+form+'<p class="m">Phones already in stay in.</p></details>')}
+  if(!PLK.ld){PLK.ld=1;r.collection('aw_lock').doc('set').get().then(function(x){PLK.st=x.exists?'set':'none';if(x.exists)return r.collection('aw_devices').get().then(function(q){var a=[];q.forEach(function(d){var v=d.data()||{};a.push({id:d.id,n:v.name||'Phone',at:v.at||0})});a.sort(function(p,q2){return q2.at-p.at});PLK.list=a})})
+    .catch(function(e){PLK.st='err';PLK.msg='Could not read the lock ('+(e&&e.code||e)+').'}).then(function(){if(!typing())draw()})}
+  if(!PLK.st)return card('Billing lock',help,'<p class="m">Checking…</p>');if(PLK.st==='err')return card('Billing lock',help,'<p class="w">'+esc(PLK.msg)+'</p>');
+  var form='<label class="l">'+(PLK.st==='set'?'New shop code':'Shop code')+'<input id="awLkC" type="text" autocomplete="off" autocapitalize="off" placeholder="At least 6 letters or numbers"></label><p class="w">'+esc(PLK.msg)+'</p><div class="fx"><button class="b p" data-a="lkset">'+(PLK.st==='set'?'Change shop code':'Set shop code')+'</button></div>';
+  if(PLK.st==='none')return card('Billing lock',help,'<p class="m"><b>No shop code yet.</b> Anyone with the app could open billing.</p>'+form);
+  var L=(PLK.list||[]).map(function(x){return'<div class="arow"><span><b>'+esc(x.n)+(x.id===me?' (this phone)':'')+'</b><br><small>since '+(x.at?esc(new Date(x.at).toLocaleDateString()):'?')+'</small></span>'+(x.id===me?'':'<button class="b" data-a="lkrm" data-v="'+esc(x.id)+'">'+(PLK.rm===x.id?'Tap again to remove':'Remove')+'</button>')+'</div>'}).join('');
+  return card('Billing lock',help,'<p class="m"><b>On.</b> '+pl((PLK.list||[]).length,'phone')+' can open billing.</p>'+L+'<details class="lkx"><summary>Change the shop code</summary>'+form+'<p class="m">Phones already in stay in.</p></details>')}
 function pairClick(a,d,t){
-  if(a==='lkset'){var c=((document.getElementById('awLkC')||{}).value||'').trim(),r=bRoot(),uid=bUid();if(c.length<6){PL.msg='Use at least 6 letters or numbers.';draw();return true}if(!r||!uid)return true;
-    var bt=window.firebase.firestore().batch(),L=r.collection('aw_lock'),now=Date.now();bt.set(L.doc('code'),{v:c});bt.set(L.doc('set'),{at:now});if(PL.st==='none')bt.set(r.collection('aw_devices').doc(uid),{code:c,at:now,name:devName()});
-    t.disabled=true;bt.commit().then(function(){try{localStorage.setItem('alpna_paired',uid)}catch(e){}PAIR.st='ok';PL.msg='';PL.ld=0;PL.st='';toast('Shop code saved. Tell it to whoever uses the POS.')}).catch(function(e){PL.msg='Could not save ('+(e&&e.code||e)+').'}).then(function(){draw()});return true}
-  if(a==='lkrm'){if(PL.rm!==d.v){PL.rm=d.v;draw();return true}var rr=bRoot();if(rr)rr.collection('aw_devices').doc(d.v).delete().then(function(){PL.rm='';PL.ld=0;PL.st='';draw()});return true}
+  if(a==='lkset'){var c=((document.getElementById('awLkC')||{}).value||'').trim(),r=bRoot(),uid=bUid();if(c.length<6){PLK.msg='Use at least 6 letters or numbers.';draw();return true}if(!r||!uid)return true;
+    var bt=window.firebase.firestore().batch(),L=r.collection('aw_lock'),now=Date.now();bt.set(L.doc('code'),{v:c});bt.set(L.doc('set'),{at:now});if(PLK.st==='none')bt.set(r.collection('aw_devices').doc(uid),{code:c,at:now,name:devName()});
+    t.disabled=true;bt.commit().then(function(){try{localStorage.setItem('alpna_paired',uid)}catch(e){}PAIR.st='ok';PLK.msg='';PLK.ld=0;PLK.st='';toast('Shop code saved. Tell it to whoever uses the POS.')}).catch(function(e){PLK.msg='Could not save ('+(e&&e.code||e)+').'}).then(function(){draw()});return true}
+  if(a==='lkrm'){if(PLK.rm!==d.v){PLK.rm=d.v;draw();return true}var rr=bRoot();if(rr)rr.collection('aw_devices').doc(d.v).delete().then(function(){PLK.rm='';PLK.ld=0;PLK.st='';draw()});return true}
   return false}
 /* ---- iPhone web app: Safari, Share, Add to Home Screen opens the POS (or the owner app) full screen with its own icon.
    html.ios keeps the payment bar above the home bar; a one-time tip says how to add it. site/ (tools/site.py) hosts it. ---- */
@@ -10404,6 +10404,27 @@ function iosApp(){if(!IOS)return;var h=document.documentElement;h.classList.add(
   if(HOMEAPP||off||document.getElementById('awA2'))return;var d=document.createElement('div');d.id='awA2';d.className='no-print';d.setAttribute('role','note');
   d.innerHTML='<div><b>Put '+(OWN&&!window.ALPNA_SW?'the owner app':'the POS')+' on your Home Screen</b><span>In Safari tap Share <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>, then <b>Add to Home Screen</b>. It opens full screen, like an app.</span></div><button type="button" aria-label="Close">✕</button>';
   d.querySelector('button').onclick=function(){try{localStorage.setItem('alpna_a2hs_pos','1')}catch(e){}d.remove()};document.body.appendChild(d)}
+/* ================= READY TO OPEN: the shop link fills itself in, and a checklist of what is still left ================= */
+var URLF=0;
+/* the hosted owner app (…/owner/ or …/pos/) knows where the shop page is: one folder up. Not in the APKs or on http */
+function autoUrlOf(proto,host,path){if(proto!=='https:'||!host||/^(localhost|127\.|10\.|192\.168\.)/.test(host))return'';var m=String(path||'').match(/^(.*\/)(owner|pos)\/(index\.html)?$/);return m?'https://'+host+m[1]:''}
+function autoUrl(){try{return autoUrlOf(location.protocol,location.host,location.pathname)}catch(e){return''}}
+/* set it when empty, and move it once from github.io to the new address (Cloudflare) when the owner app is opened there */
+function urlFix(){if(!OWN||!user||!live||URLF)return;URLF=1;var a=autoUrl(),s=live.settings.shopUrl||'';if(!a||s===a)return;if(!s||(/\.github\.io\//.test(s)&&!/\.github\.io$/.test(location.host))){live.settings.shopUrl=a;patch({settings:{shopUrl:a}}).then(function(){toast('Shop link: '+a,'info')}).catch(function(){URLF=0})}}
+function adminDefault(){try{var d=A('DEFAULT_ADMIN_PASS');return!!d&&(localStorage.getItem('fruit_pos_admin_pass_v5')||d)===d}catch(e){return false}}
+function launchCard(){if(!OWN||!live)return'';try{if(bRoot())lockCard()}catch(e){}var st=live.settings||{},it=live.items||{},ks=Object.keys(it).filter(function(k){return it[k]&&it[k].f&&Number(it[k].p)>0&&modeOf(it[k])!=='off'}),dl=st.dl||{},drv=(priv.config&&priv.config.drivers)||[];
+  var go=function(l,a,v,t){return'<button class="b" data-a="'+a+'"'+(v?' data-v="'+v+'"':'')+(t?' data-t="'+t+'"':'')+'>'+l+'</button>'};
+  var R=[[DY.ok?1:DY.err?0:2,'Shop rules are the latest',DY.ok?'':'Open the rules page, copy the shop rules into Firebase and publish.',''],
+    [PLK.st==='set'?1:PLK.st?0:2,'Billing lock (shop code) is set',PLK.st==='set'?'Only phones you let in can open billing.':'Without it, anyone with the app could open your bills.',go('Set it','setv','shop')],
+    [adminDefault()?0:1,'Admin password changed on this phone',adminDefault()?'This phone still uses the password the app came with. Change it on every phone.':'',adminDefault()?go('Change it','admpw'):''],
+    [st.name&&st.phone&&st.address?1:0,'Shop name, phone and address',st.name?esc(st.name):'Customers see these in the app.',go('Shop settings','setv','shop')],
+    [st.shopUrl?1:0,'Shop link',st.shopUrl?esc(st.shopUrl):'Fills itself in when you open the owner app from its web address, or type it under Shop.',st.shopUrl?'':go('Shop settings','setv','shop')],
+    [ks.length>=5?1:0,'Prices for your fruit',ks.length+' fruit with a price.',go('Prices','tab','','items')],
+    [ks.some(function(k){return stockOf(k)!=null})?1:0,'Stock counted in the POS','Fruit on Auto shows only while the POS has stock.',go('Prices','tab','','items')],
+    [dl.pin?1:0,'Delivery: shop pin and slots',dl.pin?((dl.slots||[]).filter(function(x){return x&&x.on!==false}).length||3)+' slots a day.':'Needed for distance and the driver\'s route. Skip if you only do pickup.',dl.pin?'':go('Set it','setv','shop')],
+    [drv.length?1:0,'A driver for deliveries',drv.length?pl(drv.length,'driver'):'Their WhatsApp number, for the day\'s list.',drv.length?'':go('Add','setv','shop')]];
+  var done=R.filter(function(r){return r[0]===1}).length;
+  return card('Ready to open? '+done+' of '+R.length,'Everything the app can check by itself. The phones, the APK signing key and old credit dues are on your launch list outside the app.','<ul class="ct lc">'+R.map(function(r){return'<li class="'+(r[0]===1?'y':r[0]===2?'s':'n')+'"><b>'+(r[0]===1?'✓':r[0]===2?'…':'✕')+'</b><span>'+r[1]+(r[2]?'<span class="m" style="display:block">'+r[2]+'</span>':'')+(r[0]!==1&&r[3]?'<span class="fx" style="margin-top:6px;display:flex">'+r[3]+'</span>':'')+'</span></li>'}).join('')+'</ul>')}
 /* ================= DAILY SUMMARIES: daily/{YYYY-MM-DD} in the shop cloud, owner only. One small doc a day, the base for forecasts ================= */
 var DV=1,DBUD=12000,DY={m:{},ok:false,pv:false,run:false,busy:false,fb:false,at:0,first:'',err:'',left:null,cur:'',n:0,cx:null,cxAt:0,sg:null,sgAt:0,rbArm:0};
 function dIs(d){return/^\d{4}-\d\d-\d\d$/.test(d)}
@@ -10468,6 +10489,7 @@ function dCard(){if(!OWN)return'';var days=Object.keys(DY.m).filter(dIs).length,
 function fcClick(a,d,t){if(a==='dbuild'){if(!posReady()){toast('Billing is not connected','error');return true}DY.run=true;DY.err='';dFirst().then(function(){dFill(1)},function(e){DY.run=false;DY.err=e.message;dDraw()});draw();return true}
   if(a==='dstop'){DY.run=false;draw();return true}
   if(a==='drb'){if(Date.now()-DY.rbArm>5e3){DY.rbArm=Date.now();draw();return true}DY.rbArm=0;dLS('alpna_drb',Date.now());dLS('alpna_dfirst',null);DY.first='';DY.run=true;DY.err='';dFirst().then(function(){dFill(1)},function(e){DY.run=false;DY.err=e.message;dDraw()});draw();return true}
+  if(a==='admpw'){var ob=document.getElementById('openChangeAdminPassModalBtn');if(ob)ob.click();return true}
   if(a==='fcf'){FC.f=FC.f===d.v?null:d.v;draw();return true}
   if(a==='fcall'){FC.all=!FC.all;draw();return true}
   return false}
@@ -10584,7 +10606,7 @@ function vFc(){if(!OWN)return'';if(!DY.ok)return'<div class="c"><p class="m">Loa
     (sg.now?'<table class="tb" style="margin-top:10px"><tr><th>Group</th><th>Now</th><th>4 weeks ago</th></tr>'+Object.keys(SGN).filter(function(k){return sg.now[k]||(sg.old&&sg.old.sg[k])}).map(function(k){var a=sg.now[k]||0,b=sg.old?sg.old.sg[k]||0:null;return'<tr><td>'+SGN[k]+'</td><td><b>'+a+'</b></td><td>'+(b==null?'–':b+(a!==b?' <span class="'+((a>b)===(k==='late'||k==='lost')?'w':'gr')+'">'+(a>b?'+':'')+(a-b)+'</span>':''))+'</td></tr>'}).join('')+'</table>'+(sg.old?'':'<p class="m">The comparison starts once 4 weeks of groups are saved.</p>'):''));
   h+=card('How sure','Each forecast gets steadier with more days on record.','<table class="tb"><tr><th>Forecast</th><th>Days needed</th><th>You have</th></tr>'+[['Tomorrow and this week',56],['Busy days',56],['Each fruit',40],['Trend',60],['Same week last year and festivals',365],['Online orders by weekday',56]].map(function(r,i){var n=i===5?R.owN:R.days;return'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+(n>=r[1]?'<b class="gr">'+n+'</b>':n)+'</td></tr>'}).join('')+'</table>')+dc;
   return h}
-window.__awFc={dSum:dSum,fcAll:fcAll,fcDays:fcDays,fcWk:fcWk,DY:DY,fv:fv,festOn:festOn,rupq:rupq,bud:function(n){DBUD=n},now:function(){return fcNow()}};
+window.__awFc={autoUrlOf:autoUrlOf,launch:launchCard,dSum:dSum,fcAll:fcAll,fcDays:fcDays,fcWk:fcWk,DY:DY,fv:fv,festOn:festOn,rupq:rupq,bud:function(n){DBUD=n},now:function(){return fcNow()}};
 
 function init(){try{fpInit()}catch(e){}try{iosApp()}catch(e){}var pt=setInterval(function(){try{pairCheck()}catch(e){}if(PAIR.st)clearInterval(pt)},2000);try{afPosNote()}catch(e){}var s=document.getElementById('textSizeBtn');if(!s||document.getElementById('wsBtn'))return;var b=document.createElement('button');b.id='wsBtn';b.type='button';b.addEventListener('click',openPanel);s.parentNode.insertBefore(b,s);badge();lockOn();takeHand();setInterval(mirror,4000);setTimeout(boot,2500);if(OWN){try{var hs=localStorage.getItem('alpna_home');if(hs&&TTL[hs]&&hs!=='set')tab=hs}catch(e){}var lastA=null;afFromSS();openPanel();setInterval(function(){var a=admin();if(a!==lastA){lastA=a;draw()}},700)}var ab=document.getElementById('adminAccessBtn');if(ab)ab.title='Admin';setInterval(cbar,3000);setInterval(ccTick,1500);ccTick();setInterval(rhint,700);document.addEventListener('click',function(){setTimeout(rhint,60);setTimeout(cbar,400)},true);cbar()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,0)});else setTimeout(init,0);

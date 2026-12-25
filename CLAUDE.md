@@ -171,6 +171,16 @@ Run `npm run build` and `npm test` after every change.
   online orders by weekday 56.
 - Test: `tests/forecast.js` (120 days of bills: summaries equal the bills, budget, each day read once, changed day, weekday pattern, buy).
 
+## Ready to open (Settings → Check)
+
+- `launchCard()`: "Ready to open? x of 9": shop rules current (the `daily` listener works), billing lock set (`PLK.st`), admin password
+  not the default on this phone (`adminDefault()`, "Change it" opens the POS's own change-password sheet, `admpw`), shop name/phone/address,
+  shop link, 5+ priced fruit, POS stock counted, delivery pin, a driver. Phones, the APK signing key and old credit dues stay on the owner's list.
+- Shop link fills itself in (`urlFix()` from `mirror()`, owner app): the hosted owner app at `…/owner/` or `…/pos/` sets
+  `settings.shopUrl` to one folder up (`autoUrlOf`) when it is empty, and moves it once from github.io to a new address (Cloudflare)
+  when the owner app is opened there. Not in the APKs or on http.
+- The billing lock's state is `PLK` (the paste list keeps `PL`).
+
 ## Sell tab (backend)
 
 - **Due to reorder**: people with orders on 2+ days whose usual gap has ended. WhatsApp message lists their usual

@@ -50,6 +50,11 @@ console.log('tick ok: today, yesterday and 2 past days');
 /* the budget: a small limit stops the build and says so */
 await pos.evaluate(()=>window.__awFc.bud(300));
 await pos.click('[data-t=set]');await pos.click('[data-a=setv][data-v=check]');await pos.waitForTimeout(300);assert((await pos.textContent('#ws')).includes('Daily summaries'),'card in Settings → Check');
+/* ready to open: the checklist, the admin password button, and the shop link worked out from the hosted address */
+let ck=await pos.textContent('#ws');assert(/Ready to open\? \d of 9/.test(ck)&&ck.includes('Admin password changed on this phone')&&ck.includes('Shop rules are the latest'),'launch checklist');
+await pos.click('[data-a=admpw]');await pos.waitForTimeout(300);assert(await pos.isVisible('#newAdminPassInput'),'change admin password opens');await pos.click('#closeChangeAdminPassBtn');
+const U=await pos.evaluate(()=>{const f=window.__awFc.autoUrlOf;return[f('https:','alpna-fruit.x.workers.dev','/owner/'),f('https:','me.github.io','/Alpna-shop-/docs/owner/'),f('https:','a.b','/pos/index.html'),f('http:','t.local','/owner/'),f('https:','localhost','/owner/'),f('https:','a.b','/')]});
+assert.deepEqual(U,['https://alpna-fruit.x.workers.dev/','https://me.github.io/Alpna-shop-/docs/','https://a.b/','','','']);console.log('launch checklist and shop link ok');
 await pos.click('[data-a=dbuild]');await until(async()=>/limit/.test(await pos.textContent('#ws')),30000,'stops at the limit');
 const r1=await reads(),big=Math.max(...Object.values(byDay).map(l=>l.length));assert(r1<=300+big,'stayed within the budget: '+r1);console.log('budget ok:',r1,'reads with a limit of 300');
 await pos.evaluate(()=>window.__awFc.bud(12000));await pos.click('[data-a=dbuild]');
